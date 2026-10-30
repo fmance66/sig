@@ -60,6 +60,7 @@ Chequear "Fallo docker save."
 Copy-Item (Join-Path $PSScriptRoot "docker-compose.yml") $Salida
 Copy-Item (Join-Path $PSScriptRoot "instalar.ps1") $Salida
 Copy-Item (Join-Path $PSScriptRoot "INSTALAR.bat") $Salida
+Copy-Item (Join-Path $PSScriptRoot "iconos") $Salida -Recurse
 
 if ($ConDatos) {
     Paso "Exportando datos de la base local (sueldos_db)"
