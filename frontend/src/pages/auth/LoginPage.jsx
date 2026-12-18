@@ -21,8 +21,9 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await login(usuario, password);
-      navigate(location.state?.from ?? '/', { replace: true });
+      const u = await login(usuario, password);
+      const mismoUsuario = location.state?.usuarioId === u.id;
+      navigate(mismoUsuario ? location.state.from : '/', { replace: true });
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'No se pudo iniciar sesión';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });

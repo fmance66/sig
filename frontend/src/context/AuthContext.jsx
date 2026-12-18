@@ -9,12 +9,16 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [permisos, setPermisos] = useState({});
   const [loading, setLoading] = useState(true);
+  // Sobrevive a un 401 (para volver a la misma pantalla si reingresa el mismo
+  // usuario) pero no a un logout explícito.
+  const [ultimoUsuarioId, setUltimoUsuarioId] = useState(null);
   const toast = useRef(null);
   const ultimoAviso = useRef(0);
 
   const aplicarSesion = useCallback((resultado) => {
     setUsuario(resultado.usuario);
     setPermisos(resultado.permisos);
+    setUltimoUsuarioId(resultado.usuario.id);
   }, []);
 
   const limpiarSesion = useCallback(() => {
@@ -55,12 +59,14 @@ export function AuthProvider({ children }) {
   async function login(usuarioInput, password) {
     const res = await api.login(usuarioInput, password);
     aplicarSesion(res.data.resultado);
+    return res.data.resultado.usuario;
   }
 
   async function logout() {
     try {
       await api.logout();
     } finally {
+      setUltimoUsuarioId(null);
       limpiarSesion();
     }
   }
@@ -70,7 +76,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, permisos, loading, login, logout, hasPermiso }}>
+    <AuthContext.Provider value={{ usuario, ultimoUsuarioId, permisos, loading, login, logout, hasPermiso }}>
       <Toast ref={toast} />
       {children}
     </AuthContext.Provider>
