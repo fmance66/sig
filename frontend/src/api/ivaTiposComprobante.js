@@ -1,4 +1,5 @@
 import client from './client';
+import { useInvalidar, useListaEmpresa } from './consultas';
 
 export const getTiposComprobante = empresa => client.get('/iva/tipos-comprobante', { params: { empresa } });
 export const createTipoComprobante = data => client.post('/iva/tipos-comprobante', data);
@@ -12,3 +13,10 @@ export const setLetras = (id, empresa, items) =>
 
 // Combo de solo lectura (~90 filas fijas tipo "001 Facturas A"), no depende de empresa.
 export const getTiposAfip = () => client.get('/iva/tipos-afip');
+
+export const useTiposComprobante = (empresa, opciones) =>
+  useListaEmpresa('tiposComprobante', empresa, getTiposComprobante, {
+    errorMessage: 'No se pudieron cargar los tipos de comprobante',
+    ...opciones,
+  });
+export const useInvalidarTiposComprobante = () => useInvalidar('tiposComprobante');

@@ -11,8 +11,8 @@ import { Checkbox } from 'primereact/checkbox';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
-import { getConceptos } from '../../../api/conceptos';
-import { getEmpleados } from '../../../api/empleados';
+import { useConceptos } from '../../../api/conceptos';
+import { useEmpleados } from '../../../api/empleados';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import NovedadesTab from '../NovedadesTab';
 import BotonVolver from '../../../components/BotonVolver';
@@ -216,6 +216,8 @@ function ConceptosTab({
   );
 }
 
+const SIN_DATOS = [];
+
 export default function ReciboEmpleadoPage() {
   const { periodo, empleado, numero } = useParams();
   const navigate = useNavigate();
@@ -227,10 +229,10 @@ export default function ReciboEmpleadoPage() {
   const [header, setHeader] = useState(EMPTY_HEADER);
   const [saving, setSaving] = useState(false);
   const [recalculando, setRecalculando] = useState(false);
-  const [conceptosCatalogo, setConceptosCatalogo] = useState([]);
+  const { data: conceptosCatalogo = SIN_DATOS } = useConceptos(bundle?.recibo.empresa_id, { errorMessage: null });
   const [activeTab, setActiveTab] = useState(0);
 
-  const [empleados, setEmpleados] = useState([]);
+  const { data: empleados = SIN_DATOS } = useEmpleados(empresa?.id, 'activo', { enabled: isNew, errorMessage: null });
   const [nuevoPeriodo, setNuevoPeriodo] = useState(null);
   const [nuevoEmpleado, setNuevoEmpleado] = useState(null);
   const [creando, setCreando] = useState(false);
@@ -265,20 +267,6 @@ export default function ReciboEmpleadoPage() {
   useEffect(() => {
     load();
   }, [load]);
-
-  useEffect(() => {
-    if (!bundle) return;
-    getConceptos(bundle.recibo.empresa_id)
-      .then(res => setConceptosCatalogo(res.data.resultado))
-      .catch(() => {});
-  }, [bundle]);
-
-  useEffect(() => {
-    if (!isNew) return;
-    getEmpleados(empresa?.id, 'activo')
-      .then(res => setEmpleados(res.data.resultado))
-      .catch(() => {});
-  }, [isNew, empresa]);
 
   async function handleCrear() {
     if (!nuevoPeriodo || !nuevoEmpleado) {

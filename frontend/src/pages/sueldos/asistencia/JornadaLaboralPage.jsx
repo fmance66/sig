@@ -9,7 +9,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
-import * as empleadosApi from '../../../api/empleados';
+import { useEmpleados } from '../../../api/empleados';
 import * as api from '../../../api/jornadaLaboral';
 import { toTimeDate, toIsoTime } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
@@ -38,10 +38,12 @@ const SINO_OPTIONS = [
 const EMPTY_HORARIOS = () => DIAS.map(d => ({ dia: d.value, entrada: null, salida: null }));
 const EMPTY_FORM = { empleado: null, horario: null, feriados: null, horarios: EMPTY_HORARIOS() };
 
+const SIN_EMPLEADOS = [];
+
 export default function JornadaLaboralPage() {
   const { empresa } = useEmpresa();
   const [jornadas, setJornadas] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
+  const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -54,13 +56,6 @@ export default function JornadaLaboralPage() {
 
   useEffect(() => {
     if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    if (empresa)
-      empleadosApi
-        .getEmpleados(empresa.id, 'activo')
-        .then(res => setEmpleados(res.data.resultado))
-        .catch(() => {});
   }, [empresa?.id]);
   useEffect(() => {
     setVisibleCount(jornadas.length);

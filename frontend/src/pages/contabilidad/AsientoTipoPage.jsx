@@ -5,8 +5,8 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
-import * as ejerciciosApi from '../../api/ejercicios';
-import * as cuentasApi from '../../api/cuentas';
+import { useEjercicioSeleccionado } from '../../api/ejercicios';
+import { useCuentas } from '../../api/cuentas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import AsientoDialog from './AsientoDialog';
@@ -22,36 +22,19 @@ const money = v =>
 // Ejercicios): son el mismo Listado de Asientos, pero acotado a un `tipo`
 // fijo — cnt_asiento.tipo ya distingue APERTURA/CIERRE (ver migración 006),
 // no hace falta una tabla ni un modelo nuevos.
+const SIN_CUENTAS = [];
+
 export default function AsientoTipoPage({ tipo, titulo, icono }) {
   const { empresa } = useEmpresa();
-  const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
   const [asientos, setAsientos] = useState([]);
-  const [cuentas, setCuentas] = useState([]);
+  const { data: cuentas = SIN_CUENTAS } = useCuentas(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
   const [movimientosPorAsiento, setMovimientosPorAsiento] = useState({});
   const [dialogVisible, setDialogVisible] = useState(false);
   const [asientoEditando, setAsientoEditando] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (!empresa) return;
-    cuentasApi
-      .getCuentas(empresa.id)
-      .then(res => setCuentas(res.data.resultado))
-      .catch(() => setCuentas([]));
-    ejerciciosApi
-      .getEjercicios(empresa.id)
-      .then(res => {
-        const lista = res.data.resultado;
-        setEjercicios(lista);
-        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
-      })
-      .catch(() => setEjercicios([]));
-  }, [empresa?.id]);
 
   useEffect(() => {
     if (ejercicio) buscar();

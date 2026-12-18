@@ -9,7 +9,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as cuentasApi from '../../api/cuentas';
-import * as centrosCostoApi from '../../api/centrosCosto';
+import { useCentrosCosto } from '../../api/centrosCosto';
 
 const SALDO_OPTIONS = [
   { label: 'Debe', value: 'DEBE' },
@@ -36,13 +36,15 @@ const EMPTY_PRORRATEO = { centro_de_costo: null, porcentaje: '' };
 // Modal compartido por ListadoCuentasPage y PlanDeCuentasPage. `cuenta` es la fila
 // a editar (null = alta nueva); `cuentas` es el listado plano de la empresa, usado
 // para el combo de Cuenta Padre.
+const SIN_DATOS = [];
+
 export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta, cuentas, toast }) {
   const editMode = !!cuenta;
   const [activeTab, setActiveTab] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const [centrosCosto, setCentrosCosto] = useState([]);
+  const { data: centrosCosto = SIN_DATOS } = useCentrosCosto(empresa, { enabled: visible, errorMessage: null });
   const [prorrateo, setProrrateo] = useState([]);
   const [prorrateoForm, setProrrateoForm] = useState(EMPTY_PRORRATEO);
   const [loadingProrrateo, setLoadingProrrateo] = useState(false);
@@ -68,13 +70,7 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
       setForm(EMPTY_FORM);
       setProrrateo([]);
     }
-    if (empresa) {
-      centrosCostoApi
-        .getCentrosCosto(empresa)
-        .then(res => setCentrosCosto(res.data.resultado))
-        .catch(() => setCentrosCosto([]));
-    }
-  }, [visible, cuenta, empresa]);
+  }, [visible, cuenta]);
 
   async function loadProrrateo(cuentaId) {
     setLoadingProrrateo(true);

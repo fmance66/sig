@@ -11,14 +11,15 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as comprobantesApi from '../../api/ivaComprobantes';
-import * as personasApi from '../../api/ivaPersonas';
+import { usePersonas } from '../../api/ivaPersonas';
 import * as tiposComprobanteApi from '../../api/ivaTiposComprobante';
-import * as puntosVentaApi from '../../api/ivaPuntosVenta';
-import * as periodosApi from '../../api/ivaPeriodos';
-import * as condicionesVentaApi from '../../api/ivaCondicionesVenta';
-import * as impuestosApi from '../../api/ivaImpuestos';
+import { useTiposComprobante } from '../../api/ivaTiposComprobante';
+import { usePuntosVenta } from '../../api/ivaPuntosVenta';
+import { usePeriodosIva } from '../../api/ivaPeriodos';
+import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
+import { useImpuestos } from '../../api/ivaImpuestos';
 import * as itemsApi from '../../api/ivaItems';
-import * as monedasApi from '../../api/monedas';
+import { useMonedas } from '../../api/monedas';
 import { toDate, toIsoDate } from '../../utils/dates';
 
 const CONCEPTO_OPTIONS = [
@@ -87,6 +88,8 @@ const EMPTY_LINEA_ITEM = {
 // modales del proyecto, "Guardar" NO cierra el diálogo: cerrar es una acción
 // aparte ("Cerrar"), para poder seguir cargando impuestos/ítems sin perder
 // el formulario.
+const SIN_DATOS = [];
+
 export default function ComprobanteDialog({ visible, onHide, empresa, modulo, comprobanteRef, toast }) {
   const etiqueta = modulo === 'VENTA' ? 'Cliente' : 'Proveedor';
   const editandoExistente = !!comprobanteRef;
@@ -98,14 +101,15 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
   const [saving, setSaving] = useState(false);
   const [cargando, setCargando] = useState(false);
 
-  const [personas, setPersonas] = useState([]);
-  const [tiposComprobante, setTiposComprobante] = useState([]);
+  const combo = { enabled: visible, errorMessage: null };
+  const { data: personas = SIN_DATOS } = usePersonas(modulo, empresa, combo);
+  const { data: tiposComprobante = SIN_DATOS } = useTiposComprobante(empresa, combo);
   const [letrasDelTipo, setLetrasDelTipo] = useState([]);
-  const [puntosVenta, setPuntosVenta] = useState([]);
-  const [periodos, setPeriodos] = useState([]);
-  const [condicionesVenta, setCondicionesVenta] = useState([]);
-  const [monedas, setMonedas] = useState([]);
-  const [impuestosCatalogo, setImpuestosCatalogo] = useState([]);
+  const { data: puntosVenta = SIN_DATOS } = usePuntosVenta(empresa, combo);
+  const { data: periodos = SIN_DATOS } = usePeriodosIva(empresa, combo);
+  const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa, combo);
+  const { data: monedas = SIN_DATOS } = useMonedas(combo);
+  const { data: impuestosCatalogo = SIN_DATOS } = useImpuestos(empresa, combo);
   const [itemsCatalogo, setItemsCatalogo] = useState([]);
 
   const [impuestosList, setImpuestosList] = useState([]);
@@ -128,39 +132,11 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       setItemsList([]);
     }
     if (empresa) {
-      personasApi
-        .getPersonas(modulo, empresa)
-        .then(res => setPersonas(res.data.resultado))
-        .catch(() => setPersonas([]));
-      tiposComprobanteApi
-        .getTiposComprobante(empresa)
-        .then(res => setTiposComprobante(res.data.resultado))
-        .catch(() => setTiposComprobante([]));
-      puntosVentaApi
-        .getPuntosVenta(empresa)
-        .then(res => setPuntosVenta(res.data.resultado))
-        .catch(() => setPuntosVenta([]));
-      periodosApi
-        .getPeriodos(empresa)
-        .then(res => setPeriodos(res.data.resultado))
-        .catch(() => setPeriodos([]));
-      condicionesVentaApi
-        .getCondicionesVenta(empresa)
-        .then(res => setCondicionesVenta(res.data.resultado))
-        .catch(() => setCondicionesVenta([]));
-      impuestosApi
-        .getImpuestos(empresa)
-        .then(res => setImpuestosCatalogo(res.data.resultado))
-        .catch(() => setImpuestosCatalogo([]));
       itemsApi
         .getItems(modulo, empresa)
         .then(res => setItemsCatalogo(res.data.resultado))
         .catch(() => setItemsCatalogo([]));
     }
-    monedasApi
-      .getMonedas()
-      .then(res => setMonedas(res.data.resultado))
-      .catch(() => setMonedas([]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, comprobanteRef, empresa, modulo]);
 

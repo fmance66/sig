@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import * as api from '../../api/empresas';
+import { useEmpresas } from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -21,8 +23,11 @@ const INCLUIR_TODO = { conceptos: true, formulariosRecibo: true, formulariosLibr
 // project_multiempresa_filtro_faltante: esas tablas son por-empresa, el resto de
 // catálogos ya es global y no hace falta copiarlo). El usuario elige qué categorías
 // copiar — por defecto las tres.
+const SIN_EMPRESAS = [];
+
 export default function CopiarConfiguracionPage() {
-  const [empresas, setEmpresas] = useState([]);
+  const { data: empresas = SIN_EMPRESAS } = useEmpresas({ errorMessage: null });
+  const queryClient = useQueryClient();
   const [origenId, setOrigenId] = useState(null);
   const [destinoId, setDestinoId] = useState(null);
   const [incluir, setIncluir] = useState(INCLUIR_TODO);
@@ -31,13 +36,6 @@ export default function CopiarConfiguracionPage() {
   const [copiando, setCopiando] = useState(false);
   const [modoDialogVisible, setModoDialogVisible] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    api
-      .getEmpresas()
-      .then(res => setEmpresas(res.data.resultado))
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (!destinoId) {
@@ -88,6 +86,9 @@ export default function CopiarConfiguracionPage() {
     try {
       await api.copiarConfiguracion(destinoId, origenId, modo, incluir);
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Configuración copiada' });
+      for (const recurso of ['conceptos', 'cuentas', 'centrosCosto', 'modelosAsiento']) {
+        queryClient.invalidateQueries({ queryKey: [recurso, destinoId] });
+      }
       api
         .tieneConfiguracion(destinoId)
         .then(res => setTieneConfig(res.data.resultado.tieneConfiguracion))

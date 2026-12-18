@@ -7,8 +7,8 @@ import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
 import { MultiSelect } from 'primereact/multiselect';
 import { TabView, TabPanel } from 'primereact/tabview';
-import * as ejerciciosApi from '../../api/ejercicios';
-import * as cuentasApi from '../../api/cuentas';
+import { useEjercicioSeleccionado } from '../../api/ejercicios';
+import { useCuentas } from '../../api/cuentas';
 import { previewAjusteInflacion, generarAjusteInflacion } from '../../api/ajusteInflacion';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toDate, toIsoDate } from '../../utils/dates';
@@ -32,11 +32,12 @@ const TIPO_OPTIONS = [
 
 // Método directo (RT 6/17), granularidad mensual — ver el detalle del cálculo
 // y por qué cnt_coeficiente no se pisa en backend/src/models/ajusteInflacion.js.
+const SIN_CUENTAS = [];
+
 export default function AjusteInflacionPage() {
   const { empresa } = useEmpresa();
-  const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
-  const [cuentas, setCuentas] = useState([]);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
+  const { data: cuentas = SIN_CUENTAS } = useCuentas(empresa?.id, { errorMessage: null });
   const [activeTab, setActiveTab] = useState(0);
 
   const [fechaCierre, setFechaCierre] = useState(null);
@@ -53,24 +54,6 @@ export default function AjusteInflacionPage() {
   const [calculando, setCalculando] = useState(false);
   const [generando, setGenerando] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (!empresa) return;
-    cuentasApi
-      .getCuentas(empresa.id)
-      .then(res => setCuentas(res.data.resultado))
-      .catch(() => setCuentas([]));
-    ejerciciosApi
-      .getEjercicios(empresa.id)
-      .then(res => {
-        const lista = res.data.resultado;
-        setEjercicios(lista);
-        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
-      })
-      .catch(() => setEjercicios([]));
-  }, [empresa?.id]);
 
   useEffect(() => {
     const ej = ejercicios.find(e => e.id === ejercicio);

@@ -8,7 +8,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as modelosApi from '../../api/ivaModelosComprobante';
-import * as impuestosApi from '../../api/ivaImpuestos';
+import { useImpuestos } from '../../api/ivaImpuestos';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -31,13 +31,15 @@ const EMPTY_LINEA = {
 // Modal compartido por ModeloComprobantePage. `modelo` es la fila a editar
 // (null = alta nueva). Tab "Impuestos" es un sub-recurso que se reemplaza
 // entero al guardar (mismo patrón que Letras de Tipo de Comprobante).
+const SIN_DATOS = [];
+
 export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empresa, modelo, toast }) {
   const editMode = !!modelo;
   const [activeTab, setActiveTab] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const [impuestosCatalogo, setImpuestosCatalogo] = useState([]);
+  const { data: impuestosCatalogo = SIN_DATOS } = useImpuestos(empresa, { enabled: visible, errorMessage: null });
   const [lineas, setLineas] = useState([]);
   const [lineaForm, setLineaForm] = useState(EMPTY_LINEA);
   const [loadingLineas, setLoadingLineas] = useState(false);
@@ -60,13 +62,7 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
       setForm(EMPTY_FORM);
       setLineas([]);
     }
-    if (empresa) {
-      impuestosApi
-        .getImpuestos(empresa)
-        .then(res => setImpuestosCatalogo(res.data.resultado))
-        .catch(() => setImpuestosCatalogo([]));
-    }
-  }, [visible, modelo, empresa]);
+  }, [visible, modelo]);
 
   async function loadLineas(id) {
     setLoadingLineas(true);

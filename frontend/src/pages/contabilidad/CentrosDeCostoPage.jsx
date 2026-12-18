@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,6 +7,7 @@ import { InputText } from 'primereact/inputtext';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/centrosCosto';
+import { useCentrosCosto, useInvalidarCentrosCosto } from '../../api/centrosCosto';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
@@ -14,40 +15,21 @@ import { useNotificar } from '../../context/NotificacionesContext';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
+const SIN_REGISTROS = [];
+
 export default function CentrosDeCostoPage() {
   const { empresa } = useEmpresa();
-  const [centros, setCentros] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: centros = SIN_REGISTROS, isLoading: loading } = useCentrosCosto(empresa?.id, {
+    errorMessage: 'No se pudo cargar el listado de centros de costo',
+  });
+  const invalidar = useInvalidarCentrosCosto();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(centros.length);
-  }, [centros]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getCentrosCosto(empresa.id);
-      setCentros(res.data.resultado);
-    } catch {
-      toast.current.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo cargar el listado de centros de costo',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -86,7 +68,7 @@ export default function CentrosDeCostoPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Centro de costo creado' });
       }
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -107,7 +89,7 @@ export default function CentrosDeCostoPage() {
         try {
           await api.deleteCentroCosto(row.id, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Centro de costo eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -142,7 +124,11 @@ export default function CentrosDeCostoPage() {
   );
 
   const hasPaginator = centros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? centros.length) : centros.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -175,7 +161,7 @@ export default function CentrosDeCostoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay centros de costo registrados"
         size="small"

@@ -9,22 +9,24 @@ import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
-import { createCatalogoApi } from '../../../api/catalogo';
-import * as empleadosApi from '../../../api/empleados';
+import { useCatalogo } from '../../../api/catalogo';
+import { useEmpleados } from '../../../api/empleados';
 import * as api from '../../../api/novedades';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
-const tiposApi = createCatalogoApi('/tipos-novedad');
-
 const EMPTY_FORM = { empleado: null, tipo_novedad: null, fecha: null, value: '' };
+
+const SIN_EMPLEADOS = [];
+
+const SIN_CATALOGO = [];
 
 export default function NovedadesPage() {
   const { empresa } = useEmpresa();
   const [novedades, setNovedades] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
-  const [tipos, setTipos] = useState([]);
+  const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
+  const { data: tipos = SIN_CATALOGO } = useCatalogo('/tipos-novedad', { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -37,19 +39,6 @@ export default function NovedadesPage() {
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    if (empresa)
-      empleadosApi
-        .getEmpleados(empresa.id, 'activo')
-        .then(res => setEmpleados(res.data.resultado))
-        .catch(() => {});
-  }, [empresa?.id]);
-  useEffect(() => {
-    tiposApi
-      .getAll()
-      .then(res => setTipos(res.data.resultado))
-      .catch(() => {});
-  }, []);
   useEffect(() => {
     setVisibleCount(novedades.length);
   }, [novedades]);

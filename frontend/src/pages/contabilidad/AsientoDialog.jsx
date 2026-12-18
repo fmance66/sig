@@ -8,8 +8,8 @@ import { Dropdown } from 'primereact/dropdown';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as asientosApi from '../../api/asientos';
-import * as monedasApi from '../../api/monedas';
-import * as proyectosApi from '../../api/proyectos';
+import { useMonedas } from '../../api/monedas';
+import { useProyectos } from '../../api/proyectos';
 import { toDate, toIsoDate } from '../../utils/dates';
 
 const TIPO_OPTIONS = [
@@ -34,6 +34,8 @@ const EMPTY_LINEA = { cuenta: null, debe: null, haber: null, leyenda: '' };
 // `tipoFijo` lo usan las pantallas de Asiento de Apertura/Cierre (ver
 // AsientoTipoPage.jsx): fuerza el tipo y oculta el combo, porque esas
 // pantallas ya filtran por ese tipo y no tendría sentido dejarlo cambiar.
+const SIN_DATOS = [];
+
 export default function AsientoDialog({
   visible,
   onHide,
@@ -50,8 +52,8 @@ export default function AsientoDialog({
   const [form, setForm] = useState(EMPTY_FORM);
   const [movimientos, setMovimientos] = useState([]);
   const [lineaForm, setLineaForm] = useState(EMPTY_LINEA);
-  const [monedas, setMonedas] = useState([]);
-  const [proyectos, setProyectos] = useState([]);
+  const { data: monedas = SIN_DATOS } = useMonedas({ enabled: visible, errorMessage: null });
+  const { data: proyectos = SIN_DATOS } = useProyectos({ enabled: visible, errorMessage: null });
   const [saving, setSaving] = useState(false);
   const [loadingMovimientos, setLoadingMovimientos] = useState(false);
 
@@ -72,14 +74,6 @@ export default function AsientoDialog({
       setForm({ ...EMPTY_FORM, tipo: tipoFijo ?? EMPTY_FORM.tipo });
       setMovimientos(movimientosIniciales ?? []);
     }
-    monedasApi
-      .getMonedas()
-      .then(res => setMonedas(res.data.resultado))
-      .catch(() => setMonedas([]));
-    proyectosApi
-      .getProyectos()
-      .then(res => setProyectos(res.data.resultado))
-      .catch(() => setProyectos([]));
   }, [visible, asiento, movimientosIniciales, tipoFijo]);
 
   async function loadMovimientos(numero) {

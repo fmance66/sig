@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
 import { Dropdown } from 'primereact/dropdown';
-import { getLiquidaciones } from '../api/liquidaciones';
+import { useLiquidaciones } from '../api/liquidaciones';
 
 // Selector de período: mismo contrato que un Dropdown de PrimeReact
 // (value / onChange(e) con e.value), pero autocontenido — trae la lista de
-// sld_liquidacion una sola vez y arma las opciones, en vez de que cada
+// sld_liquidacion (compartida en caché con la pantalla Liquidaciones) y arma las opciones, en vez de que cada
 // pantalla repita el fetch + el .map de "periodo — descripcion".
 // sld_liquidacion tiene PK compuesta (periodo, empresa): pasarle `empresa`
 // filtra directo por esa columna, igual que cualquier otro catálogo por empresa.
+const SIN_PERIODOS = [];
+
 export default function PeriodoSelect({
   value,
   onChange,
@@ -16,13 +17,7 @@ export default function PeriodoSelect({
   style,
   ...props
 }) {
-  const [periodos, setPeriodos] = useState([]);
-
-  useEffect(() => {
-    getLiquidaciones({ empresa })
-      .then(res => setPeriodos(res.data.resultado))
-      .catch(() => {});
-  }, [empresa]);
+  const { data: periodos = SIN_PERIODOS } = useLiquidaciones(empresa, { errorMessage: null });
 
   // Más nuevo primero — se ordena por `fecha` (no por el texto de `periodo`, que
   // no siempre es comparable como string: mezcla formatos "MM/AAAA" y "1ra Quinc. MM/AAAA").

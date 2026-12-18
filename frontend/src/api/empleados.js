@@ -14,12 +14,16 @@ export const updateEmpleadoLsd = (id, data) => client.put(`/empleados/${id}/lsd`
 // refrescan los dos listados.
 export const empleadosKey = empresa => ['empleados', empresa];
 
-export function useEmpleados(empresa, estado) {
+export function useEmpleados(
+  empresa,
+  estado,
+  { enabled = true, errorMessage = 'No se pudieron cargar los empleados' } = {},
+) {
   return useQuery({
     queryKey: [...empleadosKey(empresa), estado],
     queryFn: () => getEmpleados(empresa, estado).then(res => res.data.resultado),
-    enabled: !!empresa,
-    meta: { errorMessage: 'No se pudieron cargar los empleados' },
+    enabled: !!empresa && enabled,
+    meta: { errorMessage },
   });
 }
 

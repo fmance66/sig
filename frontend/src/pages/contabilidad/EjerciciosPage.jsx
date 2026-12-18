@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -10,6 +10,7 @@ import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ejercicios';
+import { useEjercicios, useInvalidarEjercicios } from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
@@ -43,36 +44,21 @@ const EMPTY_FORM = {
   secuencia: '',
 };
 
+const SIN_REGISTROS = [];
+
 export default function EjerciciosPage() {
   const { empresa } = useEmpresa();
-  const [ejercicios, setEjercicios] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: ejercicios = SIN_REGISTROS, isLoading: loading } = useEjercicios(empresa?.id, {
+    errorMessage: 'No se pudo cargar el listado de ejercicios',
+  });
+  const invalidar = useInvalidarEjercicios();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(ejercicios.length);
-  }, [ejercicios]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getEjercicios(empresa.id);
-      setEjercicios(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de ejercicios' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -136,7 +122,7 @@ export default function EjerciciosPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Ejercicio creado' });
       }
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -157,7 +143,7 @@ export default function EjerciciosPage() {
         try {
           await api.deleteEjercicio(row.id, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Ejercicio eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -204,7 +190,11 @@ export default function EjerciciosPage() {
   );
 
   const hasPaginator = ejercicios.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? ejercicios.length) : ejercicios.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -237,7 +227,7 @@ export default function EjerciciosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay ejercicios registrados"
         size="small"

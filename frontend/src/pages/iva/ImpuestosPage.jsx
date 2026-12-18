@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -10,6 +10,7 @@ import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaImpuestos';
+import { useImpuestos, useInvalidarImpuestos } from '../../api/ivaImpuestos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
@@ -63,36 +64,21 @@ const EMPTY_FORM = {
   aplicacion: null,
 };
 
+const SIN_REGISTROS = [];
+
 export default function ImpuestosPage() {
   const { empresa } = useEmpresa();
-  const [registros, setRegistros] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: registros = SIN_REGISTROS, isLoading: loading } = useImpuestos(empresa?.id, {
+    errorMessage: 'No se pudo cargar el listado de impuestos',
+  });
+  const invalidar = useInvalidarImpuestos();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getImpuestos(empresa.id);
-      setRegistros(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de impuestos' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -154,7 +140,7 @@ export default function ImpuestosPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Impuesto creado' });
       }
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -175,7 +161,7 @@ export default function ImpuestosPage() {
         try {
           await api.deleteImpuesto(row.id, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Impuesto eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -227,7 +213,11 @@ export default function ImpuestosPage() {
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -260,7 +250,7 @@ export default function ImpuestosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'nombre', 'alias']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay impuestos registrados"
         size="small"

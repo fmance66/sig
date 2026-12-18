@@ -1,4 +1,5 @@
 import client from './client';
+import { useInvalidar, useListaEmpresa } from './consultas';
 
 // sld_concepto está escopado por empresa (catálogos independientes por empresa en el
 // sistema legacy) — todas las operaciones de item necesitan id + empresa.
@@ -26,3 +27,10 @@ export const getConceptosGeneral = empresa => client.get('/conceptos-general', {
 export const createConceptoGeneral = data => client.post('/conceptos-general', data);
 export const deleteConceptoGeneral = (empresa, concepto, liquidacion, recibo) =>
   client.delete(`/conceptos-general/${empresa}/${concepto}/${liquidacion}/${recibo}`);
+
+export const useConceptos = (empresa, opciones) =>
+  useListaEmpresa('conceptos', empresa, getConceptos, {
+    errorMessage: 'No se pudieron cargar los conceptos',
+    ...opciones,
+  });
+export const useInvalidarConceptos = () => useInvalidar('conceptos');

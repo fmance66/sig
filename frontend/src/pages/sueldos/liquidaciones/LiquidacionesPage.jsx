@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -11,6 +11,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import * as api from '../../../api/liquidaciones';
+import { useLiquidaciones, useInvalidarLiquidaciones } from '../../../api/liquidaciones';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
@@ -77,37 +78,22 @@ const EMPTY_FORM = {
   orden: '',
 };
 
+const SIN_REGISTROS = [];
+
 export default function LiquidacionesPage() {
   const navigate = useNavigate();
   const { empresa } = useEmpresa();
-  const [liquidaciones, setLiquidaciones] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: liquidaciones = SIN_REGISTROS, isLoading: loading } = useLiquidaciones(empresa?.id, {
+    errorMessage: 'No se pudieron cargar las liquidaciones',
+  });
+  const invalidar = useInvalidarLiquidaciones();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(liquidaciones.length);
-  }, [liquidaciones]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getLiquidaciones({ empresa: empresa?.id });
-      setLiquidaciones(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar las liquidaciones' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm({ ...EMPTY_FORM, periodo: mesAnteriorPeriodo() });
@@ -167,7 +153,7 @@ export default function LiquidacionesPage() {
         detail: editMode ? 'Liquidación actualizada' : 'Liquidación creada',
       });
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -188,7 +174,7 @@ export default function LiquidacionesPage() {
         try {
           await api.deleteLiquidacion(row.periodo, empresa?.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Liquidación eliminada' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -246,7 +232,11 @@ export default function LiquidacionesPage() {
   );
 
   const hasPaginator = liquidaciones.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? liquidaciones.length) : liquidaciones.length} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && liquidaciones.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -282,7 +272,7 @@ export default function LiquidacionesPage() {
         footer={tableFooter}
         globalFilter={globalFilter}
         globalFilterFields={['periodo', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay liquidaciones registradas"
         size="small"

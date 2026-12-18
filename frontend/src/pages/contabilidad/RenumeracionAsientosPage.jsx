@@ -6,7 +6,7 @@ import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
-import * as ejerciciosApi from '../../api/ejercicios';
+import { useEjercicioSeleccionado } from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
@@ -23,8 +23,7 @@ const ORDEN_OPTIONS = [
 
 export default function RenumeracionAsientosPage() {
   const { empresa } = useEmpresa();
-  const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
   const [asientos, setAsientos] = useState([]);
   const [numeroInicial, setNumeroInicial] = useState(1);
   const [incremento, setIncremento] = useState(1);
@@ -32,20 +31,6 @@ export default function RenumeracionAsientosPage() {
   const [loading, setLoading] = useState(false);
   const [renumerando, setRenumerando] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (!empresa) return;
-    ejerciciosApi
-      .getEjercicios(empresa.id)
-      .then(res => {
-        const lista = res.data.resultado;
-        setEjercicios(lista);
-        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
-      })
-      .catch(() => setEjercicios([]));
-  }, [empresa?.id]);
 
   useEffect(() => {
     if (ejercicio) buscar();

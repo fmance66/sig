@@ -7,7 +7,7 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { TabView, TabPanel } from 'primereact/tabview';
 import * as api from '../../../api/liquidaciones';
-import { getConceptos } from '../../../api/conceptos';
+import { useConceptos } from '../../../api/conceptos';
 import FiltroTexto from './FiltroTexto';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
@@ -21,6 +21,8 @@ const money = v =>
     : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
+const SIN_DATOS = [];
+
 export default function RecibosRecalculadosPage() {
   const navigate = useNavigate();
   const { empresa } = useEmpresa();
@@ -30,7 +32,11 @@ export default function RecibosRecalculadosPage() {
   const [recalculando, setRecalculando] = useState(false);
   const toast = useNotificar();
 
-  const [conceptosCatalogo, setConceptosCatalogo] = useState([]);
+  const [tabConceptosAbierta, setTabConceptosAbierta] = useState(false);
+  const { data: conceptosCatalogo = SIN_DATOS } = useConceptos(empresa?.id, {
+    enabled: tabConceptosAbierta,
+    errorMessage: null,
+  });
   const [conceptoForm, setConceptoForm] = useState({ concepto: null, unidad_manual: '', importe_manual: '' });
   const [aplicando, setAplicando] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
@@ -88,11 +94,7 @@ export default function RecibosRecalculadosPage() {
 
   function onTabChange(e) {
     setActiveTab(e.index);
-    if (e.index === 1) {
-      getConceptos(empresa?.id)
-        .then(res => setConceptosCatalogo(res.data.resultado))
-        .catch(() => {});
-    }
+    if (e.index === 1) setTabConceptosAbierta(true);
   }
 
   async function handleAplicarConcepto() {

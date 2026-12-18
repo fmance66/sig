@@ -8,7 +8,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as tiposApi from '../../api/ivaTiposComprobante';
-import * as monedasApi from '../../api/monedas';
+import { useMonedas } from '../../api/monedas';
 
 const DOCUMENTO_OPTIONS = [
   { label: 'Factura', value: 'FACTURA' },
@@ -48,13 +48,15 @@ const EMPTY_LETRA = { letra: '', punto: '', tipo_afip: null };
 // Modal compartido por TipoComprobantePage. `tipo` es la fila a editar
 // (null = alta nueva). Tab "Letras" es un sub-recurso que se reemplaza
 // entero al guardar (igual que Centros de Costo en CuentaDialog).
+const SIN_DATOS = [];
+
 export default function TipoComprobanteDialog({ visible, onHide, onSaved, empresa, tipo, toast }) {
   const editMode = !!tipo;
   const [activeTab, setActiveTab] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const [monedas, setMonedas] = useState([]);
+  const { data: monedas = SIN_DATOS } = useMonedas({ enabled: visible, errorMessage: null });
   const [tiposAfip, setTiposAfip] = useState([]);
   const [letras, setLetras] = useState([]);
   const [letraForm, setLetraForm] = useState(EMPTY_LETRA);
@@ -84,10 +86,6 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
       setForm(EMPTY_FORM);
       setLetras([]);
     }
-    monedasApi
-      .getMonedas()
-      .then(res => setMonedas(res.data.resultado))
-      .catch(() => setMonedas([]));
     tiposApi
       .getTiposAfip()
       .then(res => setTiposAfip(res.data.resultado))

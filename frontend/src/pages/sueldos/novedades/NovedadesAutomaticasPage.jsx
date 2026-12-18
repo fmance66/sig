@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { InputText } from 'primereact/inputtext';
-import { createCatalogoApi } from '../../../api/catalogo';
+import { useCatalogo } from '../../../api/catalogo';
 import * as api from '../../../api/novedadesAutomaticas';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
@@ -13,12 +13,13 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
-const tiposApi = createCatalogoApi('/tipos-novedad');
 const EMPTY_FILTRO = { legajo: '', convenio: '', grupo: '', categoria: '', estado: '', provincia: '' };
+
+const SIN_CATALOGO = [];
 
 export default function NovedadesAutomaticasPage() {
   const { empresa } = useEmpresa();
-  const [tipos, setTipos] = useState([]);
+  const { data: tipos = SIN_CATALOGO } = useCatalogo('/tipos-novedad', { errorMessage: null });
   const [tipoNovedad, setTipoNovedad] = useState(null);
   const [fecha, setFecha] = useState(null);
   const [value, setValue] = useState('');
@@ -28,13 +29,6 @@ export default function NovedadesAutomaticasPage() {
   const [loading, setLoading] = useState(false);
   const [generando, setGenerando] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    tiposApi
-      .getAll()
-      .then(res => setTipos(res.data.resultado))
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (empresa) buscar();

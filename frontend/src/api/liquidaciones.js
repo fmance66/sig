@@ -1,4 +1,5 @@
 import client from './client';
+import { useInvalidar, useListaEmpresa } from './consultas';
 
 // Liquidación (período)
 export const getLiquidaciones = params => client.get('/liquidaciones', { params });
@@ -52,3 +53,10 @@ export const getDetalleContribuciones = (periodo, empleado, numero, columna) =>
   client.get(`/listado-contribuciones/${encodeURIComponent(periodo)}/${empleado}/${numero}/detalle`, {
     params: { columna },
   });
+
+export const useLiquidaciones = (empresa, opciones) =>
+  useListaEmpresa('liquidaciones', empresa, e => getLiquidaciones({ empresa: e }), {
+    errorMessage: 'No se pudieron cargar las liquidaciones',
+    ...opciones,
+  });
+export const useInvalidarLiquidaciones = () => useInvalidar('liquidaciones');

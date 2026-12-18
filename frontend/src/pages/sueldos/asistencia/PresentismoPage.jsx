@@ -8,7 +8,7 @@ import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
-import * as empleadosApi from '../../../api/empleados';
+import { useEmpleados } from '../../../api/empleados';
 import * as api from '../../../api/presentismo';
 import { toDate, toIsoDate, toTimeDate, toIsoTime } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
@@ -21,10 +21,12 @@ const TIPO_OPTIONS = [
 
 const EMPTY_FORM = { empleado: null, fecha: null, hora: null, tipo: null };
 
+const SIN_EMPLEADOS = [];
+
 export default function PresentismoPage() {
   const { empresa } = useEmpresa();
   const [presentismos, setPresentismos] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
+  const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -36,13 +38,6 @@ export default function PresentismoPage() {
 
   useEffect(() => {
     if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    if (empresa)
-      empleadosApi
-        .getEmpleados(empresa.id, 'activo')
-        .then(res => setEmpleados(res.data.resultado))
-        .catch(() => {});
   }, [empresa?.id]);
   useEffect(() => {
     setVisibleCount(presentismos.length);

@@ -9,22 +9,24 @@ import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
-import { createCatalogoApi } from '../../../api/catalogo';
-import * as empleadosApi from '../../../api/empleados';
+import { useCatalogo } from '../../../api/catalogo';
+import { useEmpleados } from '../../../api/empleados';
 import * as api from '../../../api/ausentismo';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
-const motivosApi = createCatalogoApi('/motivos-ausentismo');
-
 const EMPTY_FORM = { empleado: null, motivo: null, fecha_desde: null, fecha_hasta: null, observaciones: '' };
+
+const SIN_EMPLEADOS = [];
+
+const SIN_CATALOGO = [];
 
 export default function AusentismoPage() {
   const { empresa } = useEmpresa();
   const [ausentismos, setAusentismos] = useState([]);
-  const [empleados, setEmpleados] = useState([]);
-  const [motivos, setMotivos] = useState([]);
+  const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
+  const { data: motivos = SIN_CATALOGO } = useCatalogo('/motivos-ausentismo', { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -37,19 +39,6 @@ export default function AusentismoPage() {
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    if (empresa)
-      empleadosApi
-        .getEmpleados(empresa.id, 'activo')
-        .then(res => setEmpleados(res.data.resultado))
-        .catch(() => {});
-  }, [empresa?.id]);
-  useEffect(() => {
-    motivosApi
-      .getAll()
-      .then(res => setMotivos(res.data.resultado))
-      .catch(() => {});
-  }, []);
   useEffect(() => {
     setVisibleCount(ausentismos.length);
   }, [ausentismos]);

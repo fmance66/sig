@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -11,6 +11,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import * as api from '../../../api/conceptos';
+import { useConceptos, useInvalidarConceptos } from '../../../api/conceptos';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import ConceptoClasesTab from './ConceptoClasesTab';
 import BotonVolver from '../../../components/BotonVolver';
@@ -105,10 +106,14 @@ function balanceadas(texto) {
   return balance === 0;
 }
 
+const SIN_REGISTROS = [];
+
 export default function ConceptosPage() {
   const { empresa } = useEmpresa();
-  const [conceptos, setConceptos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: conceptos = SIN_REGISTROS, isLoading: loading } = useConceptos(empresa?.id, {
+    errorMessage: 'No se pudieron cargar los conceptos',
+  });
+  const invalidar = useInvalidarConceptos();
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnaFiltro, setColumnaFiltro] = useState(null);
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -117,33 +122,13 @@ export default function ConceptosPage() {
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getConceptos(empresa.id);
-      setConceptos(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los conceptos' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   const registrosFiltrados = useMemo(() => {
     if (!columnaFiltro) return conceptos;
     return conceptos.filter(c => c.columna === columnaFiltro);
   }, [conceptos, columnaFiltro]);
-
-  useEffect(() => {
-    setVisibleCount(registrosFiltrados.length);
-  }, [registrosFiltrados]);
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -256,7 +241,7 @@ export default function ConceptosPage() {
         detail: editMode ? 'Concepto actualizado' : 'Concepto creado',
       });
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -277,7 +262,7 @@ export default function ConceptosPage() {
         try {
           await api.deleteConcepto(row.id, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Concepto eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -329,7 +314,11 @@ export default function ConceptosPage() {
   );
 
   const hasPaginator = registrosFiltrados.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? registrosFiltrados.length) : registrosFiltrados.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -362,7 +351,7 @@ export default function ConceptosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion', 'clase']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay conceptos registrados"
         size="small"

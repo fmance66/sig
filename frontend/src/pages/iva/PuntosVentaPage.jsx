@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -8,6 +8,7 @@ import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPuntosVenta';
+import { usePuntosVenta, useInvalidarPuntosVenta } from '../../api/ivaPuntosVenta';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
@@ -25,40 +26,21 @@ const EMPTY_FORM = {
 
 const SI_NO = v => (v ? 'Sí' : 'No');
 
+const SIN_REGISTROS = [];
+
 export default function PuntosVentaPage() {
   const { empresa } = useEmpresa();
-  const [registros, setRegistros] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: registros = SIN_REGISTROS, isLoading: loading } = usePuntosVenta(empresa?.id, {
+    errorMessage: 'No se pudo cargar el listado de puntos de venta',
+  });
+  const invalidar = useInvalidarPuntosVenta();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getPuntosVenta(empresa.id);
-      setRegistros(res.data.resultado);
-    } catch {
-      toast.current.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'No se pudo cargar el listado de puntos de venta',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -116,7 +98,7 @@ export default function PuntosVentaPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Punto de venta creado' });
       }
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -137,7 +119,7 @@ export default function PuntosVentaPage() {
         try {
           await api.deletePuntoVenta(row.punto, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Punto de venta eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -172,7 +154,11 @@ export default function PuntosVentaPage() {
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -205,7 +191,7 @@ export default function PuntosVentaPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['punto', 'nombre']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay puntos de venta registrados"
         size="small"

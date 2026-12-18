@@ -8,19 +8,19 @@ import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
-import { createCatalogoApi } from '../../../api/catalogo';
+import { useCatalogo } from '../../../api/catalogo';
 import * as api from '../../../api/historial';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
-const camposApi = createCatalogoApi('/campos-historial');
-
 const EMPTY_FORM = { campo: null, fecha_desde: null, fecha_hasta: null, valor: '' };
+
+const SIN_CATALOGO = [];
 
 export default function HistorialesPage() {
   const [historiales, setHistoriales] = useState([]);
-  const [campos, setCampos] = useState([]);
+  const { data: campos = SIN_CATALOGO } = useCatalogo('/campos-historial', { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -32,12 +32,6 @@ export default function HistorialesPage() {
 
   useEffect(() => {
     load();
-  }, []);
-  useEffect(() => {
-    camposApi
-      .getAll()
-      .then(res => setCampos(res.data.resultado))
-      .catch(() => {});
   }, []);
   useEffect(() => {
     setVisibleCount(historiales.length);

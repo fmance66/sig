@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -10,6 +10,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPeriodos';
+import { usePeriodosIva, useInvalidarPeriodosIva } from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
@@ -35,35 +36,23 @@ const EMPTY_FORM = {
   modulo_activo: 'COMPRA',
 };
 
+const SIN_REGISTROS = [];
+
 export default function PeriodosPage() {
   const { empresa } = useEmpresa();
-  const [periodos, setPeriodos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: periodos = SIN_REGISTROS, isLoading: loading } = usePeriodosIva(empresa?.id, {
+    errorMessage: 'No se pudo cargar el listado de períodos',
+  });
+  const invalidar = useInvalidarPeriodosIva();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const [procesando, setProcesando] = useState(null); // periodo en curso (contabilizar/recalcular)
   const [resultado, setResultado] = useState(null); // { titulo, data } del último Contabilizar/Recalcular
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getPeriodos(empresa.id);
-      setPeriodos(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de períodos' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -114,7 +103,7 @@ export default function PeriodosPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Período creado' });
       }
       setDialogVisible(false);
-      load();
+      invalidar(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -135,7 +124,7 @@ export default function PeriodosPage() {
         try {
           await api.deletePeriodo(row.periodo, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Período eliminado' });
-          load();
+          invalidar(empresa.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -246,7 +235,11 @@ export default function PeriodosPage() {
   );
 
   const hasPaginator = periodos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? periodos.length) : periodos.length} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -279,7 +272,7 @@ export default function PeriodosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['periodo']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay períodos registrados"
         size="small"

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -11,6 +11,7 @@ import MailTab from './MailTab';
 import LogoEmpresaField from './LogoEmpresaField';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empresas';
+import { useEmpresas, useInvalidarEmpresas } from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -39,36 +40,21 @@ const EMPTY_FORM = {
   smtp_port: '',
 };
 
+const SIN_REGISTROS = [];
+
 export default function EmpresasPage() {
-  const [empresas, setEmpresas] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: empresas = SIN_REGISTROS, isLoading: loading } = useEmpresas({
+    errorMessage: 'No se pudieron cargar las empresas',
+  });
+  const invalidar = useInvalidarEmpresas();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    load();
-  }, []);
-  useEffect(() => {
-    setVisibleCount(empresas.length);
-  }, [empresas]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getEmpresas();
-      setEmpresas(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar las empresas' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -127,7 +113,7 @@ export default function EmpresasPage() {
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empresa creada' });
       }
       setDialogVisible(false);
-      load();
+      invalidar();
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -148,7 +134,7 @@ export default function EmpresasPage() {
         try {
           await api.deleteEmpresa(empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empresa eliminada' });
-          load();
+          invalidar();
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar la empresa' });
         }
@@ -164,7 +150,11 @@ export default function EmpresasPage() {
   );
 
   const hasPaginator = empresas.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? empresas.length) : empresas.length} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && empresas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -218,7 +208,7 @@ export default function EmpresasPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['cuit', 'razon_social', 'telefono']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay empresas registradas"

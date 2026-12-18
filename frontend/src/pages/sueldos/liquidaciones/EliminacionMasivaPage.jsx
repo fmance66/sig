@@ -5,6 +5,7 @@ import { Button } from 'primereact/button';
 import { RadioButton } from 'primereact/radiobutton';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
+import { useInvalidarLiquidaciones } from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
@@ -20,6 +21,7 @@ const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', gru
 
 export default function EliminacionMasivaPage() {
   const { empresa } = useEmpresa();
+  const invalidarLiquidaciones = useInvalidarLiquidaciones();
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [modo, setModo] = useState('recibos'); // 'recibos' | 'liquidacion'
   const [registros, setRegistros] = useState([]);
@@ -88,6 +90,7 @@ export default function EliminacionMasivaPage() {
         try {
           if (modo === 'liquidacion') {
             await api.deleteLiquidacion(filtro.periodo, empresa?.id);
+            invalidarLiquidaciones(empresa?.id);
           } else {
             await api.deleteRecibosMasivo({ ...filtro, empresa: empresa?.id });
           }

@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { InputText } from 'primereact/inputtext';
-import { createCatalogoApi } from '../../../api/catalogo';
+import { useCatalogo } from '../../../api/catalogo';
 import * as api from '../../../api/historialAutomatico';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
@@ -13,12 +13,13 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
-const camposApi = createCatalogoApi('/campos-historial');
 const EMPTY_FILTRO = { legajo: '', convenio: '', grupo: '', categoria: '', estado: '', provincia: '' };
+
+const SIN_CATALOGO = [];
 
 export default function HistorialesAutomaticosPage() {
   const { empresa } = useEmpresa();
-  const [campos, setCampos] = useState([]);
+  const { data: campos = SIN_CATALOGO } = useCatalogo('/campos-historial', { errorMessage: null });
   const [campo, setCampo] = useState(null);
   const [fechaDesde, setFechaDesde] = useState(null);
   const [fechaHasta, setFechaHasta] = useState(null);
@@ -29,13 +30,6 @@ export default function HistorialesAutomaticosPage() {
   const [loading, setLoading] = useState(false);
   const [generando, setGenerando] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    camposApi
-      .getAll()
-      .then(res => setCampos(res.data.resultado))
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (empresa) buscar();

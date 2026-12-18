@@ -6,9 +6,9 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaComprobantes';
-import * as periodosApi from '../../api/ivaPeriodos';
-import * as personasApi from '../../api/ivaPersonas';
-import * as condicionesVentaApi from '../../api/ivaCondicionesVenta';
+import { usePeriodosIva } from '../../api/ivaPeriodos';
+import { usePersonas } from '../../api/ivaPersonas';
+import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import ComprobanteDialog from './ComprobanteDialog';
@@ -23,6 +23,8 @@ const EMPTY_FILTRO = { periodo: null, persona: null, provincia: '', rubro: '', c
 
 // Compartido por "Comprobante de Compra" (modulo COMPRA) y
 // "Comprobante de Venta" (modulo VENTA).
+const SIN_DATOS = [];
+
 export default function ListadoComprobantesIvaPage({ modulo }) {
   const { empresa } = useEmpresa();
   const etiqueta = modulo === 'VENTA' ? 'venta' : 'compra';
@@ -30,9 +32,9 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [comprobantes, setComprobantes] = useState([]);
-  const [periodos, setPeriodos] = useState([]);
-  const [personas, setPersonas] = useState([]);
-  const [condicionesVenta, setCondicionesVenta] = useState([]);
+  const { data: periodos = SIN_DATOS } = usePeriodosIva(empresa?.id, { errorMessage: null });
+  const { data: personas = SIN_DATOS } = usePersonas(modulo, empresa?.id, { errorMessage: null });
+  const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [visibleCount, setVisibleCount] = useState(0);
@@ -42,18 +44,6 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   useEffect(() => {
     if (!empresa) return;
-    periodosApi
-      .getPeriodos(empresa.id)
-      .then(res => setPeriodos(res.data.resultado))
-      .catch(() => setPeriodos([]));
-    personasApi
-      .getPersonas(modulo, empresa.id)
-      .then(res => setPersonas(res.data.resultado))
-      .catch(() => setPersonas([]));
-    condicionesVentaApi
-      .getCondicionesVenta(empresa.id)
-      .then(res => setCondicionesVenta(res.data.resultado))
-      .catch(() => setCondicionesVenta([]));
     buscar(EMPTY_FILTRO);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empresa?.id, modulo]);

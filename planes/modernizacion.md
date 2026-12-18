@@ -53,12 +53,15 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 - Orden de migración: `CatalogoPage` (que cubre ~18 pantallas), luego las tablas maestras (empleados, conceptos, cuentas) y por último los informes.
 - Se mantiene `axios` y `api/*.js`; solo cambia cómo se consumen.
 - Context queda solo para el estado de UI y de sesión (Auth, Empresa). No se suma Zustand ni Redux.
-- **En curso.** Avance:
+- **Hecho (alcance acotado).** Se migró solo lo que se comparte entre pantallas; los informes y los listados propios de cada pantalla quedan con su `load()` y se migran cuando se toquen. Avance:
   - Infraestructura: `QueryProvider` (dentro de `NotificacionesProvider`, en `App.jsx`). Los errores de carga se avisan con el Toast global a partir de `meta.errorMessage` de cada consulta. Hay un reintento solo para errores de red o del servidor (nunca 4xx). La caché se vacía cuando se pierde la sesión.
   - Patrón por recurso en `api/<recurso>.js`: `use<Recurso>(empresa)` con clave `['<recurso>', empresa, ...]` y `enabled: !!empresa`, más `useInvalidar<Recurso>()` y `useEliminar<Recurso>()`. Al guardar se invalida `['<recurso>', empresa]`, que refresca todas las pantallas que usan ese recurso.
   - Migradas: `CatalogoPage` (~18 pantallas), Listado de Cuentas, Plan de Cuentas y Empleados (activos e inactivos). Los formularios siguen igual hasta la Fase 3.
   - El contador "Total: N registros" ya no se sincroniza con un `useEffect`: se calcula (sin filtro, todos; con filtro, lo que informa la tabla).
-  - Pendiente: Conceptos, los combos que piden cuentas o empleados en otras pantallas, y el resto (~90 archivos con funciones `load`/`cargar`/`buscar`).
+  - Datos compartidos: helper `api/consultas.js` (`useListaEmpresa`, `useListaGlobal`, `useInvalidar`). Hooks para ejercicios, centros de costo, asientos modelo, conceptos, liquidaciones (incluye `PeriodoSelect`), empresas (incluye el selector del encabezado), monedas, proyectos y, en IVA, períodos, personas, tipos de comprobante, puntos de venta, condiciones de venta, impuestos y modelos de comprobante. Los combos de catálogos genéricos (motivos, tipos de novedad, campos de historial) usan `useCatalogo` y comparten caché con su CatalogoPage.
+  - `useEjercicioSeleccionado(empresa)` reemplaza el bloque repetido que elegía el ejercicio activo en 6 pantallas de Contabilidad.
+  - Los maestros de esos recursos leen del hook e invalidan al guardar o borrar. Los diálogos piden sus combos solo cuando están abiertos (`enabled: visible`). Copiar Configuración invalida lo copiado en la empresa destino y Eliminación Masiva invalida las liquidaciones.
+  - Pendiente (a propósito): los informes y los listados no compartidos (~60 archivos). La regla `set-state-in-effect` sigue en `warn` hasta que se migren.
 
 ### Fase 3 — Formularios
 - `react-hook-form` + `zod`, con `Controller` para los inputs de PrimeReact.

@@ -3,28 +3,23 @@ import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
-import { getEmpresas, getLogoUrl } from '../api/empresas';
+import { getLogoUrl, useEmpresas } from '../api/empresas';
 import mainItLogo from '../assets/mainit-logo.svg';
 import './AppHeader.css';
+
+const SIN_EMPRESAS = [];
 
 export default function AppHeader() {
   const { empresa, setEmpresa } = useEmpresa();
   const { usuario, logout } = useAuth();
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [empresas, setEmpresas] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: empresas = SIN_EMPRESAS, isLoading: loading } = useEmpresas({
+    enabled: dialogVisible,
+    errorMessage: null,
+  });
 
-  async function openDialog() {
+  function openDialog() {
     setDialogVisible(true);
-    setLoading(true);
-    try {
-      const res = await getEmpresas();
-      setEmpresas(res.data.resultado);
-    } catch {
-      // silencioso — la lista quedará vacía
-    } finally {
-      setLoading(false);
-    }
   }
 
   function seleccionarEmpresa(e) {

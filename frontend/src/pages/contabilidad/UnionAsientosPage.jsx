@@ -8,7 +8,7 @@ import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
-import * as ejerciciosApi from '../../api/ejercicios';
+import { useEjercicioSeleccionado } from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
@@ -24,8 +24,7 @@ const EMPTY_ACCION = { fecha: null, leyenda: '', unirLeyendas: false };
 
 export default function UnionAsientosPage() {
   const { empresa } = useEmpresa();
-  const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [asientos, setAsientos] = useState([]);
   const [seleccion, setSeleccion] = useState([]);
@@ -33,20 +32,6 @@ export default function UnionAsientosPage() {
   const [loading, setLoading] = useState(false);
   const [uniendo, setUniendo] = useState(false);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (!empresa) return;
-    ejerciciosApi
-      .getEjercicios(empresa.id)
-      .then(res => {
-        const lista = res.data.resultado;
-        setEjercicios(lista);
-        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
-      })
-      .catch(() => setEjercicios([]));
-  }, [empresa?.id]);
 
   useEffect(() => {
     if (ejercicio) buscar();

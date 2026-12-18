@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPersonas';
+import { usePersonas, useInvalidarPersonas } from '../../api/ivaPersonas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import PersonaDialog from './PersonaDialog';
@@ -15,41 +16,22 @@ import { useNotificar } from '../../context/NotificacionesContext';
 // "Cliente"/"Listado de Clientes" (modulo VENTA) — mismo componente, textos
 // derivados de `modulo`. Listas acotadas (~250 filas por empresa), filtro
 // de texto client-side alcanza sin necesidad de filtro server-side.
+const SIN_REGISTROS = [];
+
 export default function ListadoPersonasPage({ modulo }) {
   const { empresa } = useEmpresa();
   const etiqueta = modulo === 'VENTA' ? 'Cliente' : 'Proveedor';
   const etiquetaPlural = modulo === 'VENTA' ? 'Clientes' : 'Proveedores';
   const icono = modulo === 'VENTA' ? 'fa-user-tie' : 'fa-truck-field';
-  const [registros, setRegistros] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: registros = SIN_REGISTROS, isLoading: loading } = usePersonas(modulo, empresa?.id, {
+    errorMessage: `No se pudo cargar el listado de ${etiquetaPlural.toLowerCase()}`,
+  });
+  const invalidar = useInvalidarPersonas();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id, modulo]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getPersonas(modulo, empresa.id);
-      setRegistros(res.data.resultado);
-    } catch {
-      toast.current.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: `No se pudo cargar el listado de ${etiquetaPlural.toLowerCase()}`,
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setEditando(null);
@@ -63,7 +45,7 @@ export default function ListadoPersonasPage({ modulo }) {
 
   function handleSaved() {
     setDialogVisible(false);
-    load();
+    invalidar(empresa.id);
   }
 
   function handleDelete(row) {
@@ -78,7 +60,7 @@ export default function ListadoPersonasPage({ modulo }) {
         try {
           await api.deletePersona(modulo, row.id, empresa.id);
           toast.current.show({ severity: 'success', summary: 'OK', detail: `${etiqueta} eliminado` });
-          load();
+          invalidar(empresa.id);
         } catch (err) {
           const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
           toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -114,7 +96,11 @@ export default function ListadoPersonasPage({ modulo }) {
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+    </span>
+  );
 
   return (
     <div className="page-iva">
@@ -134,7 +120,7 @@ export default function ListadoPersonasPage({ modulo }) {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['razon_social', 'nombre_comercial', 'numero_documento']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaPlural.toLowerCase()} registrados`}
         size="small"

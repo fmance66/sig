@@ -6,23 +6,25 @@ import { Button } from 'primereact/button';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/formulaAsiento';
-import * as cuentasApi from '../../api/cuentas';
-import * as centrosCostoApi from '../../api/centrosCosto';
-import * as proyectosApi from '../../api/proyectos';
+import { useCuentas } from '../../api/cuentas';
+import { useCentrosCosto } from '../../api/centrosCosto';
+import { useProyectos } from '../../api/proyectos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import FormulaAsientoDialog, { GRUPO_LABELS } from './FormulaAsientoDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
+const SIN_DATOS = [];
+
 export default function ListadoFormulasAsientoPage() {
   const { empresa } = useEmpresa();
   const [searchParams] = useSearchParams();
   const grupo = searchParams.get('grupo') || '';
   const [modelos, setModelos] = useState([]);
-  const [cuentas, setCuentas] = useState([]);
-  const [centrosCosto, setCentrosCosto] = useState([]);
-  const [proyectos, setProyectos] = useState([]);
+  const { data: cuentas = SIN_DATOS } = useCuentas(empresa?.id, { errorMessage: null });
+  const { data: centrosCosto = SIN_DATOS } = useCentrosCosto(empresa?.id, { errorMessage: null });
+  const { data: proyectos = SIN_DATOS } = useProyectos({ errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -40,16 +42,8 @@ export default function ListadoFormulasAsientoPage() {
   async function load() {
     setLoading(true);
     try {
-      const [modelosRes, cuentasRes, ccRes, pyRes] = await Promise.all([
-        api.getModelos(empresa.id, grupo || undefined),
-        cuentasApi.getCuentas(empresa.id),
-        centrosCostoApi.getCentrosCosto(empresa.id),
-        proyectosApi.getProyectos(),
-      ]);
-      setModelos(modelosRes.data.resultado);
-      setCuentas(cuentasRes.data.resultado);
-      setCentrosCosto(ccRes.data.resultado);
-      setProyectos(pyRes.data.resultado);
+      const res = await api.getModelos(empresa.id, grupo || undefined);
+      setModelos(res.data.resultado);
     } catch {
       toast.current.show({
         severity: 'error',

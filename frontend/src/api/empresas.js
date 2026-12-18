@@ -1,4 +1,5 @@
 import client from './client';
+import { useInvalidar, useListaGlobal } from './consultas';
 
 export const getEmpresas = () => client.get('/empresas');
 export const getEmpresa = id => client.get(`/empresas/${id}`);
@@ -19,3 +20,7 @@ export const deleteLogo = id => client.delete(`/empresas/${id}/logo`);
 export const tieneConfiguracion = id => client.get(`/empresas/${id}/tiene-configuracion`);
 export const copiarConfiguracion = (id, origen, modo, incluir) =>
   client.post(`/empresas/${id}/copiar-configuracion`, { origen, modo, incluir });
+
+export const useEmpresas = opciones =>
+  useListaGlobal('empresas', getEmpresas, { errorMessage: 'No se pudieron cargar las empresas', ...opciones });
+export const useInvalidarEmpresas = () => useInvalidar('empresas');

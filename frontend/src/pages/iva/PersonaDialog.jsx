@@ -5,11 +5,11 @@ import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
 import * as personasApi from '../../api/ivaPersonas';
-import * as tiposComprobanteApi from '../../api/ivaTiposComprobante';
-import * as puntosVentaApi from '../../api/ivaPuntosVenta';
-import * as modelosApi from '../../api/ivaModelosComprobante';
-import * as condicionesVentaApi from '../../api/ivaCondicionesVenta';
-import * as monedasApi from '../../api/monedas';
+import { useTiposComprobante } from '../../api/ivaTiposComprobante';
+import { usePuntosVenta } from '../../api/ivaPuntosVenta';
+import { useModelosComprobante } from '../../api/ivaModelosComprobante';
+import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
+import { useMonedas } from '../../api/monedas';
 
 const EMPTY_FORM = {
   id: '',
@@ -38,17 +38,20 @@ const EMPTY_FORM = {
 
 // Modal compartido por Proveedor (modulo COMPRA) y Cliente (modulo VENTA) —
 // misma tabla iva_persona, mismo formulario, solo cambia el texto según `modulo`.
+const SIN_DATOS = [];
+
 export default function PersonaDialog({ visible, onHide, onSaved, empresa, modulo, persona, toast }) {
   const editMode = !!persona;
   const etiqueta = modulo === 'VENTA' ? 'Cliente' : 'Proveedor';
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const [tiposComprobante, setTiposComprobante] = useState([]);
-  const [puntosVenta, setPuntosVenta] = useState([]);
-  const [modelos, setModelos] = useState([]);
-  const [condicionesVenta, setCondicionesVenta] = useState([]);
-  const [monedas, setMonedas] = useState([]);
+  const combo = { enabled: visible, errorMessage: null };
+  const { data: tiposComprobante = SIN_DATOS } = useTiposComprobante(empresa, combo);
+  const { data: puntosVenta = SIN_DATOS } = usePuntosVenta(empresa, combo);
+  const { data: modelos = SIN_DATOS } = useModelosComprobante(empresa, combo);
+  const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa, combo);
+  const { data: monedas = SIN_DATOS } = useMonedas(combo);
 
   useEffect(() => {
     if (!visible) return;
@@ -80,29 +83,7 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
     } else {
       setForm(EMPTY_FORM);
     }
-    if (empresa) {
-      tiposComprobanteApi
-        .getTiposComprobante(empresa)
-        .then(res => setTiposComprobante(res.data.resultado))
-        .catch(() => setTiposComprobante([]));
-      puntosVentaApi
-        .getPuntosVenta(empresa)
-        .then(res => setPuntosVenta(res.data.resultado))
-        .catch(() => setPuntosVenta([]));
-      modelosApi
-        .getModelosComprobante(empresa)
-        .then(res => setModelos(res.data.resultado))
-        .catch(() => setModelos([]));
-      condicionesVentaApi
-        .getCondicionesVenta(empresa)
-        .then(res => setCondicionesVenta(res.data.resultado))
-        .catch(() => setCondicionesVenta([]));
-    }
-    monedasApi
-      .getMonedas()
-      .then(res => setMonedas(res.data.resultado))
-      .catch(() => setMonedas([]));
-  }, [visible, persona, empresa]);
+  }, [visible, persona]);
 
   function handleChange(e) {
     const { name, value } = e.target;

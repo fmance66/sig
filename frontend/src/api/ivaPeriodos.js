@@ -1,4 +1,5 @@
 import client from './client';
+import { useInvalidar, useListaEmpresa } from './consultas';
 
 // PK compuesta periodo+empresa.
 export const getPeriodos = empresa => client.get('/iva/periodos', { params: { empresa } });
@@ -15,3 +16,10 @@ export const contabilizarPeriodo = (periodo, empresa) =>
   client.post(`/iva/periodos/${encodeURIComponent(periodo)}/${empresa}/contabilizar`);
 export const recalcularPeriodo = (periodo, empresa) =>
   client.post(`/iva/periodos/${encodeURIComponent(periodo)}/${empresa}/recalcular`);
+
+export const usePeriodosIva = (empresa, opciones) =>
+  useListaEmpresa('periodosIva', empresa, getPeriodos, {
+    errorMessage: 'No se pudieron cargar los períodos',
+    ...opciones,
+  });
+export const useInvalidarPeriodosIva = () => useInvalidar('periodosIva');
