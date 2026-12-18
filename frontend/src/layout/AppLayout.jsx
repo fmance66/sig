@@ -1,9 +1,9 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menubar } from 'primereact/menubar';
 import { MODULES, ADMIN_MODULES } from './modules';
 import AppHeader from './AppHeader';
 import BuscadorPantallas from './BuscadorPantallas';
+import MenuLateral from './MenuLateral';
 import { PANTALLAS_ADMIN, PANTALLAS_MODULOS, pantallaDeRuta } from './pantallas';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
@@ -34,8 +34,6 @@ export default function AppLayout() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const activeModule = ALL_MODULES.find(m => m.id === activeModuleId);
 
   function puedeVer(mod) {
     return !PERMISO_MODULOS.includes(mod.id) || hasPermiso(mod.id, 'ver');
@@ -75,30 +73,6 @@ export default function AppLayout() {
     navigate(mod?.path ?? '/', { state: { moduleId: newId } });
   }
 
-  function buildMenuItems(items) {
-    return items
-      .filter(item => !item.permisoModulo || hasPermiso(item.permisoModulo, 'ver'))
-      .map(item => ({
-        ...item,
-        items: item.items?.length ? buildMenuItems(item.items) : undefined,
-        command: item.items?.length ? undefined : () => item.path && navigate(item.path),
-      }));
-  }
-
-  function ModuleButton({ mod }) {
-    const isActive = activeModuleId === mod.id;
-    return (
-      <button
-        className={`module-btn${isActive ? ' active' : ''}`}
-        onClick={() => handleModuleClick(mod.id)}
-        title={mod.label}
-      >
-        <i className={`${mod.icon} module-icon`} />
-        <span className="module-label">{mod.label}</span>
-      </button>
-    );
-  }
-
   return (
     <div className="app-root">
       <AppHeader onBuscar={() => setBuscadorVisible(true)} />
@@ -110,36 +84,15 @@ export default function AppLayout() {
       />
 
       <div className="app-body">
-        <aside className="app-sidebar">
-          <nav className="sidebar-nav">
-            <button className="sidebar-home-btn" onClick={handleHomeClick}>
-              <i className="fa-solid fa-house sidebar-home-icon" />
-              <span className="sidebar-home-label">Inicio</span>
-            </button>
-
-            {empresa && (
-              <div className="nav-group">
-                {MODULES.filter(puedeVer).map(mod => (
-                  <ModuleButton key={mod.id} mod={mod} />
-                ))}
-              </div>
-            )}
-            <div className="nav-spacer" />
-            <div className="nav-group nav-group-admin">
-              {ADMIN_MODULES.filter(puedeVer).map(mod => (
-                <ModuleButton key={mod.id} mod={mod} />
-              ))}
-            </div>
-          </nav>
-        </aside>
+        <MenuLateral
+          modulos={empresa ? MODULES.filter(puedeVer) : []}
+          modulosAdmin={ADMIN_MODULES.filter(puedeVer)}
+          moduloActivo={activeModuleId}
+          onInicio={handleHomeClick}
+          onModulo={handleModuleClick}
+        />
 
         <div className="app-main">
-          {activeModule?.menu?.length > 0 && (
-            <div className="app-menubar">
-              <Menubar model={buildMenuItems(activeModule.menu)} />
-            </div>
-          )}
-
           <main className="app-content">
             {pantallaActual?.ruta.length > 0 && (
               <nav className="app-migas" aria-label="Ubicación">

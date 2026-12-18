@@ -27,9 +27,7 @@ test('lista empleados activos e inactivos y abre una ficha', async ({ page }) =>
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialogo).toBeHidden();
 
-  const menubar = page.locator('.app-menubar');
-  await menubar.getByRole('menuitem', { name: 'Empleados', exact: true }).click();
-  await menubar.getByRole('menuitem', { name: 'Empleados inactivos', exact: true }).click();
+  await irA(page, 'Sueldos', 'Empleados', 'Empleados inactivos');
   await expect(page.locator('.page-title')).toContainText('Empleados inactivos');
   await expect(filas.first()).toBeVisible();
 });

@@ -22,10 +22,16 @@ export async function abrirConEmpresa(page, empresa = EMPRESA) {
 
 // irA(page, 'Sueldos', 'Liquidaciones', 'Listado de recibos')
 export async function irA(page, modulo, ...menu) {
-  await page.locator('.module-btn', { hasText: modulo }).click();
-  const menubar = page.locator('.app-menubar');
-  for (const label of menu) {
-    await menubar.getByRole('menuitem', { name: label, exact: true }).click();
+  const menuLateral = page.locator('.app-sidebar');
+  const boton = menuLateral.locator('.module-btn', { hasText: modulo });
+  if (!(await boton.getAttribute('class')).includes('active')) await boton.click();
+  const arbol = menuLateral.locator('.menu-modulo.activo');
+  for (const [i, label] of menu.entries()) {
+    const esHoja = i === menu.length - 1;
+    const opcion = arbol.locator(esHoja ? '.menu-item' : '.menu-grupo', { hasText: label });
+    const exacta = opcion.filter({ has: page.getByText(label, { exact: true }) }).first();
+    if (!esHoja && (await exacta.getAttribute('aria-expanded')) === 'true') continue;
+    await exacta.click();
   }
 }
 

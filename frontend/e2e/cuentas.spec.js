@@ -16,7 +16,6 @@ test('listado y plan de cuentas cargan los datos de la empresa', async ({ page }
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialogo).toBeHidden();
 
-  await page.locator('.app-menubar').getByRole('menuitem', { name: 'Cuentas', exact: true }).click();
-  await page.locator('.app-menubar').getByRole('menuitem', { name: 'Plan de Cuentas', exact: true }).click();
+  await irA(page, 'Contabilidad', 'Cuentas', 'Plan de Cuentas');
   await expect(page.locator('.p-treetable-tbody tr').first()).toBeVisible();
 });
