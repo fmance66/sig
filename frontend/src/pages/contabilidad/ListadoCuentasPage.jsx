@@ -1,46 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
-import * as api from '../../api/cuentas';
+import { useCuentas, useEliminarCuenta, useInvalidarCuentas } from '../../api/cuentas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
+const SIN_CUENTAS = [];
 const SI_NO = v => (v ? 'Sí' : 'No');
 
 export default function ListadoCuentasPage() {
   const { empresa } = useEmpresa();
-  const [cuentas, setCuentas] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: cuentas = SIN_CUENTAS, isLoading } = useCuentas(empresa?.id);
+  const eliminar = useEliminarCuenta(empresa?.id);
+  const invalidarCuentas = useInvalidarCuentas();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(0);
+  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(cuentas.length);
-  }, [cuentas]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getCuentas(empresa.id);
-      setCuentas(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de cuentas' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setCuentaEditando(null);
@@ -54,7 +38,7 @@ export default function ListadoCuentasPage() {
 
   function handleSaved() {
     setDialogVisible(false);
-    load();
+    invalidarCuentas(empresa.id);
   }
 
   function handleDelete(row) {
@@ -65,16 +49,14 @@ export default function ListadoCuentasPage() {
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       acceptClassName: 'p-button-danger',
-      accept: async () => {
-        try {
-          await api.deleteCuenta(row.id, empresa.id);
-          toast.current.show({ severity: 'success', summary: 'OK', detail: 'Cuenta eliminada' });
-          load();
-        } catch (err) {
-          const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
-          toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
-        }
-      },
+      accept: () =>
+        eliminar.mutate(row.id, {
+          onSuccess: () => toast.current.show({ severity: 'success', summary: 'OK', detail: 'Cuenta eliminada' }),
+          onError: err => {
+            const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
+            toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
+          },
+        }),
     });
   }
 
@@ -105,7 +87,11 @@ export default function ListadoCuentasPage() {
   );
 
   const hasPaginator = cuentas.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? cuentas.length) : cuentas.length} registros
+    </span>
+  );
 
   return (
     <div className="page-contabilidad">
@@ -118,14 +104,14 @@ export default function ListadoCuentasPage() {
 
       <DataTable
         value={cuentas}
-        loading={loading}
+        loading={isLoading}
         paginator={hasPaginator}
         rows={15}
         rowsPerPageOptions={[15, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         emptyMessage="No hay cuentas registradas"
         size="small"

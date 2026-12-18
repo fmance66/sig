@@ -1,44 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { TreeTable } from 'primereact/treetable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
-import * as api from '../../api/cuentas';
+import { useArbolCuentas, useCuentas, useEliminarCuenta, useInvalidarCuentas } from '../../api/cuentas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
+const VACIO = [];
 const SI_NO = v => (v ? 'Sí' : 'No');
 
 export default function PlanDeCuentasPage() {
   const { empresa } = useEmpresa();
-  const [arbol, setArbol] = useState([]);
-  const [cuentas, setCuentas] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const arbolQuery = useArbolCuentas(empresa?.id);
+  // El aviso de error lo da el árbol: si falla la carga, no repetirlo.
+  const cuentasQuery = useCuentas(empresa?.id, { errorMessage: null });
+  const arbol = arbolQuery.data ?? VACIO;
+  const cuentas = cuentasQuery.data ?? VACIO;
+  const loading = arbolQuery.isLoading || cuentasQuery.isLoading;
+  const eliminar = useEliminarCuenta(empresa?.id);
+  const invalidarCuentas = useInvalidarCuentas();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const [arbolRes, cuentasRes] = await Promise.all([api.getArbolCuentas(empresa.id), api.getCuentas(empresa.id)]);
-      setArbol(arbolRes.data.resultado);
-      setCuentas(cuentasRes.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el plan de cuentas' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setCuentaEditando(null);
@@ -52,7 +41,7 @@ export default function PlanDeCuentasPage() {
 
   function handleSaved() {
     setDialogVisible(false);
-    load();
+    invalidarCuentas(empresa.id);
   }
 
   function handleDelete(row) {
@@ -63,16 +52,14 @@ export default function PlanDeCuentasPage() {
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       acceptClassName: 'p-button-danger',
-      accept: async () => {
-        try {
-          await api.deleteCuenta(row.id, empresa.id);
-          toast.current.show({ severity: 'success', summary: 'OK', detail: 'Cuenta eliminada' });
-          load();
-        } catch (err) {
-          const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
-          toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
-        }
-      },
+      accept: () =>
+        eliminar.mutate(row.id, {
+          onSuccess: () => toast.current.show({ severity: 'success', summary: 'OK', detail: 'Cuenta eliminada' }),
+          onError: err => {
+            const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
+            toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
+          },
+        }),
     });
   }
 
