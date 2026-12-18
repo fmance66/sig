@@ -4,13 +4,13 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
-import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { requerido } from '../../utils/esquemas';
+import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } from '../../components/form/Campos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empleados';
@@ -132,6 +132,11 @@ const LSD_FIELDS = [
   'dia_inicio_3',
 ];
 
+const esquemaEmpleado = z.looseObject({
+  legajo: requerido('El legajo es requerido'),
+  apellido: requerido('El apellido es requerido'),
+});
+
 export default function EmpleadosPage() {
   const { empresa } = useEmpresa();
   const [searchParams] = useSearchParams();
@@ -145,7 +150,8 @@ export default function EmpleadosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaEmpleado), defaultValues: EMPTY_FORM });
+  const [empleadoId, grupoDeConceptos] = useWatch({ control: form.control, name: ['id', 'grupo_de_conceptos'] });
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
@@ -154,7 +160,7 @@ export default function EmpleadosPage() {
   const toast = useNotificar();
 
   function openNew() {
-    setForm({ ...EMPTY_FORM, empresa: empresa?.id ?? '' });
+    form.reset({ ...EMPTY_FORM, empresa: empresa?.id ?? '' });
     setEditMode(false);
     setActiveTab(0);
     setDialogVisible(true);
@@ -169,7 +175,7 @@ export default function EmpleadosPage() {
       const [empRes, lsdRes] = await Promise.all([api.getEmpleado(row.id), api.getEmpleadoLsd(row.id)]);
       const emp = empRes.data.resultado;
       const lsd = lsdRes.data.resultado ?? {};
-      setForm({
+      form.reset({
         id: emp.id ?? '',
         legajo: emp.legajo ?? '',
         apellido: emp.apellido ?? '',
@@ -239,47 +245,36 @@ export default function EmpleadosPage() {
     }
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+  // Legajo y apellido están en la primera pestaña: si fallan desde otra, se vuelve ahí.
+  function handleInvalido() {
+    setActiveTab(0);
+    toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Revisá los datos marcados' });
   }
 
-  function handleDateChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.apellido.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El apellido es requerido' });
-      return;
-    }
-    if (!form.legajo.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El legajo es requerido' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { ...form };
+      const payload = { ...valores };
       delete payload.id;
       LSD_FIELDS.forEach(f => delete payload[f]);
-      payload.fecha_ingreso = toIsoDate(form.fecha_ingreso);
-      payload.fecha_egreso = toIsoDate(form.fecha_egreso);
-      payload.fecha_antiguedad = toIsoDate(form.fecha_antiguedad);
-      payload.fecha_nacimiento = toIsoDate(form.fecha_nacimiento);
+      payload.fecha_ingreso = toIsoDate(valores.fecha_ingreso);
+      payload.fecha_egreso = toIsoDate(valores.fecha_egreso);
+      payload.fecha_antiguedad = toIsoDate(valores.fecha_antiguedad);
+      payload.fecha_nacimiento = toIsoDate(valores.fecha_nacimiento);
 
-      let empleadoId = form.id;
+      let id = valores.id;
       if (editMode) {
-        await api.updateEmpleado(form.id, payload);
+        await api.updateEmpleado(valores.id, payload);
       } else {
         const res = await api.createEmpleado(payload);
-        empleadoId = res.data.data.id;
+        id = res.data.data.id;
       }
 
       const lsdPayload = {};
       LSD_FIELDS.forEach(f => {
-        lsdPayload[f] = form[f] === '' ? null : form[f];
+        lsdPayload[f] = valores[f] === '' ? null : valores[f];
       });
-      await api.updateEmpleadoLsd(empleadoId, lsdPayload);
+      await api.updateEmpleadoLsd(id, lsdPayload);
 
       toast.current.show({
         severity: 'success',
@@ -294,7 +289,7 @@ export default function EmpleadosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, handleInvalido);
 
   function handleDelete(emp) {
     confirmDialog({
@@ -423,361 +418,140 @@ export default function EmpleadosPage() {
         draggable={false}
         resizable={false}
       >
-        <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empleado-tabs">
-          <TabPanel header="Empleado">
-            <div className="form-grid">
-              <div className="form-field">
-                <label>
-                  Legajo <span className="required">*</span>
-                </label>
-                <InputText name="legajo" value={form.legajo} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>
-                  Apellido <span className="required">*</span>
-                </label>
-                <InputText name="apellido" value={form.apellido} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Nombre</label>
-                <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>C.U.I.L.</label>
-                <InputText name="cuil" value={form.cuil} onChange={handleChange} placeholder="20-00000000-0" />
-              </div>
-              <div className="form-field">
-                <label>Grupo</label>
-                <InputText name="grupo" value={form.grupo} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Estado</label>
-                <Dropdown
+        <FormProvider {...form}>
+          <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empleado-tabs">
+            <TabPanel header="Empleado">
+              <div className="form-grid">
+                <CampoTexto name="legajo" label="Legajo" required />
+                <CampoTexto name="apellido" label="Apellido" required />
+                <CampoTexto name="nombre" label="Nombre" />
+                <CampoTexto name="cuil" label="C.U.I.L." placeholder="20-00000000-0" />
+                <CampoTexto name="grupo" label="Grupo" />
+                <CampoSelect
                   name="estado"
-                  value={form.estado}
+                  label="Estado"
                   options={ESTADO_OPTIONS}
-                  onChange={handleChange}
                   placeholder="Seleccionar"
                   showClear
                 />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Tarea</label>
-                <InputText name="tarea" value={form.tarea} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Fecha de Ingreso</label>
-                <Calendar
-                  value={form.fecha_ingreso}
-                  onChange={e => handleDateChange('fecha_ingreso', e.value)}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                />
-              </div>
-              <div className="form-field">
-                <label>Fecha de Egreso</label>
-                <Calendar
-                  value={form.fecha_egreso}
-                  onChange={e => handleDateChange('fecha_egreso', e.value)}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                />
-              </div>
-              <div className="form-field">
-                <label>Fecha de Antigüedad</label>
-                <Calendar
-                  value={form.fecha_antiguedad}
-                  onChange={e => handleDateChange('fecha_antiguedad', e.value)}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                />
-              </div>
-              <div className="form-field">
-                <label>Antigüedad</label>
-                <InputText name="antiguedad" value={form.antiguedad} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Fecha de Nacimiento</label>
-                <Calendar
-                  value={form.fecha_nacimiento}
-                  onChange={e => handleDateChange('fecha_nacimiento', e.value)}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                />
-              </div>
-              <div className="form-field">
-                <label>Nacionalidad</label>
-                <InputText name="nacionalidad" value={form.nacionalidad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Sexo</label>
-                <Dropdown
-                  name="sexo"
-                  value={form.sexo}
-                  options={SEXO_OPTIONS}
-                  onChange={handleChange}
-                  placeholder="Seleccionar"
-                  showClear
-                />
-              </div>
-              <div className="form-field">
-                <label>Estado Civil</label>
-                <Dropdown
+                <CampoTexto name="tarea" label="Tarea" full />
+                <CampoFecha name="fecha_ingreso" label="Fecha de Ingreso" showButtonBar={false} />
+                <CampoFecha name="fecha_egreso" label="Fecha de Egreso" showButtonBar={false} />
+                <CampoFecha name="fecha_antiguedad" label="Fecha de Antigüedad" showButtonBar={false} />
+                <CampoTexto name="antiguedad" label="Antigüedad" type="number" />
+                <CampoFecha name="fecha_nacimiento" label="Fecha de Nacimiento" showButtonBar={false} />
+                <CampoTexto name="nacionalidad" label="Nacionalidad" />
+                <CampoSelect name="sexo" label="Sexo" options={SEXO_OPTIONS} placeholder="Seleccionar" showClear />
+                <CampoSelect
                   name="estado_civil"
-                  value={form.estado_civil}
+                  label="Estado Civil"
                   options={ESTADO_CIVIL_OPTIONS}
-                  onChange={handleChange}
                   placeholder="Seleccionar"
                   showClear
                 />
-              </div>
-              <div className="form-field">
-                <label>Tipo Documento</label>
-                <InputText
-                  name="tipo_documento"
-                  value={form.tipo_documento}
-                  onChange={handleChange}
-                  placeholder="DNI"
-                />
-              </div>
-              <div className="form-field">
-                <label>Número Documento</label>
-                <InputText name="numero_documento" value={form.numero_documento} onChange={handleChange} />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Dirección</label>
-                <InputText name="direccion" value={form.direccion} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Provincia</label>
-                <InputText name="provincia" value={form.provincia} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Localidad</label>
-                <InputText name="localidad" value={form.localidad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Código Postal</label>
-                <InputText name="cpa" value={form.cpa} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Teléfono</label>
-                <InputText name="telefono" value={form.telefono} onChange={handleChange} />
-              </div>
-              <div className="form-row-12">
-                <div className="form-field" style={{ gridColumn: 'span 8' }}>
-                  <label>e-mail</label>
-                  <InputText name="email" value={form.email} onChange={handleChange} />
-                </div>
-                <div className="form-field" style={{ gridColumn: 'span 4' }}>
-                  <label>Orden</label>
-                  <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
+                <CampoTexto name="tipo_documento" label="Tipo Documento" placeholder="DNI" />
+                <CampoTexto name="numero_documento" label="Número Documento" />
+                <CampoTexto name="direccion" label="Dirección" full />
+                <CampoTexto name="provincia" label="Provincia" />
+                <CampoTexto name="localidad" label="Localidad" />
+                <CampoTexto name="cpa" label="Código Postal" />
+                <CampoTexto name="telefono" label="Teléfono" />
+                <div className="form-row-12">
+                  <CampoTexto name="email" label="e-mail" span={8} />
+                  <CampoTexto name="orden" label="Orden" type="number" span={4} />
                 </div>
               </div>
-            </div>
-          </TabPanel>
+            </TabPanel>
 
-          <TabPanel header="Convenio">
-            <div className="form-section-title">Salario</div>
-            <div className="form-grid">
-              <div className="form-field">
-                <label>Convenio</label>
-                <InputText name="convenio" value={form.convenio} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Categoría</label>
-                <InputText name="categoria" value={form.categoria} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Jornada</label>
-                <Dropdown
+            <TabPanel header="Convenio">
+              <div className="form-section-title">Salario</div>
+              <div className="form-grid">
+                <CampoTexto name="convenio" label="Convenio" />
+                <CampoTexto name="categoria" label="Categoría" />
+                <CampoSelect
                   name="jornada"
-                  value={form.jornada}
+                  label="Jornada"
                   options={JORNADA_OPTIONS}
-                  onChange={handleChange}
                   placeholder="Seleccionar"
                   showClear
                 />
-              </div>
-              <div className="form-field">
-                <label>Horas</label>
-                <InputText name="horas" value={form.horas} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Porcentaje</label>
-                <InputText name="porcentaje" value={form.porcentaje} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Liquidación</label>
-                <Dropdown
+                <CampoTexto name="horas" label="Horas" type="number" />
+                <CampoTexto name="porcentaje" label="Porcentaje" type="number" />
+                <CampoSelect
                   name="liquidacion"
-                  value={form.liquidacion}
+                  label="Liquidación"
                   options={LIQUIDACION_OPTIONS}
-                  onChange={handleChange}
                   placeholder="Seleccionar"
                   showClear
                 />
-              </div>
-              <div className="form-field">
-                <label>Días</label>
-                <InputText name="dias" value={form.dias} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Vacaciones</label>
-                <InputText name="vacaciones" value={form.vacaciones} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Sueldo Pactado</label>
-                <InputText name="sueldo" value={form.sueldo} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Moneda</label>
-                <InputText name="moneda" value={form.moneda} onChange={handleChange} />
-              </div>
-              <div className="form-row-12">
-                <div className="form-field" style={{ gridColumn: 'span 5' }}>
-                  <label>Adicional</label>
-                  <InputText name="adicional" value={form.adicional} onChange={handleChange} type="number" />
-                </div>
-                <div className="form-field" style={{ gridColumn: 'span 5' }}>
-                  <label>Auxiliar</label>
-                  <InputText name="auxiliar" value={form.auxiliar} onChange={handleChange} type="number" />
-                </div>
-                <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                  <Checkbox
-                    inputId="proporcional"
-                    checked={form.proporcional}
-                    onChange={e => setForm(prev => ({ ...prev, proporcional: e.checked }))}
-                  />
-                  <label htmlFor="proporcional">Proporcional</label>
+                <CampoTexto name="dias" label="Días" type="number" />
+                <CampoTexto name="vacaciones" label="Vacaciones" type="number" />
+                <CampoTexto name="sueldo" label="Sueldo Pactado" type="number" />
+                <CampoTexto name="moneda" label="Moneda" />
+                <div className="form-row-12">
+                  <CampoTexto name="adicional" label="Adicional" type="number" span={5} />
+                  <CampoTexto name="auxiliar" label="Auxiliar" type="number" span={5} />
+                  <CampoCheckbox name="proporcional" label="Proporcional" span={2} />
                 </div>
               </div>
-            </div>
 
-            <div className="form-section-title">Otros Datos</div>
-            <div className="form-grid">
-              <div className="form-field">
-                <label>Obra Social</label>
-                <InputText name="obra_social" value={form.obra_social} onChange={handleChange} />
+              <div className="form-section-title">Otros Datos</div>
+              <div className="form-grid">
+                <CampoTexto name="obra_social" label="Obra Social" />
+                <CampoTexto name="sindicato" label="Sindicato" />
+                <CampoTexto name="proyecto" label="Proyecto" />
+                <CampoTexto name="grupo_de_conceptos" label="Grupo de Conceptos" />
+                <CampoTexto name="lugar_trabajo" label="Lugar de Trabajo" full />
+                <CampoTexto name="banco" label="Banco" />
+                <CampoTexto name="cuenta" label="Cuenta Bancaria" />
+                <CampoTexto name="cbu" label="CBU" full />
               </div>
-              <div className="form-field">
-                <label>Sindicato</label>
-                <InputText name="sindicato" value={form.sindicato} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Proyecto</label>
-                <InputText name="proyecto" value={form.proyecto} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Grupo de Conceptos</label>
-                <InputText name="grupo_de_conceptos" value={form.grupo_de_conceptos} onChange={handleChange} />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Lugar de Trabajo</label>
-                <InputText name="lugar_trabajo" value={form.lugar_trabajo} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Banco</label>
-                <InputText name="banco" value={form.banco} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Cuenta Bancaria</label>
-                <InputText name="cuenta" value={form.cuenta} onChange={handleChange} />
-              </div>
-              <div className="form-field form-field--full">
-                <label>CBU</label>
-                <InputText name="cbu" value={form.cbu} onChange={handleChange} />
-              </div>
-            </div>
-          </TabPanel>
+            </TabPanel>
 
-          <TabPanel header="Conceptos">
-            <ConceptosTab
-              empleadoId={editMode ? form.id : null}
-              grupoDeConceptos={form.grupo_de_conceptos}
-              toast={toast}
-            />
-          </TabPanel>
+            <TabPanel header="Conceptos">
+              <ConceptosTab
+                empleadoId={editMode ? empleadoId : null}
+                grupoDeConceptos={grupoDeConceptos}
+                toast={toast}
+              />
+            </TabPanel>
 
-          <TabPanel header="LSD">
-            <div className="form-grid">
-              <div className="form-field">
-                <label>Situación</label>
-                <InputText name="situacion" value={form.situacion} onChange={handleChange} />
+            <TabPanel header="LSD">
+              <div className="form-grid">
+                <CampoTexto name="situacion" label="Situación" />
+                <CampoTexto name="condicion" label="Condición" />
+                <CampoTexto name="actividad" label="Actividad" />
+                <CampoTexto name="modalidad" label="Modalidad" />
+                <CampoTexto name="incapacidad" label="Incapacidad" />
+                <CampoTexto name="codigo_zona" label="Código de Zona" />
+                <CampoTexto name="situacion_revista_1" label="Situación de Revista 1" />
+                <CampoTexto name="dia_inicio_1" label="Día Inicio 1" type="number" />
+                <CampoTexto name="situacion_revista_2" label="Situación de Revista 2" />
+                <CampoTexto name="dia_inicio_2" label="Día Inicio 2" type="number" />
+                <CampoTexto name="situacion_revista_3" label="Situación de Revista 3" />
+                <CampoTexto name="dia_inicio_3" label="Día Inicio 3" type="number" />
               </div>
-              <div className="form-field">
-                <label>Condición</label>
-                <InputText name="condicion" value={form.condicion} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Actividad</label>
-                <InputText name="actividad" value={form.actividad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Modalidad</label>
-                <InputText name="modalidad" value={form.modalidad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Incapacidad</label>
-                <InputText name="incapacidad" value={form.incapacidad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Código de Zona</label>
-                <InputText name="codigo_zona" value={form.codigo_zona} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Situación de Revista 1</label>
-                <InputText name="situacion_revista_1" value={form.situacion_revista_1} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Día Inicio 1</label>
-                <InputText name="dia_inicio_1" value={form.dia_inicio_1} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Situación de Revista 2</label>
-                <InputText name="situacion_revista_2" value={form.situacion_revista_2} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Día Inicio 2</label>
-                <InputText name="dia_inicio_2" value={form.dia_inicio_2} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field">
-                <label>Situación de Revista 3</label>
-                <InputText name="situacion_revista_3" value={form.situacion_revista_3} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Día Inicio 3</label>
-                <InputText name="dia_inicio_3" value={form.dia_inicio_3} onChange={handleChange} type="number" />
-              </div>
-            </div>
-          </TabPanel>
+            </TabPanel>
 
-          <TabPanel header="Familiares">
-            <FamiliaresTab empleadoId={editMode ? form.id : null} toast={toast} />
-          </TabPanel>
+            <TabPanel header="Familiares">
+              <FamiliaresTab empleadoId={editMode ? empleadoId : null} toast={toast} />
+            </TabPanel>
 
-          <TabPanel header="Novedades">
-            <NovedadesTab empleadoId={editMode ? form.id : null} toast={toast} />
-          </TabPanel>
+            <TabPanel header="Novedades">
+              <NovedadesTab empleadoId={editMode ? empleadoId : null} toast={toast} />
+            </TabPanel>
 
-          <TabPanel header="Historial">
-            <HistorialTab empleadoId={editMode ? form.id : null} toast={toast} />
-          </TabPanel>
+            <TabPanel header="Historial">
+              <HistorialTab empleadoId={editMode ? empleadoId : null} toast={toast} />
+            </TabPanel>
 
-          <TabPanel header="Observaciones">
-            <div className="form-grid">
-              <div className="form-field form-field--full">
-                <InputTextarea
-                  name="observaciones"
-                  value={form.observaciones}
-                  onChange={handleChange}
-                  rows={12}
-                  autoResize={false}
-                />
+            <TabPanel header="Observaciones">
+              <div className="form-grid">
+                <CampoTextarea name="observaciones" full rows={12} autoResize={false} />
               </div>
-            </div>
-          </TabPanel>
-        </TabView>
+            </TabPanel>
+          </TabView>
+        </FormProvider>
       </Dialog>
     </div>
   );

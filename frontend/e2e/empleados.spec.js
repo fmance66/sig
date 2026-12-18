@@ -13,6 +13,17 @@ test('lista empleados activos e inactivos y abre una ficha', async ({ page }) =>
   await filas.first().getByRole('button').first().click();
   const dialogo = page.getByRole('dialog');
   await expect(dialogo.locator('input[name="apellido"]')).not.toHaveValue('');
+  await dialogo.getByRole('tab', { name: 'Convenio' }).click();
+  await expect(dialogo.locator('input[name="convenio"]')).toBeVisible();
+  await dialogo.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(dialogo).toBeHidden();
+
+  // Alta vacía desde otra pestaña: vuelve a "Empleado" con los errores marcados, sin guardar.
+  await page.getByRole('button', { name: 'Agregar empleado' }).click();
+  await dialogo.getByRole('tab', { name: 'Convenio' }).click();
+  await dialogo.getByRole('button', { name: 'Aceptar' }).click();
+  await expect(dialogo.locator('.form-field-error', { hasText: 'El legajo es requerido' })).toBeVisible();
+  await expect(dialogo.locator('.form-field-error', { hasText: 'El apellido es requerido' })).toBeVisible();
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialogo).toBeHidden();
 
