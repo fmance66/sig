@@ -81,10 +81,11 @@ export default function LogoEmpresaField({ empresaId, toast }) {
         )}
       </div>
       <input
+        className="hidden"
         ref={fileInputRef}
         type="file"
         accept="image/png,image/jpeg"
-        style={{ display: 'none' }}
+
         onChange={handleFileChange}
       />
     </div>

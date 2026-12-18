@@ -91,7 +91,7 @@ export default function InformeDeclaracionJuradaIvaPage() {
       </div>
 
       {!data && !loading && (
-        <p style={{ color: 'var(--sig-texto-suave)', fontSize: '0.85rem' }}>
+        <p className="text-(--sig-texto-suave) text-[0.85rem]">
           {periodo ? 'No hay datos para el período seleccionado.' : 'Elegí un período.'}
         </p>
       )}

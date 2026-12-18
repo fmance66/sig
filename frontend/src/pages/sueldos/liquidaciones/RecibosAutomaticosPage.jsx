@@ -158,14 +158,14 @@ export default function RecibosAutomaticosPage() {
       </div>
 
       <div className="candidatos-actions">
-        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
+        <div className="flex gap-6 items-center">
           <div className="form-field form-field--checkbox">
             <InputSwitch checked={saldoCero} onChange={e => setSaldoCero(e.value)} />
-            <label style={{ marginLeft: '0.4rem' }}>Saldo Cero</label>
+            <label className="ml-[0.4rem]">Saldo Cero</label>
           </div>
           <div className="form-field form-field--checkbox">
             <InputSwitch checked={conceptosIndividuales} onChange={e => setConceptosIndividuales(e.value)} />
-            <label style={{ marginLeft: '0.4rem' }}>Conceptos Individuales</label>
+            <label className="ml-[0.4rem]">Conceptos Individuales</label>
           </div>
         </div>
         <Button

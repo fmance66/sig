@@ -161,7 +161,7 @@ export default function EliminacionMasivaPage() {
       </div>
 
       <div className="candidatos-actions">
-        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
+        <div className="flex gap-6 items-center">
           <div className="form-field form-field--checkbox">
             <RadioButton
               inputId="modoRecibos"
@@ -169,7 +169,7 @@ export default function EliminacionMasivaPage() {
               onChange={e => setModo(e.value)}
               checked={modo === 'recibos'}
             />
-            <label htmlFor="modoRecibos" style={{ marginLeft: '0.4rem' }}>
+            <label className="ml-[0.4rem]" htmlFor="modoRecibos">
               Solo recibos
             </label>
           </div>
@@ -180,7 +180,7 @@ export default function EliminacionMasivaPage() {
               onChange={e => setModo(e.value)}
               checked={modo === 'liquidacion'}
             />
-            <label htmlFor="modoLiquidacion" style={{ marginLeft: '0.4rem' }}>
+            <label className="ml-[0.4rem]" htmlFor="modoLiquidacion">
               Liquidación completa (requiere período exacto)
             </label>
           </div>

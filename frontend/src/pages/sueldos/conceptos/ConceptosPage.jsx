@@ -315,9 +315,9 @@ export default function ConceptosPage() {
 
   const activoTemplate = row =>
     row.activo ? (
-      <i className="fa-solid fa-check" style={{ color: '#22c55e' }} />
+      <i className="fa-solid fa-check text-(--sig-exito)" />
     ) : (
-      <i className="fa-solid fa-xmark" style={{ color: '#ef4444' }} />
+      <i className="fa-solid fa-xmark text-(--sig-peligro)" />
     );
 
   const accionesTemplate = row => (
@@ -341,7 +341,7 @@ export default function ConceptosPage() {
 
   const tableHeader = (
     <div className="table-toolbar my-2">
-      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+      <div className="flex gap-3 items-center">
         <BuscadorTabla value={globalFilter} onChange={setGlobalFilter} />
         <Dropdown
           value={columnaFiltro}
@@ -471,11 +471,12 @@ export default function ConceptosPage() {
                 acciones={botonValidar('formula_unidad')}
               />
               <CampoTextarea
+                className="mt-3!"
                 name="formula_importe"
                 label="Fórmula de Importe"
                 full
                 rows={4}
-                style={{ marginTop: '0.75rem' }}
+
                 acciones={botonValidar('formula_importe')}
               />
             </TabPanel>
@@ -489,11 +490,12 @@ export default function ConceptosPage() {
                 acciones={botonValidar('formula_unitario')}
               />
               <CampoTextarea
+                className="mt-3!"
                 name="formula_condicion"
                 label="Fórmula de Condición"
                 full
                 rows={4}
-                style={{ marginTop: '0.75rem' }}
+
                 acciones={botonValidar('formula_condicion')}
               />
             </TabPanel>

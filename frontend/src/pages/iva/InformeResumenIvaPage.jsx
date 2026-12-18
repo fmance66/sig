@@ -104,9 +104,7 @@ export default function InformeResumenIvaPage() {
         emptyMessage={periodo ? 'No hay datos para el período seleccionado' : 'Elegí un período'}
         footer={
           filas.length > 0 && (
-            <div
-              style={{ display: 'flex', justifyContent: 'flex-end', gap: '2rem', fontWeight: 700, fontSize: '0.82rem' }}
-            >
+            <div className="flex justify-end gap-8 font-bold text-[0.82rem]">
               <span>Neto: {money(totalizar('neto'))}</span>
               <span>IVA: {money(totalizar('iva'))}</span>
               <span>Exento: {money(totalizar('exento'))}</span>

@@ -153,7 +153,7 @@ export default function EjerciciosPage() {
     const icon = row.estado === 'CERRADO' ? 'fa-lock' : 'fa-lock-open';
     return (
       <span>
-        <i className={`fa-solid ${icon}`} style={{ marginRight: '0.4rem' }} />
+        <i className={`fa-solid ${icon} mr-[0.4rem]`} />
         {row.estado}
       </span>
     );

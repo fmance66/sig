@@ -140,9 +140,7 @@ function ConceptosTab({
     if (row.error) return <i className="fa-solid fa-circle-xmark error-icon" title={row.message} />;
     if (row.warning) return <i className="fa-solid fa-triangle-exclamation warning-icon" title={row.message} />;
     if (!row.condicion)
-      return (
-        <i className="fa-solid fa-minus" style={{ color: 'var(--sig-texto-suave)' }} title="No cumple la condición" />
-      );
+      return <i className="fa-solid fa-minus text-(--sig-texto-suave)" title="No cumple la condición" />;
     return <i className="fa-solid fa-circle-check ok-icon" />;
   };
 
@@ -451,11 +449,11 @@ export default function ReciboEmpleadoPage() {
               />
             </div>
             <div className="form-row-12">
-              <div className="form-field" style={{ gridColumn: 'span 8' }}>
+              <div className="form-field col-span-8!">
                 <label>Orden</label>
                 <InputText name="orden" value={header.orden} onChange={handleHeaderChange} type="number" />
               </div>
-              <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
+              <div className="form-field form-field--checkbox col-span-2!">
                 <Checkbox
                   inputId="visible"
                   checked={header.visible}
@@ -463,7 +461,7 @@ export default function ReciboEmpleadoPage() {
                 />
                 <label htmlFor="visible">Visible</label>
               </div>
-              <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
+              <div className="form-field form-field--checkbox col-span-2!">
                 <Checkbox
                   inputId="mail"
                   checked={header.mail}
@@ -473,7 +471,7 @@ export default function ReciboEmpleadoPage() {
               </div>
             </div>
           </div>
-          <div className="dialog-footer-btns" style={{ justifyContent: 'flex-start', gap: '0.6rem' }}>
+          <div className="dialog-footer-btns justify-start! gap-[0.6rem]!">
             <Button label="Guardar" icon="fa-solid fa-check" size="small" onClick={handleGuardar} loading={saving} />
             <Button
               label="Recalcular"

@@ -224,7 +224,7 @@ export default function AjusteInflacionPage() {
               />
             </div>
           </div>
-          <p className="tab-empty-msg" style={{ textAlign: 'left' }}>
+          <p className="tab-empty-msg text-left!">
             <i className="fa-solid fa-circle-info" /> Por defecto se incluyen todas las cuentas imputables no monetarias
             (las monetarias no se reexpresan porque ya están en moneda de cierre).
           </p>
@@ -245,7 +245,7 @@ export default function AjusteInflacionPage() {
       {resultado && (
         <>
           {hayFaltantes && (
-            <p className="tab-empty-msg" style={{ color: '#dc2626', textAlign: 'left' }}>
+            <p className="tab-empty-msg text-left! text-(--sig-peligro)!">
               <i className="fa-solid fa-triangle-exclamation" /> Faltan coeficientes cargados para los períodos:{' '}
               {resultado.periodosFaltantes.join(', ')}. Cargalos en Coeficientes antes de generar el asiento.
             </p>
@@ -266,9 +266,7 @@ export default function AjusteInflacionPage() {
             <span>Total ajuste (contrapartida RECPAM): {money(resultado.totalAjuste)}</span>
           </div>
 
-          <h3 className="page-title" style={{ fontSize: '1rem', marginTop: '1.5rem' }}>
-            Generar Asiento de Ajuste
-          </h3>
+          <h3 className="page-title text-base! mt-6!">Generar Asiento de Ajuste</h3>
           <div className="form-grid">
             <div className="form-field">
               <label>

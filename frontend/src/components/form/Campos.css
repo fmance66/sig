@@ -2,3 +2,13 @@
   color: #ef4444;
   font-size: 0.72rem;
 }
+
+/* Título de sección dentro de un formulario (separa grupos de campos). */
+.form-field .form-seccion,
+.form-seccion {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sig-texto);
+  border-bottom: 1px solid var(--sig-borde);
+  padding-bottom: 0.3rem;
+}

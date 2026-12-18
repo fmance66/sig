@@ -611,16 +611,8 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                   maxFractionDigits={2}
                 />
                 <CampoTexto name="empresa_lote" label="Empresa Lote" />
-                <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
-                  <label
-                    style={{
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
-                      color: 'var(--sig-texto)',
-                      borderBottom: '1px solid var(--sig-borde)',
-                      paddingBottom: '0.3rem',
-                    }}
-                  >
+                <div className="form-field form-field--full mt-1!">
+                  <label className="form-seccion">
                     Datos de {etiqueta.toLowerCase()} (pueden diferir del maestro para este comprobante)
                   </label>
                 </div>
@@ -687,7 +679,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                         />
                       </div>
                       <div className="form-row-12">
-                        <div className="form-field" style={{ gridColumn: 'span 4' }}>
+                        <div className="form-field col-span-4!">
                           <label>Alícuota</label>
                           <InputNumber
                             value={lineaItem.alicuota}
@@ -697,7 +689,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                             onValueChange={e => setLineaItem(prev => ({ ...prev, alicuota: e.value }))}
                           />
                         </div>
-                        <div className="form-field" style={{ gridColumn: 'span 4' }}>
+                        <div className="form-field col-span-4!">
                           <label>IVA</label>
                           <InputNumber
                             value={lineaItem.iva}
@@ -707,7 +699,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                             onValueChange={e => setLineaItem(prev => ({ ...prev, iva: e.value }))}
                           />
                         </div>
-                        <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 4' }}>
+                        <div className="form-field form-field--checkbox col-span-4!">
                           <Checkbox
                             inputId="ivainc"
                             checked={!!lineaItem.ivainc}

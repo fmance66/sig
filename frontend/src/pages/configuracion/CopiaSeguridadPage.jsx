@@ -115,7 +115,7 @@ export default function CopiaSeguridadPage() {
             disabled={restaurando}
           />
           {archivo && <span className="backup-file-name">{archivo.name}</span>}
-          <input ref={fileInputRef} type="file" accept=".sql" style={{ display: 'none' }} onChange={handleFileChange} />
+          <input className="hidden" ref={fileInputRef} type="file" accept=".sql" onChange={handleFileChange} />
         </div>
 
         {archivo && (

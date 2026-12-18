@@ -195,7 +195,7 @@ export default function RecibosRecalculadosPage() {
       <TabView className="conceptos-tabs" activeIndex={activeTab} onTabChange={onTabChange}>
         <TabPanel header="Filtros de Recibo">
           {filtrosForm}
-          <div className="candidatos-actions" style={{ justifyContent: 'flex-end' }}>
+          <div className="candidatos-actions justify-end!">
             <Button
               label="Recalcular"
               icon="fa-solid fa-rotate"

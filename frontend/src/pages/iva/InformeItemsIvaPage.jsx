@@ -108,9 +108,7 @@ export default function InformeItemsIvaPage() {
         emptyMessage={periodo ? 'No hay ítems para el período seleccionado' : 'Elegí un período'}
         footer={
           filas.length > 0 && (
-            <div
-              style={{ display: 'flex', justifyContent: 'flex-end', gap: '2rem', fontWeight: 700, fontSize: '0.82rem' }}
-            >
+            <div className="flex justify-end gap-8 font-bold text-[0.82rem]">
               <span>Importe: {money(totalizar('importe'))}</span>
               <span>IVA: {money(totalizar('iva'))}</span>
             </div>

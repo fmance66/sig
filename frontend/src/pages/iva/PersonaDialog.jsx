@@ -163,22 +163,12 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
           <CampoTexto name="cpa" label="CPA" />
           <CampoTexto name="orden" label="Orden" type="number" />
 
-          <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
-            <label
-              style={{
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                color: 'var(--sig-texto)',
-                borderBottom: '1px solid var(--sig-borde)',
-                paddingBottom: '0.3rem',
-              }}
-            >
-              Valores por defecto para nuevos comprobantes
-            </label>
+          <div className="form-field form-field--full mt-1!">
+            <label className="form-seccion">Valores por defecto para nuevos comprobantes</label>
           </div>
           <CampoSelect name="tipo" label="Tipo" options={tipoOptions} filter showClear placeholder={null} />
           <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 4' }}>
+            <div className="form-field col-span-4!">
               <label>Letra</label>
               <InputText
                 name="letra"

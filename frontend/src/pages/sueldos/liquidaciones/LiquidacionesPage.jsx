@@ -320,7 +320,7 @@ export default function LiquidacionesPage() {
         >
           <div className="form-grid">
             <div className="form-row-12">
-              <div className="form-field" style={{ gridColumn: 'span 4' }}>
+              <div className="form-field col-span-4!">
                 <label>
                   Período <span className="required">*</span>
                 </label>

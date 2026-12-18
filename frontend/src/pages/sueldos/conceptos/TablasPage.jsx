@@ -145,7 +145,7 @@ export default function TablasPage() {
         </h2>
       </div>
 
-      <div className="form-grid" style={{ marginBottom: '1rem' }}>
+      <div className="form-grid mb-4!">
         <div className="form-field">
           <label>Tabla</label>
           <Dropdown

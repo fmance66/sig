@@ -101,15 +101,13 @@ export default function ConceptosPorGrupoPage() {
         emptyMessage="Sin resultados para los filtros seleccionados"
         footer={
           totales && (
-            <div className="table-footer-right" style={{ gap: '1.5rem' }}>
+            <div className="table-footer-right gap-6!">
               <span className="total-registros">Total: {grupos.length} registros</span>
-              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>
-                Total Remunerativo: {money(totales.remunerativo)}
-              </span>
-              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>
+              <span className="font-bold text-(--sig-primario)">Total Remunerativo: {money(totales.remunerativo)}</span>
+              <span className="font-bold text-(--sig-primario)">
                 Total No Remunerativo: {money(totales.no_remunerativo)}
               </span>
-              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Descuento: {money(totales.descuento)}</span>
+              <span className="font-bold text-(--sig-primario)">Total Descuento: {money(totales.descuento)}</span>
             </div>
           )
         }

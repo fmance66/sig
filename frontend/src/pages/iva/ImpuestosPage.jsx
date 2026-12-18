@@ -159,17 +159,9 @@ export default function ImpuestosPage() {
   }
 
   const colorTemplate = row => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+    <div className="flex items-center gap-[0.4rem]">
       {row.color && (
-        <span
-          style={{
-            width: '0.85rem',
-            height: '0.85rem',
-            borderRadius: '3px',
-            background: row.color,
-            border: '1px solid var(--sig-borde)',
-          }}
-        />
+        <span className="size-[0.85rem] rounded-[3px] border border-(--sig-borde)" style={{ background: row.color }} />
       )}
       {row.color || '—'}
     </div>

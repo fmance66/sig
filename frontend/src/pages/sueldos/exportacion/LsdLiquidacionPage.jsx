@@ -53,7 +53,7 @@ export default function LsdLiquidacionPage() {
           elegido. No incluye el registro '04' (bases imponibles para la DJ F931) — está pendiente.
         </p>
 
-        <div className="form-field" style={{ maxWidth: 280, marginBottom: '1rem' }}>
+        <div className="form-field max-w-[280px]! mb-4!">
           <label>Período</label>
           <PeriodoSelect value={periodo} onChange={e => setPeriodo(e.value)} empresa={empresa?.id} />
         </div>

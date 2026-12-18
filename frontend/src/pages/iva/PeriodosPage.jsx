@@ -174,7 +174,7 @@ export default function PeriodosPage() {
     const icon = row.estado === 'CERRADA' ? 'fa-lock' : 'fa-lock-open';
     return (
       <span>
-        <i className={`fa-solid ${icon}`} style={{ marginRight: '0.4rem' }} />
+        <i className={`fa-solid ${icon} mr-[0.4rem]`} />
         {row.estado}
       </span>
     );
@@ -371,10 +371,10 @@ export default function PeriodosPage() {
 
               {resultado.data.errores.length > 0 && (
                 <>
-                  <p style={{ color: 'var(--red-500)' }}>
+                  <p className="text-(--sig-peligro)">
                     <b>Errores:</b>
                   </p>
-                  <ul style={{ color: 'var(--red-500)' }}>
+                  <ul className="text-(--sig-peligro)">
                     {resultado.data.errores.map((e, i) => (
                       <li key={i}>{e}</li>
                     ))}
