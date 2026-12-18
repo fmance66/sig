@@ -119,6 +119,8 @@
   border-radius: 8px;
   padding: 1rem;
   background: #fff;
+  display: flex;
+  flex-direction: column;
 }
 
 .chart-title {
@@ -128,8 +130,17 @@
   margin: 0 0 0.75rem;
 }
 
+/* flex-grow: la card más baja de cada fila estira su gráfico hasta igualar a
+   la vecina en vez de dejar espacio en blanco abajo. */
 .chart-wrap {
   height: 260px;
+  flex: 1 0 auto;
+}
+
+/* El div.p-chart de PrimeReact no trae altura: sin esto Chart.js dibuja a
+   ~150px y el resto del .chart-wrap queda vacío. */
+.chart-wrap > .p-chart {
+  height: 100%;
 }
 
 .chart-empty {
