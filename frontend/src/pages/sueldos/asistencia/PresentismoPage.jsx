@@ -3,8 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
@@ -13,6 +11,11 @@ import * as api from '../../../api/presentismo';
 import { toDate, toIsoDate, toTimeDate, toIsoTime } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoSelect } from '../../../components/form/Campos';
 
 const TIPO_OPTIONS = [
   { label: 'Entrada', value: 'ENTRADA' },
@@ -23,6 +26,12 @@ const EMPTY_FORM = { empleado: null, fecha: null, hora: null, tipo: null };
 
 const SIN_EMPLEADOS = [];
 
+const esquemaForm = z.looseObject({
+  empleado: requerido('El empleado es requerido'),
+  fecha: requerido('La fecha es requerida'),
+  hora: requerido('La hora es requerida'),
+});
+
 export default function PresentismoPage() {
   const { empresa } = useEmpresa();
   const [presentismos, setPresentismos] = useState([]);
@@ -31,7 +40,7 @@ export default function PresentismoPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -56,13 +65,13 @@ export default function PresentismoPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       empleado: row.empleado,
       fecha: toDate(row.fecha),
       hora: toTimeDate(row.hora),
@@ -72,32 +81,15 @@ export default function PresentismoPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.empleado) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El empleado es requerido' });
-      return;
-    }
-    if (!form.fecha) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La fecha es requerida' });
-      return;
-    }
-    if (!form.hora) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La hora es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const fecha = toIsoDate(form.fecha);
-      const hora = toIsoTime(form.hora);
+      const fecha = toIsoDate(valores.fecha);
+      const hora = toIsoTime(valores.hora);
       if (editMode) {
-        await api.updatePresentismo(form.empleado, fecha, hora, { tipo: form.tipo });
+        await api.updatePresentismo(valores.empleado, fecha, hora, { tipo: valores.tipo });
       } else {
-        await api.createPresentismo({ empleado: form.empleado, fecha, hora, tipo: form.tipo });
+        await api.createPresentismo({ empleado: valores.empleado, fecha, hora, tipo: valores.tipo });
       }
       toast.current.show({
         severity: 'success',
@@ -112,7 +104,7 @@ export default function PresentismoPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -185,109 +177,91 @@ export default function PresentismoPage() {
   );
 
   return (
-    <div className="page-novedades">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-clock" /> Presentismo
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-novedades">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-clock" /> Presentismo
+          </h2>
+        </div>
 
-      <DataTable
-        value={presentismos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay presentismos registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
-        <Column body={fechaTemplate} header="Fecha" sortField="fecha" sortable style={{ width: '110px' }} />
-        <Column body={horaTemplate} header="Hora" sortField="hora" sortable style={{ width: '90px' }} />
-        <Column field="tipo" header="Tipo" sortable style={{ width: '110px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '90px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={presentismos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay presentismos registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
+          <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
+          <Column body={fechaTemplate} header="Fecha" sortField="fecha" sortable style={{ width: '110px' }} />
+          <Column body={horaTemplate} header="Hora" sortField="hora" sortable style={{ width: '90px' }} />
+          <Column field="tipo" header="Tipo" sortable style={{ width: '110px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '90px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar presentismo' : 'Agregar presentismo'}
-        footer={dialogFooter}
-        style={{ width: '420px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field form-field--full">
-            <label>
-              Empleado <span className="required">*</span>
-            </label>
-            <Dropdown
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar presentismo' : 'Agregar presentismo'}
+          footer={dialogFooter}
+          style={{ width: '420px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoSelect
               name="empleado"
-              value={form.empleado}
+              label="Empleado"
+              required
+              full
               options={empleadoOptions}
-              onChange={handleChange}
               placeholder="Seleccionar"
               filter
               showClear
               disabled={editMode}
             />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha}
-              onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+            <CampoFecha
+              name="fecha"
+              label="Fecha"
+              required
               dateFormat="dd/mm/yy"
               showIcon
               disabled={editMode}
+              showButtonBar={false}
             />
-          </div>
-          <div className="form-field">
-            <label>
-              Hora <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.hora}
-              onChange={e => setForm(prev => ({ ...prev, hora: e.value }))}
+            <CampoFecha
+              name="hora"
+              label="Hora"
+              required
               timeOnly
               hourFormat="24"
               showIcon
               icon="fa-solid fa-clock"
               disabled={editMode}
+              showButtonBar={false}
             />
+            <CampoSelect name="tipo" label="Tipo" full options={TIPO_OPTIONS} placeholder="Seleccionar" showClear />
           </div>
-          <div className="form-field form-field--full">
-            <label>Tipo</label>
-            <Dropdown
-              name="tipo"
-              value={form.tipo}
-              options={TIPO_OPTIONS}
-              onChange={handleChange}
-              placeholder="Seleccionar"
-              showClear
-            />
-          </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

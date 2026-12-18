@@ -67,6 +67,11 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 - `react-hook-form` + `zod`, con `Controller` para los inputs de PrimeReact.
 - Primero `CatalogoPage`, después las pantallas grandes: `EmpleadosPage` (640 líneas), `ComprobanteDialog` (597), `DisenoFormularioPage` (593) y `ConceptosPage` (478).
 - Respetar el layout de modales que ya está convenido (`form-row-12`, `form-field--checkbox`, `form-field-label-row`).
+- **Hecho.** Avance:
+  - Base: `components/form/Campos.jsx` (`CampoTexto`, `CampoTextarea`, `CampoNumero`, `CampoSelect`, `CampoFecha`, `CampoColor`, `CampoCheckbox`) conectados por `useFormContext`, con el error de zod debajo del input. Props de contenedor `full`, `span`, `acciones` (botones en línea con el label) y `alCambiar` (efecto al cambiar). `utils/esquemas.js`: `requerido(mensaje)` y `avisarErrores(toast)`.
+  - A mano, con prueba e2e: `CatalogoPage`, `ConceptosPage`, `EmpleadosPage` (si falla una validación desde otra pestaña vuelve a «Empleado»), `ComprobanteDialog` (identidad + datos en un solo formulario; las letras del tipo pasan a `useQuery`) y `DisenoFormularioPage` (diseño y parámetros como dos formularios).
+  - Con un convertidor automático, sin prueba propia (pendiente de prueba manual): los otros 40 formularios. Los campos que solo guardan su valor pasaron a `Campo*`; los que tienen `onChange` con efectos quedaron con su input original leyendo `useWatch`. Las validaciones simples de requerido pasaron al esquema; las compuestas siguen dentro del `handleSubmit` con su aviso.
+  - Los editores de líneas dentro de un formulario (impuestos e ítems del comprobante, movimientos, líneas de modelo) siguen con `useState`: no son el formulario principal.
 
 ### Fase 4 — Aspecto visual
 - **Tokens de diseño** en variables CSS (colores, espacios, radios, sombras, tipografía) y reemplazo progresivo de los 780 estilos en línea.

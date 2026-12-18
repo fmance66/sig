@@ -3,7 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaModalidades';
@@ -11,8 +10,17 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = { descripcion: '', orden: '' };
+
+const esquemaForm = z.looseObject({
+  descripcion: requerido('La descripción es requerida'),
+});
 
 export default function ModalidadesPage() {
   const { empresa } = useEmpresa();
@@ -22,7 +30,7 @@ export default function ModalidadesPage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -51,36 +59,27 @@ export default function ModalidadesPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setEditId(null);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({ descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
+    form.reset({ descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
     setEditMode(true);
     setEditId(row.id);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       if (editMode) {
-        await api.updateModalidad(editId, empresa.id, form);
+        await api.updateModalidad(editId, empresa.id, valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Modalidad actualizada' });
       } else {
-        await api.createModalidad({ empresa: empresa.id, ...form });
+        await api.createModalidad({ empresa: empresa.id, ...valores });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Modalidad creada' });
       }
       setDialogVisible(false);
@@ -91,7 +90,7 @@ export default function ModalidadesPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -156,63 +155,57 @@ export default function ModalidadesPage() {
   );
 
   return (
-    <div className="page-iva">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-list-check" /> Modalidades
-        </h2>
-      </div>
-
-      <DataTable
-        value={registros}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay modalidades registradas"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar modalidad' : 'Agregar modalidad'}
-        footer={dialogFooter}
-        style={{ width: '600px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field form-field--full">
-            <label>
-              Descripción <span className="required">*</span>
-            </label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
+    <FormProvider {...form}>
+      <div className="page-iva">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-list-check" /> Modalidades
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={registros}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay modalidades registradas"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar modalidad' : 'Agregar modalidad'}
+          footer={dialogFooter}
+          style={{ width: '600px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoTexto name="descripcion" label="Descripción" required full />
+            <CampoTexto name="orden" label="Orden" type="number" />
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

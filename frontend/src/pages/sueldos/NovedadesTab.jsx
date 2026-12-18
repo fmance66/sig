@@ -2,19 +2,24 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { toIsoDate } from '../../utils/dates';
 import * as api from '../../api/novedades';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores } from '../../utils/esquemas';
+import { CampoFecha, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY = { tipo_novedad: '', fecha: null, value: '' };
+
+const esquemaForm = z.looseObject({});
 
 export default function NovedadesTab({ empleadoId, toast }) {
   const [novedades, setNovedades] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(EMPTY);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -34,22 +39,17 @@ export default function NovedadesTab({ empleadoId, toast }) {
   }
 
   function openNew() {
-    setForm(EMPTY);
+    form.reset(EMPTY);
     setShowForm(true);
   }
 
   function cancelForm() {
     setShowForm(false);
-    setForm(EMPTY);
+    form.reset(EMPTY);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.tipo_novedad.trim() || !form.fecha) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.tipo_novedad.trim() || !valores.fecha) {
       toast.current?.show({ severity: 'warn', summary: 'Atención', detail: 'Tipo de novedad y fecha son requeridos' });
       return;
     }
@@ -57,9 +57,9 @@ export default function NovedadesTab({ empleadoId, toast }) {
     try {
       await api.createNovedad({
         empleado: empleadoId,
-        tipo_novedad: form.tipo_novedad,
-        fecha: toIsoDate(form.fecha),
-        value: form.value,
+        tipo_novedad: valores.tipo_novedad,
+        fecha: toIsoDate(valores.fecha),
+        value: valores.value,
       });
       toast.current?.show({ severity: 'success', summary: 'OK', detail: 'Novedad agregada' });
       cancelForm();
@@ -70,7 +70,7 @@ export default function NovedadesTab({ empleadoId, toast }) {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -116,67 +116,51 @@ export default function NovedadesTab({ empleadoId, toast }) {
   );
 
   return (
-    <div className="sub-tab">
-      {showForm && (
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field form-field--full">
-              <label>
-                Tipo de Novedad <span className="required">*</span>
-              </label>
-              <InputText name="tipo_novedad" value={form.tipo_novedad} onChange={handleChange} />
+    <FormProvider {...form}>
+      <div className="sub-tab">
+        {showForm && (
+          <div className="sub-form">
+            <div className="form-grid">
+              <CampoTexto name="tipo_novedad" label="Tipo de Novedad" required full />
+              <CampoFecha name="fecha" label="Fecha" required dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+              <CampoTexto name="value" label="Valor" />
             </div>
-            <div className="form-field">
-              <label>
-                Fecha <span className="required">*</span>
-              </label>
-              <Calendar
-                value={form.fecha}
-                onChange={e => setForm(p => ({ ...p, fecha: e.value }))}
-                dateFormat="dd/mm/yy"
-                showIcon
+            <div className="sub-form-actions">
+              <Button
+                label="Cancelar"
+                icon="fa-solid fa-xmark"
+                className="p-button-text"
+                onClick={cancelForm}
+                disabled={saving}
               />
-            </div>
-            <div className="form-field">
-              <label>Valor</label>
-              <InputText name="value" value={form.value} onChange={handleChange} />
+              <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
             </div>
           </div>
-          <div className="sub-form-actions">
-            <Button
-              label="Cancelar"
-              icon="fa-solid fa-xmark"
-              className="p-button-text"
-              onClick={cancelForm}
-              disabled={saving}
-            />
-            <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
-          </div>
+        )}
+
+        <div className="sub-tab-header">
+          {!showForm && <Button label="Nueva novedad" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
         </div>
-      )}
 
-      <div className="sub-tab-header">
-        {!showForm && <Button label="Nueva novedad" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
+        <DataTable
+          value={novedades}
+          loading={loading}
+          emptyMessage="No hay novedades registradas"
+          size="small"
+          stripedRows
+        >
+          <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
+          <Column field="tipo_novedad_desc" header="Descripción" />
+          <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+          <Column field="value" header="Valor" />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '70px', textAlign: 'center' }}
+          />
+        </DataTable>
       </div>
-
-      <DataTable
-        value={novedades}
-        loading={loading}
-        emptyMessage="No hay novedades registradas"
-        size="small"
-        stripedRows
-      >
-        <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
-        <Column field="tipo_novedad_desc" header="Descripción" />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="value" header="Valor" />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '70px', textAlign: 'center' }}
-        />
-      </DataTable>
-    </div>
+    </FormProvider>
   );
 }

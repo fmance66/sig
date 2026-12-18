@@ -3,7 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/centrosCosto';
@@ -12,10 +11,20 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
 const SIN_REGISTROS = [];
+
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
 
 export default function CentrosDeCostoPage() {
   const { empresa } = useEmpresa();
@@ -26,45 +35,32 @@ export default function CentrosDeCostoPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
+    form.reset({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
     setEditMode(true);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { descripcion: form.descripcion, orden: form.orden };
+      const payload = { descripcion: valores.descripcion, orden: valores.orden };
       if (editMode) {
-        await api.updateCentroCosto(form.id, empresa.id, payload);
+        await api.updateCentroCosto(valores.id, empresa.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Centro de costo actualizado' });
       } else {
-        await api.createCentroCosto({ id: form.id, empresa: empresa.id, ...payload });
+        await api.createCentroCosto({ id: valores.id, empresa: empresa.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Centro de costo creado' });
       }
       setDialogVisible(false);
@@ -75,7 +71,7 @@ export default function CentrosDeCostoPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -144,72 +140,59 @@ export default function CentrosDeCostoPage() {
   );
 
   return (
-    <div className="page-contabilidad">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-sitemap" /> Centros de Costo
-        </h2>
-      </div>
-
-      <DataTable
-        value={centros}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay centros de costo registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="id" header="Centro de Costo" sortable style={{ width: '180px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar centro de costo' : 'Agregar centro de costo'}
-        footer={dialogFooter}
-        style={{ width: '600px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Código <span className="required">*</span>
-              </label>
-              <InputText name="id" value={form.id} onChange={handleChange} />
-            </div>
-          )}
-          <div className="form-field">
-            <label>
-              Descripción <span className="required">*</span>
-            </label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
+    <FormProvider {...form}>
+      <div className="page-contabilidad">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-sitemap" /> Centros de Costo
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={centros}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['id', 'descripcion']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay centros de costo registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="id" header="Centro de Costo" sortable style={{ width: '180px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar centro de costo' : 'Agregar centro de costo'}
+          footer={dialogFooter}
+          style={{ width: '600px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="id" label="Código" required />}
+            <CampoTexto name="descripcion" label="Descripción" required />
+            <CampoTexto name="orden" label="Orden" type="number" />
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

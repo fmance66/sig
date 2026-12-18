@@ -3,7 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import BuscadorTabla from '../../../components/BuscadorTabla';
@@ -14,8 +13,18 @@ import ConceptosDeGrupoTab from './ConceptosDeGrupoTab';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoTexto } from '../../../components/form/Campos';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
+
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
 
 export default function GruposDeConceptosPage() {
   const { empresa } = useEmpresa();
@@ -24,7 +33,8 @@ export default function GruposDeConceptosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
@@ -60,41 +70,28 @@ export default function GruposDeConceptosPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setActiveTab(0);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
+    form.reset({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
     setEditMode(true);
     setActiveTab(0);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { descripcion: form.descripcion, orden: form.orden };
+      const payload = { descripcion: valores.descripcion, orden: valores.orden };
       if (editMode) {
-        await api.updateGrupoDeConceptos(form.id, payload);
+        await api.updateGrupoDeConceptos(valores.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo de conceptos actualizado' });
       } else {
-        await api.createGrupoDeConceptos({ id: form.id, ...payload });
+        await api.createGrupoDeConceptos({ id: valores.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo de conceptos creado' });
         setEditMode(true);
       }
@@ -105,7 +102,7 @@ export default function GruposDeConceptosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -198,84 +195,71 @@ export default function GruposDeConceptosPage() {
   );
 
   return (
-    <div className="page-conceptos">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-layer-group" /> Grupos de Conceptos
-        </h2>
+    <FormProvider {...form}>
+      <div className="page-conceptos">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-layer-group" /> Grupos de Conceptos
+          </h2>
+        </div>
+
+        <DataTable
+          value={grupos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['id', 'descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay grupos de conceptos registrados"
+          size="small"
+          stripedRows
+          removableSort
+          expandedRows={expandedRows}
+          onRowToggle={onRowToggle}
+          rowExpansionTemplate={rowExpansionTemplate}
+          dataKey="id"
+        >
+          <Column expander style={{ width: '3rem' }} />
+          <Column field="id" header="Código" sortable style={{ width: '160px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar grupo de conceptos' : 'Agregar grupo de conceptos'}
+          footer={dialogFooter}
+          style={{ width: '750px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="conceptos-tabs">
+            <TabPanel header="Grupo de Conceptos">
+              <div className="form-grid">
+                {!editMode && <CampoTexto name="id" label="Código" required />}
+                <CampoTexto name="descripcion" label="Descripción" required />
+                <CampoTexto name="orden" label="Orden" type="number" />
+              </div>
+            </TabPanel>
+            <TabPanel header="Conceptos">
+              <ConceptosDeGrupoTab grupoId={editMode ? valores.id : null} empresa={empresa?.id} toast={toast} />
+            </TabPanel>
+          </TabView>
+        </Dialog>
       </div>
-
-      <DataTable
-        value={grupos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay grupos de conceptos registrados"
-        size="small"
-        stripedRows
-        removableSort
-        expandedRows={expandedRows}
-        onRowToggle={onRowToggle}
-        rowExpansionTemplate={rowExpansionTemplate}
-        dataKey="id"
-      >
-        <Column expander style={{ width: '3rem' }} />
-        <Column field="id" header="Código" sortable style={{ width: '160px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar grupo de conceptos' : 'Agregar grupo de conceptos'}
-        footer={dialogFooter}
-        style={{ width: '750px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="conceptos-tabs">
-          <TabPanel header="Grupo de Conceptos">
-            <div className="form-grid">
-              {!editMode && (
-                <div className="form-field">
-                  <label>
-                    Código <span className="required">*</span>
-                  </label>
-                  <InputText name="id" value={form.id} onChange={handleChange} />
-                </div>
-              )}
-              <div className="form-field">
-                <label>
-                  Descripción <span className="required">*</span>
-                </label>
-                <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Orden</label>
-                <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-              </div>
-            </div>
-          </TabPanel>
-          <TabPanel header="Conceptos">
-            <ConceptosDeGrupoTab grupoId={editMode ? form.id : null} empresa={empresa?.id} toast={toast} />
-          </TabPanel>
-        </TabView>
-      </Dialog>
-    </div>
+    </FormProvider>
   );
 }

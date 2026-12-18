@@ -2,14 +2,17 @@ import { useState, useEffect } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
 import * as personasApi from '../../api/ivaPersonas';
 import { useTiposComprobante } from '../../api/ivaTiposComprobante';
 import { usePuntosVenta } from '../../api/ivaPuntosVenta';
 import { useModelosComprobante } from '../../api/ivaModelosComprobante';
 import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
 import { useMonedas } from '../../api/monedas';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoSelect, CampoTextarea, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = {
   id: '',
@@ -40,10 +43,16 @@ const EMPTY_FORM = {
 // misma tabla iva_persona, mismo formulario, solo cambia el texto según `modulo`.
 const SIN_DATOS = [];
 
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  razon_social: requerido('La razón social es requerida'),
+});
+
 export default function PersonaDialog({ visible, onHide, onSaved, empresa, modulo, persona, toast }) {
   const editMode = !!persona;
   const etiqueta = modulo === 'VENTA' ? 'Cliente' : 'Proveedor';
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
 
   const combo = { enabled: visible, errorMessage: null };
@@ -56,7 +65,7 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
   useEffect(() => {
     if (!visible) return;
     if (persona) {
-      setForm({
+      form.reset({
         id: persona.id,
         razon_social: persona.razon_social ?? '',
         nombre_comercial: persona.nombre_comercial ?? '',
@@ -81,37 +90,24 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
         condicion_venta: persona.condicion_venta ?? null,
       });
     } else {
-      setForm(EMPTY_FORM);
+      form.reset(EMPTY_FORM);
     }
   }, [visible, persona]);
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
   function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(name, value);
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.razon_social.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La razón social es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { ...form };
+      const payload = { ...valores };
       delete payload.id;
       if (editMode) {
         await personasApi.updatePersona(modulo, persona.id, empresa, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: `${etiqueta} actualizado` });
       } else {
-        await personasApi.createPersona({ modulo, id: form.id, empresa, ...payload });
+        await personasApi.createPersona({ modulo, id: valores.id, empresa, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: `${etiqueta} creado` });
       }
       onSaved();
@@ -121,7 +117,7 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const modelosDelModulo = modelos.filter(m => m.modulo === modulo);
   const tipoOptions = tiposComprobante.map(t => ({ label: `${t.id} - ${t.descripcion ?? ''}`, value: t.id }));
@@ -138,181 +134,90 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={editMode ? `Modificar ${etiqueta.toLowerCase()}` : `Agregar ${etiqueta.toLowerCase()}`}
-      footer={dialogFooter}
-      style={{ width: '850px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <div className="form-grid">
-        {!editMode && (
-          <div className="form-field">
-            <label>
-              Código <span className="required">*</span>
-            </label>
-            <InputText name="id" value={form.id} onChange={handleChange} />
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={editMode ? `Modificar ${etiqueta.toLowerCase()}` : `Agregar ${etiqueta.toLowerCase()}`}
+        footer={dialogFooter}
+        style={{ width: '850px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <div className="form-grid">
+          {!editMode && <CampoTexto name="id" label="Código" required />}
+          <CampoTexto name="razon_social" label="Razón Social" required full />
+          <CampoTexto name="nombre_comercial" label="Nombre Comercial" />
+          <CampoTexto name="grupo" label="Grupo" />
+          <CampoTexto name="tipo_documento" label="Tipo Documento" placeholder="CUIT / DNI / CUIL" />
+          <CampoTexto name="numero_documento" label="Número Documento" />
+          <CampoTexto name="condicion_iva" label="Condición IVA" placeholder="Responsable Inscripto, Monotributo..." />
+          <CampoTexto name="numero_ib" label="Número IB" />
+          <CampoTexto name="direccion" label="Dirección" full />
+          <div className="form-row-12">
+            <CampoTexto name="localidad" label="Localidad" span={4} />
+            <CampoTexto name="provincia" label="Provincia" span={4} />
+            <CampoTexto name="pais" label="País" span={4} />
           </div>
-        )}
-        <div className="form-field form-field--full">
-          <label>
-            Razón Social <span className="required">*</span>
-          </label>
-          <InputText name="razon_social" value={form.razon_social} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Nombre Comercial</label>
-          <InputText name="nombre_comercial" value={form.nombre_comercial} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <InputText name="grupo" value={form.grupo} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Tipo Documento</label>
-          <InputText
-            name="tipo_documento"
-            value={form.tipo_documento}
-            onChange={handleChange}
-            placeholder="CUIT / DNI / CUIL"
-          />
-        </div>
-        <div className="form-field">
-          <label>Número Documento</label>
-          <InputText name="numero_documento" value={form.numero_documento} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Condición IVA</label>
-          <InputText
-            name="condicion_iva"
-            value={form.condicion_iva}
-            onChange={handleChange}
-            placeholder="Responsable Inscripto, Monotributo..."
-          />
-        </div>
-        <div className="form-field">
-          <label>Número IB</label>
-          <InputText name="numero_ib" value={form.numero_ib} onChange={handleChange} />
-        </div>
-        <div className="form-field form-field--full">
-          <label>Dirección</label>
-          <InputText name="direccion" value={form.direccion} onChange={handleChange} />
-        </div>
-        <div className="form-row-12">
-          <div className="form-field" style={{ gridColumn: 'span 4' }}>
-            <label>Localidad</label>
-            <InputText name="localidad" value={form.localidad} onChange={handleChange} />
-          </div>
-          <div className="form-field" style={{ gridColumn: 'span 4' }}>
-            <label>Provincia</label>
-            <InputText name="provincia" value={form.provincia} onChange={handleChange} />
-          </div>
-          <div className="form-field" style={{ gridColumn: 'span 4' }}>
-            <label>País</label>
-            <InputText name="pais" value={form.pais} onChange={handleChange} />
-          </div>
-        </div>
-        <div className="form-field">
-          <label>CPA</label>
-          <InputText name="cpa" value={form.cpa} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Orden</label>
-          <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-        </div>
+          <CampoTexto name="cpa" label="CPA" />
+          <CampoTexto name="orden" label="Orden" type="number" />
 
-        <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
-          <label
-            style={{
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              color: '#374151',
-              borderBottom: '1px solid #e2e8f0',
-              paddingBottom: '0.3rem',
-            }}
-          >
-            Valores por defecto para nuevos comprobantes
-          </label>
-        </div>
-        <div className="form-field">
-          <label>Tipo</label>
-          <Dropdown
-            value={form.tipo}
-            options={tipoOptions}
-            onChange={e => handleFieldChange('tipo', e.value)}
-            filter
-            showClear
-          />
-        </div>
-        <div className="form-row-12">
-          <div className="form-field" style={{ gridColumn: 'span 4' }}>
-            <label>Letra</label>
-            <InputText
-              name="letra"
-              value={form.letra}
-              maxLength={1}
-              onChange={e => handleFieldChange('letra', e.target.value.toUpperCase())}
-            />
+          <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
+            <label
+              style={{
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                color: '#374151',
+                borderBottom: '1px solid #e2e8f0',
+                paddingBottom: '0.3rem',
+              }}
+            >
+              Valores por defecto para nuevos comprobantes
+            </label>
           </div>
-          <div className="form-field" style={{ gridColumn: 'span 8' }}>
-            <label>Punto de Venta</label>
-            <Dropdown
-              value={form.punto}
+          <CampoSelect name="tipo" label="Tipo" options={tipoOptions} filter showClear placeholder={null} />
+          <div className="form-row-12">
+            <div className="form-field" style={{ gridColumn: 'span 4' }}>
+              <label>Letra</label>
+              <InputText
+                name="letra"
+                value={valores.letra}
+                maxLength={1}
+                onChange={e => handleFieldChange('letra', e.target.value.toUpperCase())}
+              />
+            </div>
+            <CampoSelect
+              name="punto"
+              label="Punto de Venta"
+              span={8}
               options={puntoOptions}
-              onChange={e => handleFieldChange('punto', e.value)}
               filter
               showClear
+              placeholder={null}
             />
           </div>
-        </div>
-        <div className="form-field">
-          <label>Modelo de Comprobante</label>
-          <Dropdown
-            value={form.modelo}
+          <CampoSelect
+            name="modelo"
+            label="Modelo de Comprobante"
             options={modeloOptions}
-            onChange={e => handleFieldChange('modelo', e.value)}
             filter
             showClear
+            placeholder={null}
           />
-        </div>
-        <div className="form-field">
-          <label>Moneda</label>
-          <Dropdown
-            value={form.moneda}
-            options={monedaOptions}
-            onChange={e => handleFieldChange('moneda', e.value)}
-            filter
-            showClear
-          />
-        </div>
-        <div className="form-field">
-          <label>Rubro</label>
-          <InputText name="rubro" value={form.rubro} onChange={handleChange} />
-        </div>
-        <div className="form-field">
-          <label>Condición de Venta</label>
-          <Dropdown
-            value={form.condicion_venta}
+          <CampoSelect name="moneda" label="Moneda" options={monedaOptions} filter showClear placeholder={null} />
+          <CampoTexto name="rubro" label="Rubro" />
+          <CampoSelect
+            name="condicion_venta"
+            label="Condición de Venta"
             options={condicionVentaOptions}
-            onChange={e => handleFieldChange('condicion_venta', e.value)}
             filter
             showClear
+            placeholder={null}
           />
+          <CampoTextarea name="observaciones" label="Observaciones" full rows={3} autoResize={false} />
         </div>
-        <div className="form-field form-field--full">
-          <label>Observaciones</label>
-          <InputTextarea
-            name="observaciones"
-            value={form.observaciones}
-            onChange={handleChange}
-            rows={3}
-            autoResize={false}
-          />
-        </div>
-      </div>
-    </Dialog>
+      </Dialog>
+    </FormProvider>
   );
 }

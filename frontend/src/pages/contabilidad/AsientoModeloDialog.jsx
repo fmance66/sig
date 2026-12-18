@@ -6,6 +6,11 @@ import { Dropdown } from 'primereact/dropdown';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as api from '../../api/asientoModelo';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoTexto } from '../../components/form/Campos';
 
 const SALDO_OPTIONS = [
   { label: 'Debe', value: 'DEBE' },
@@ -16,9 +21,14 @@ const EMPTY_LINEA = { cuenta: null, saldo: null, leyenda: '' };
 
 // Modal de alta/edición de un Asiento Modelo — mismo patrón sub-form + tabla que
 // la pestaña "Centros de Costo" de CuentaDialog.jsx.
+const esquemaForm = z.looseObject({
+  id: requerido('El código del modelo es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+
 export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa, modelo, cuentas, toast }) {
   const editMode = !!modelo;
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [lineas, setLineas] = useState([]);
   const [lineaForm, setLineaForm] = useState(EMPTY_LINEA);
   const [saving, setSaving] = useState(false);
@@ -28,10 +38,10 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
     if (!visible) return;
     setLineaForm(EMPTY_LINEA);
     if (modelo) {
-      setForm({ id: modelo.id, descripcion: modelo.descripcion ?? '', leyenda: modelo.leyenda ?? '' });
+      form.reset({ id: modelo.id, descripcion: modelo.descripcion ?? '', leyenda: modelo.leyenda ?? '' });
       loadLineas(modelo.id);
     } else {
-      setForm(EMPTY_FORM);
+      form.reset(EMPTY_FORM);
       setLineas([]);
     }
   }, [visible, modelo]);
@@ -46,11 +56,6 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
     } finally {
       setLoadingLineas(false);
     }
-  }
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
   }
 
   function addLinea() {
@@ -70,19 +75,11 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
     setLineas(prev => prev.filter((_, i) => i !== idx));
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código del modelo es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { descripcion: form.descripcion, leyenda: form.leyenda };
-      const id = editMode ? modelo.id : form.id;
+      const payload = { descripcion: valores.descripcion, leyenda: valores.leyenda };
+      const id = editMode ? modelo.id : valores.id;
       if (editMode) {
         await api.updateModelo(id, empresa, payload);
       } else {
@@ -101,7 +98,7 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const cuentaOptions = (cuentas || [])
     .filter(c => c.imputable)
@@ -116,97 +113,84 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={editMode ? 'Modificar asiento modelo' : 'Agregar asiento modelo'}
-      footer={dialogFooter}
-      style={{ width: '750px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <div className="form-grid">
-        {!editMode && (
-          <div className="form-field">
-            <label>
-              Modelo <span className="required">*</span>
-            </label>
-            <InputText name="id" value={form.id} onChange={handleChange} />
-          </div>
-        )}
-        <div className="form-field form-field--full">
-          <label>
-            Descripción <span className="required">*</span>
-          </label>
-          <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={editMode ? 'Modificar asiento modelo' : 'Agregar asiento modelo'}
+        footer={dialogFooter}
+        style={{ width: '750px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <div className="form-grid">
+          {!editMode && <CampoTexto name="id" label="Modelo" required />}
+          <CampoTexto name="descripcion" label="Descripción" required full />
+          <CampoTexto name="leyenda" label="Leyenda" full />
         </div>
-        <div className="form-field form-field--full">
-          <label>Leyenda</label>
-          <InputText name="leyenda" value={form.leyenda} onChange={handleChange} />
-        </div>
-      </div>
 
-      <div className="sub-tab">
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field">
-              <label>Cuenta</label>
-              <Dropdown
-                value={lineaForm.cuenta}
-                options={cuentaOptions}
-                filter
-                showClear
-                onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))}
-              />
-            </div>
-            <div className="form-field">
-              <label>Saldo</label>
-              <Dropdown
-                value={lineaForm.saldo}
-                options={SALDO_OPTIONS}
-                onChange={e => setLineaForm(prev => ({ ...prev, saldo: e.value }))}
-              />
-            </div>
-            <div className="form-field form-field--full">
-              <label>Leyenda de la línea</label>
-              <InputText
-                value={lineaForm.leyenda}
-                onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))}
-              />
-            </div>
-          </div>
-          <div className="sub-form-actions">
-            <Button label="Agregar línea" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
-          </div>
-        </div>
-        <DataTable
-          value={lineas}
-          loading={loadingLineas}
-          size="small"
-          stripedRows
-          emptyMessage="Este modelo todavía no tiene líneas cargadas"
-        >
-          <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
-          <Column body={l => cuentaDescripcion(l.cuenta)} header="Descripción" />
-          <Column field="saldo" header="Saldo" style={{ width: '100px' }} />
-          <Column field="leyenda" header="Leyenda" />
-          <Column
-            body={(row, { rowIndex }) => (
-              <div className="acciones-col">
-                <Button
-                  icon="fa-solid fa-trash"
-                  className="p-button-text p-button-sm p-button-danger"
-                  onClick={() => removeLinea(rowIndex)}
+        <div className="sub-tab">
+          <div className="sub-form">
+            <div className="form-grid">
+              <div className="form-field">
+                <label>Cuenta</label>
+                <Dropdown
+                  value={lineaForm.cuenta}
+                  options={cuentaOptions}
+                  filter
+                  showClear
+                  onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))}
                 />
               </div>
-            )}
-            header="Acciones"
-            alignHeader="center"
-            style={{ width: '80px', textAlign: 'center' }}
-          />
-        </DataTable>
-      </div>
-    </Dialog>
+              <div className="form-field">
+                <label>Saldo</label>
+                <Dropdown
+                  value={lineaForm.saldo}
+                  options={SALDO_OPTIONS}
+                  onChange={e => setLineaForm(prev => ({ ...prev, saldo: e.value }))}
+                />
+              </div>
+              <div className="form-field form-field--full">
+                <label>Leyenda de la línea</label>
+                <InputText
+                  value={lineaForm.leyenda}
+                  onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="sub-form-actions">
+              <Button label="Agregar línea" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
+            </div>
+          </div>
+          <DataTable
+            value={lineas}
+            loading={loadingLineas}
+            size="small"
+            stripedRows
+            emptyMessage="Este modelo todavía no tiene líneas cargadas"
+          >
+            <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
+            <Column body={l => cuentaDescripcion(l.cuenta)} header="Descripción" />
+            <Column field="saldo" header="Saldo" style={{ width: '100px' }} />
+            <Column field="leyenda" header="Leyenda" />
+            <Column
+              body={(row, { rowIndex }) => (
+                <div className="acciones-col">
+                  <Button
+                    icon="fa-solid fa-trash"
+                    className="p-button-text p-button-sm p-button-danger"
+                    onClick={() => removeLinea(rowIndex)}
+                  />
+                </div>
+              )}
+              header="Acciones"
+              alignHeader="center"
+              style={{ width: '80px', textAlign: 'center' }}
+            />
+          </DataTable>
+        </div>
+      </Dialog>
+    </FormProvider>
   );
 }

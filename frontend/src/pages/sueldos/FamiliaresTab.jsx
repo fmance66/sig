@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { toDate, toIsoDate } from '../../utils/dates';
 import * as api from '../../api/familiares';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores } from '../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const PARENTESCO_OPTIONS = ['CONYUGE', 'HIJO', 'PRENATAL', 'FAMILIAR', 'OTRO'].map(v => ({
   label: v.charAt(0) + v.slice(1).toLowerCase(),
@@ -61,12 +63,14 @@ function edad(fechaNacimiento) {
   return e;
 }
 
+const esquemaForm = z.looseObject({});
+
 export default function FamiliaresTab({ empleadoId, toast }) {
   const [familiares, setFamiliares] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState(EMPTY);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -86,13 +90,13 @@ export default function FamiliaresTab({ empleadoId, toast }) {
   }
 
   function openNew() {
-    setForm(EMPTY);
+    form.reset(EMPTY);
     setEditingId(null);
     setShowForm(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       parentesco: row.parentesco ?? '',
       apellido: row.apellido ?? '',
       nombre: row.nombre ?? '',
@@ -119,25 +123,20 @@ export default function FamiliaresTab({ empleadoId, toast }) {
   function cancelForm() {
     setShowForm(false);
     setEditingId(null);
-    setForm(EMPTY);
+    form.reset(EMPTY);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.apellido.trim()) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.apellido.trim()) {
       toast.current?.show({ severity: 'warn', summary: 'Atención', detail: 'El apellido es requerido' });
       return;
     }
     setSaving(true);
     try {
       const payload = {
-        ...form,
-        fecha_alta: toIsoDate(form.fecha_alta),
-        fecha_nacimiento: toIsoDate(form.fecha_nacimiento),
+        ...valores,
+        fecha_alta: toIsoDate(valores.fecha_alta),
+        fecha_nacimiento: toIsoDate(valores.fecha_nacimiento),
       };
       if (editingId) {
         await api.updateFamiliar(empleadoId, editingId, payload);
@@ -154,7 +153,7 @@ export default function FamiliaresTab({ empleadoId, toast }) {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -207,177 +206,113 @@ export default function FamiliaresTab({ empleadoId, toast }) {
   );
 
   return (
-    <div className="sub-tab">
-      {showForm && (
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field">
-              <label>Parentesco</label>
-              <Dropdown
+    <FormProvider {...form}>
+      <div className="sub-tab">
+        {showForm && (
+          <div className="sub-form">
+            <div className="form-grid">
+              <CampoSelect
                 name="parentesco"
-                value={form.parentesco}
+                label="Parentesco"
                 options={PARENTESCO_OPTIONS}
-                onChange={handleChange}
                 placeholder="Seleccionar"
                 showClear
               />
-            </div>
-            <div className="form-field">
-              <label>
-                Apellido <span className="required">*</span>
-              </label>
-              <InputText name="apellido" value={form.apellido} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Nombre</label>
-              <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Fecha de Alta</label>
-              <Calendar
-                value={form.fecha_alta}
-                onChange={e => setForm(p => ({ ...p, fecha_alta: e.value }))}
+              <CampoTexto name="apellido" label="Apellido" required />
+              <CampoTexto name="nombre" label="Nombre" />
+              <CampoFecha
+                name="fecha_alta"
+                label="Fecha de Alta"
                 dateFormat="dd/mm/yy"
                 showIcon
+                showButtonBar={false}
               />
-            </div>
-            <div className="form-field">
-              <label>Fecha de Nacimiento</label>
-              <Calendar
-                value={form.fecha_nacimiento}
-                onChange={e => setForm(p => ({ ...p, fecha_nacimiento: e.value }))}
+              <CampoFecha
+                name="fecha_nacimiento"
+                label="Fecha de Nacimiento"
                 dateFormat="dd/mm/yy"
                 showIcon
+                showButtonBar={false}
               />
-            </div>
-            <div className="form-field">
-              <label>C.U.I.L.</label>
-              <InputText name="cuil" value={form.cuil} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Nacionalidad</label>
-              <InputText name="nacionalidad" value={form.nacionalidad} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Tipo Documento</label>
-              <InputText name="tipo_documento" value={form.tipo_documento} onChange={handleChange} placeholder="DNI" />
-            </div>
-            <div className="form-field">
-              <label>Número Documento</label>
-              <InputText name="numero_documento" value={form.numero_documento} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Estudio</label>
-              <Dropdown
+              <CampoTexto name="cuil" label="C.U.I.L." />
+              <CampoTexto name="nacionalidad" label="Nacionalidad" />
+              <CampoTexto name="tipo_documento" label="Tipo Documento" placeholder="DNI" />
+              <CampoTexto name="numero_documento" label="Número Documento" />
+              <CampoSelect
                 name="estudio"
-                value={form.estudio}
+                label="Estudio"
                 options={ESTUDIO_OPTIONS}
-                onChange={handleChange}
                 placeholder="Seleccionar"
                 showClear
               />
-            </div>
-            <div className="form-field">
-              <label>Estado Académico</label>
-              <Dropdown
+              <CampoSelect
                 name="estado_academico"
-                value={form.estado_academico}
+                label="Estado Académico"
                 options={ESTADO_ACADEMICO_OPTIONS}
-                onChange={handleChange}
                 placeholder="Seleccionar"
                 showClear
               />
-            </div>
-            <div className="form-field">
-              <label>Año Académico</label>
-              <InputText name="anio_academico" value={form.anio_academico} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field">
-              <label>Adherente Obra Social</label>
-              <Dropdown
+              <CampoTexto name="anio_academico" label="Año Académico" type="number" />
+              <CampoSelect
                 name="adherente"
-                value={form.adherente}
+                label="Adherente Obra Social"
                 options={SI_NO_OPTIONS}
-                onChange={handleChange}
                 showClear
+                placeholder={null}
               />
-            </div>
-            <div className="form-field">
-              <label>Discapacidad</label>
-              <Dropdown
+              <CampoSelect
                 name="discapacidad"
-                value={form.discapacidad}
+                label="Discapacidad"
                 options={SI_NO_OPTIONS}
-                onChange={handleChange}
                 showClear
+                placeholder={null}
               />
+              <CampoSelect name="adopcion" label="Adopción" options={SI_NO_OPTIONS} showClear placeholder={null} />
+              <CampoSelect name="deducible" label="Deducible" options={SI_NO_OPTIONS} showClear placeholder={null} />
+              <CampoTexto name="porcentaje" label="Porcentaje" type="number" />
             </div>
-            <div className="form-field">
-              <label>Adopción</label>
-              <Dropdown
-                name="adopcion"
-                value={form.adopcion}
-                options={SI_NO_OPTIONS}
-                onChange={handleChange}
-                showClear
+            <div className="sub-form-actions">
+              <Button
+                label="Cancelar"
+                icon="fa-solid fa-xmark"
+                className="p-button-text"
+                onClick={cancelForm}
+                disabled={saving}
               />
-            </div>
-            <div className="form-field">
-              <label>Deducible</label>
-              <Dropdown
-                name="deducible"
-                value={form.deducible}
-                options={SI_NO_OPTIONS}
-                onChange={handleChange}
-                showClear
+              <Button
+                label={editingId ? 'Guardar' : 'Agregar'}
+                icon="fa-solid fa-check"
+                onClick={handleSave}
+                loading={saving}
               />
-            </div>
-            <div className="form-field">
-              <label>Porcentaje</label>
-              <InputText name="porcentaje" value={form.porcentaje} onChange={handleChange} type="number" />
             </div>
           </div>
-          <div className="sub-form-actions">
-            <Button
-              label="Cancelar"
-              icon="fa-solid fa-xmark"
-              className="p-button-text"
-              onClick={cancelForm}
-              disabled={saving}
-            />
-            <Button
-              label={editingId ? 'Guardar' : 'Agregar'}
-              icon="fa-solid fa-check"
-              onClick={handleSave}
-              loading={saving}
-            />
-          </div>
+        )}
+
+        <div className="sub-tab-header">
+          {!showForm && <Button label="Nuevo familiar" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
         </div>
-      )}
 
-      <div className="sub-tab-header">
-        {!showForm && <Button label="Nuevo familiar" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
+        <DataTable
+          value={familiares}
+          loading={loading}
+          emptyMessage="No hay familiares registrados"
+          size="small"
+          stripedRows
+        >
+          <Column field="id" header="Familiar" style={{ width: '90px' }} />
+          <Column field="parentesco" header="Parentesco" sortable style={{ width: '130px' }} />
+          <Column field="apellido" header="Apellido" sortable />
+          <Column field="nombre" header="Nombre" sortable />
+          <Column body={edadTemplate} header="Edad" style={{ width: '80px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '90px', textAlign: 'center' }}
+          />
+        </DataTable>
       </div>
-
-      <DataTable
-        value={familiares}
-        loading={loading}
-        emptyMessage="No hay familiares registrados"
-        size="small"
-        stripedRows
-      >
-        <Column field="id" header="Familiar" style={{ width: '90px' }} />
-        <Column field="parentesco" header="Parentesco" sortable style={{ width: '130px' }} />
-        <Column field="apellido" header="Apellido" sortable />
-        <Column field="nombre" header="Nombre" sortable />
-        <Column body={edadTemplate} header="Edad" style={{ width: '80px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '90px', textAlign: 'center' }}
-        />
-      </DataTable>
-    </div>
+    </FormProvider>
   );
 }

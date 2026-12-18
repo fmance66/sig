@@ -3,9 +3,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
-import { Checkbox } from 'primereact/checkbox';
 import { Tag } from 'primereact/tag';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
@@ -13,10 +11,19 @@ import * as api from '../../api/usuarios';
 import BotonVolver from '../../components/BotonVolver';
 import './UsuariosPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoCheckbox, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = { id: null, usuario: '', nombre: '', password: '', activo: true };
 
 const fechaTemplate = v => (v ? new Date(v).toLocaleString('es-AR') : '—');
+
+const esquemaForm = z.looseObject({
+  password: requerido('La contraseña es requerida'),
+});
 
 export default function UsuariosPage() {
   const [usuarios, setUsuarios] = useState([]);
@@ -24,7 +31,8 @@ export default function UsuariosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -49,38 +57,33 @@ export default function UsuariosPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({ id: row.id, usuario: row.usuario, nombre: row.nombre, password: '', activo: row.activo });
+    form.reset({ id: row.id, usuario: row.usuario, nombre: row.nombre, password: '', activo: row.activo });
     setEditMode(true);
     setDialogVisible(true);
   }
 
   function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(e.target.name, e.target.value);
   }
 
-  async function handleSave() {
-    if (!form.usuario.trim() || !form.nombre.trim()) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.usuario.trim() || !valores.nombre.trim()) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Usuario y nombre son requeridos' });
-      return;
-    }
-    if (!editMode && !form.password) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La contraseña es requerida' });
       return;
     }
     setSaving(true);
     try {
       if (editMode) {
-        await api.updateUsuario(form.id, form);
+        await api.updateUsuario(valores.id, valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Usuario actualizado' });
       } else {
-        await api.createUsuario(form);
+        await api.createUsuario(valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Usuario creado' });
       }
       setDialogVisible(false);
@@ -91,7 +94,7 @@ export default function UsuariosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -162,96 +165,81 @@ export default function UsuariosPage() {
   );
 
   return (
-    <div className="page-usuarios">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-user" /> Usuarios
-        </h2>
-      </div>
-
-      <DataTable
-        value={usuarios}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['usuario', 'nombre']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay usuarios registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="usuario" header="Usuario" sortable style={{ width: '160px' }} />
-        <Column field="nombre" header="Nombre" sortable />
-        <Column body={activoTemplate} header="Estado" style={{ width: '110px' }} />
-        <Column
-          body={row => fechaTemplate(row.ultimo_login)}
-          header="Último acceso"
-          sortable
-          sortField="ultimo_login"
-          style={{ width: '180px' }}
-        />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar usuario' : 'Agregar usuario'}
-        footer={dialogFooter}
-        style={{ width: '420px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field form-field--full">
-            <label>
-              Usuario <span className="required">*</span>
-            </label>
-            <InputText name="usuario" value={form.usuario} onChange={handleChange} />
-          </div>
-          <div className="form-field form-field--full">
-            <label>
-              Nombre <span className="required">*</span>
-            </label>
-            <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-          </div>
-          <div className="form-field form-field--full">
-            <label>
-              {editMode ? 'Restablecer contraseña' : 'Contraseña'} {!editMode && <span className="required">*</span>}
-            </label>
-            <Password
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              feedback={false}
-              toggleMask
-              inputClassName="usuarios-password-input"
-              placeholder={editMode ? 'Dejar en blanco para no cambiarla' : ''}
-            />
-          </div>
-          <div className="form-field form-field--checkbox form-field--full">
-            <Checkbox
-              inputId="activo"
-              checked={form.activo}
-              onChange={e => setForm(prev => ({ ...prev, activo: e.checked }))}
-            />
-            <label htmlFor="activo">Usuario activo</label>
-          </div>
+    <FormProvider {...form}>
+      <div className="page-usuarios">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-user" /> Usuarios
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={usuarios}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['usuario', 'nombre']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay usuarios registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="usuario" header="Usuario" sortable style={{ width: '160px' }} />
+          <Column field="nombre" header="Nombre" sortable />
+          <Column body={activoTemplate} header="Estado" style={{ width: '110px' }} />
+          <Column
+            body={row => fechaTemplate(row.ultimo_login)}
+            header="Último acceso"
+            sortable
+            sortField="ultimo_login"
+            style={{ width: '180px' }}
+          />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar usuario' : 'Agregar usuario'}
+          footer={dialogFooter}
+          style={{ width: '420px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoTexto name="usuario" label="Usuario" required full />
+            <CampoTexto name="nombre" label="Nombre" required full />
+            <div className="form-field form-field--full">
+              <label>
+                {editMode ? 'Restablecer contraseña' : 'Contraseña'} {!editMode && <span className="required">*</span>}
+              </label>
+              <Password
+                name="password"
+                value={valores.password}
+                onChange={handleChange}
+                feedback={false}
+                toggleMask
+                inputClassName="usuarios-password-input"
+                placeholder={editMode ? 'Dejar en blanco para no cambiarla' : ''}
+              />
+            </div>
+            <CampoCheckbox name="activo" label="Usuario activo" full />
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

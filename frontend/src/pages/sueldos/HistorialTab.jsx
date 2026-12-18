@@ -2,19 +2,24 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { toIsoDate } from '../../utils/dates';
 import * as api from '../../api/historialEmpleado';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores } from '../../utils/esquemas';
+import { CampoFecha, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY = { campo: '', fecha_desde: null, fecha_hasta: null, valor: '' };
+
+const esquemaForm = z.looseObject({});
 
 export default function HistorialTab({ empleadoId, toast }) {
   const [historial, setHistorial] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(EMPTY);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -34,22 +39,17 @@ export default function HistorialTab({ empleadoId, toast }) {
   }
 
   function openNew() {
-    setForm(EMPTY);
+    form.reset(EMPTY);
     setShowForm(true);
   }
 
   function cancelForm() {
     setShowForm(false);
-    setForm(EMPTY);
+    form.reset(EMPTY);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.campo.trim() || !form.fecha_desde) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.campo.trim() || !valores.fecha_desde) {
       toast.current?.show({ severity: 'warn', summary: 'Atención', detail: 'Campo y fecha desde son requeridos' });
       return;
     }
@@ -57,10 +57,10 @@ export default function HistorialTab({ empleadoId, toast }) {
     try {
       await api.createHistorialEmpleado({
         empleado: empleadoId,
-        campo: form.campo,
-        fecha_desde: toIsoDate(form.fecha_desde),
-        fecha_hasta: toIsoDate(form.fecha_hasta),
-        valor: form.valor,
+        campo: valores.campo,
+        fecha_desde: toIsoDate(valores.fecha_desde),
+        fecha_hasta: toIsoDate(valores.fecha_hasta),
+        valor: valores.valor,
       });
       toast.current?.show({ severity: 'success', summary: 'OK', detail: 'Registro agregado' });
       cancelForm();
@@ -71,7 +71,7 @@ export default function HistorialTab({ empleadoId, toast }) {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -117,77 +117,60 @@ export default function HistorialTab({ empleadoId, toast }) {
   );
 
   return (
-    <div className="sub-tab">
-      {showForm && (
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field form-field--full">
-              <label>
-                Campo <span className="required">*</span>
-              </label>
-              <InputText name="campo" value={form.campo} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>
-                Fecha Desde <span className="required">*</span>
-              </label>
-              <Calendar
-                value={form.fecha_desde}
-                onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))}
+    <FormProvider {...form}>
+      <div className="sub-tab">
+        {showForm && (
+          <div className="sub-form">
+            <div className="form-grid">
+              <CampoTexto name="campo" label="Campo" required full />
+              <CampoFecha
+                name="fecha_desde"
+                label="Fecha Desde"
+                required
                 dateFormat="dd/mm/yy"
                 showIcon
+                showButtonBar={false}
               />
+              <CampoFecha name="fecha_hasta" label="Fecha Hasta" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+              <CampoTexto name="valor" label="Valor" full />
             </div>
-            <div className="form-field">
-              <label>Fecha Hasta</label>
-              <Calendar
-                value={form.fecha_hasta}
-                onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))}
-                dateFormat="dd/mm/yy"
-                showIcon
+            <div className="sub-form-actions">
+              <Button
+                label="Cancelar"
+                icon="fa-solid fa-xmark"
+                className="p-button-text"
+                onClick={cancelForm}
+                disabled={saving}
               />
-            </div>
-            <div className="form-field form-field--full">
-              <label>Valor</label>
-              <InputText name="valor" value={form.valor} onChange={handleChange} />
+              <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
             </div>
           </div>
-          <div className="sub-form-actions">
-            <Button
-              label="Cancelar"
-              icon="fa-solid fa-xmark"
-              className="p-button-text"
-              onClick={cancelForm}
-              disabled={saving}
-            />
-            <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
-          </div>
+        )}
+
+        <div className="sub-tab-header">
+          {!showForm && <Button label="Nuevo registro" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
         </div>
-      )}
 
-      <div className="sub-tab-header">
-        {!showForm && <Button label="Nuevo registro" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
+        <DataTable
+          value={historial}
+          loading={loading}
+          emptyMessage="No hay historial registrado"
+          size="small"
+          stripedRows
+        >
+          <Column field="campo" header="Campo" style={{ width: '130px' }} />
+          <Column field="campo_desc" header="Descripción" />
+          <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" style={{ width: '110px' }} />
+          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
+          <Column field="valor" header="Valor" />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '70px', textAlign: 'center' }}
+          />
+        </DataTable>
       </div>
-
-      <DataTable
-        value={historial}
-        loading={loading}
-        emptyMessage="No hay historial registrado"
-        size="small"
-        stripedRows
-      >
-        <Column field="campo" header="Campo" style={{ width: '130px' }} />
-        <Column field="campo_desc" header="Descripción" />
-        <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" style={{ width: '110px' }} />
-        <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-        <Column field="valor" header="Valor" />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '70px', textAlign: 'center' }}
-        />
-      </DataTable>
-    </div>
+    </FormProvider>
   );
 }

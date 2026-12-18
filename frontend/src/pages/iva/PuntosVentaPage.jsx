@@ -3,8 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPuntosVenta';
@@ -13,6 +11,11 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoCheckbox, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = {
   punto: '',
@@ -28,6 +31,11 @@ const SI_NO = v => (v ? 'Sí' : 'No');
 
 const SIN_REGISTROS = [];
 
+const esquemaForm = z.looseObject({
+  punto: requerido('El punto de venta es requerido'),
+  nombre: requerido('El nombre es requerido'),
+});
+
 export default function PuntosVentaPage() {
   const { empresa } = useEmpresa();
   const { data: registros = SIN_REGISTROS, isLoading: loading } = usePuntosVenta(empresa?.id, {
@@ -37,19 +45,19 @@ export default function PuntosVentaPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       punto: row.punto,
       nombre: row.nombre ?? '',
       rubro: row.rubro ?? '',
@@ -62,39 +70,22 @@ export default function PuntosVentaPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!editMode && !String(form.punto).trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El punto de venta es requerido' });
-      return;
-    }
-    if (!form.nombre.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El nombre es requerido' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       const payload = {
-        nombre: form.nombre,
-        rubro: form.rubro,
-        rubro_auto: form.rubro_auto,
-        condicion: form.condicion,
-        condicion_auto: form.condicion_auto,
-        activo: form.activo,
+        nombre: valores.nombre,
+        rubro: valores.rubro,
+        rubro_auto: valores.rubro_auto,
+        condicion: valores.condicion,
+        condicion_auto: valores.condicion_auto,
+        activo: valores.activo,
       };
       if (editMode) {
-        await api.updatePuntoVenta(form.punto, empresa.id, payload);
+        await api.updatePuntoVenta(valores.punto, empresa.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Punto de venta actualizado' });
       } else {
-        await api.createPuntoVenta({ punto: form.punto, empresa: empresa.id, ...payload });
+        await api.createPuntoVenta({ punto: valores.punto, empresa: empresa.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Punto de venta creado' });
       }
       setDialogVisible(false);
@@ -105,7 +96,7 @@ export default function PuntosVentaPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -174,106 +165,69 @@ export default function PuntosVentaPage() {
   );
 
   return (
-    <div className="page-iva">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-store" /> Punto de Venta
-        </h2>
-      </div>
-
-      <DataTable
-        value={registros}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['punto', 'nombre']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay puntos de venta registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="punto" header="Punto" sortable style={{ width: '90px' }} />
-        <Column field="nombre" header="Nombre" sortable />
-        <Column field="rubro" header="Rubro" style={{ width: '140px' }} />
-        <Column field="condicion" header="Condición" style={{ width: '140px' }} />
-        <Column body={r => SI_NO(r.activo)} header="Activo" style={{ width: '90px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar punto de venta' : 'Agregar punto de venta'}
-        footer={dialogFooter}
-        style={{ width: '600px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Punto <span className="required">*</span>
-              </label>
-              <InputText name="punto" value={form.punto} onChange={handleChange} type="number" />
-            </div>
-          )}
-          <div className="form-field form-field--full">
-            <label>
-              Nombre <span className="required">*</span>
-            </label>
-            <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-          </div>
-          <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 10' }}>
-              <label>Rubro</label>
-              <InputText name="rubro" value={form.rubro} onChange={handleChange} />
-            </div>
-            <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox
-                inputId="rubro_auto"
-                checked={!!form.rubro_auto}
-                onChange={e => handleFieldChange('rubro_auto', e.checked)}
-              />
-              <label htmlFor="rubro_auto">Auto</label>
-            </div>
-          </div>
-          <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 6' }}>
-              <label>Condición</label>
-              <InputText name="condicion" value={form.condicion} onChange={handleChange} />
-            </div>
-            <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox
-                inputId="condicion_auto"
-                checked={!!form.condicion_auto}
-                onChange={e => handleFieldChange('condicion_auto', e.checked)}
-              />
-              <label htmlFor="condicion_auto">Auto</label>
-            </div>
-            <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 4' }}>
-              <Checkbox
-                inputId="activo"
-                checked={!!form.activo}
-                onChange={e => handleFieldChange('activo', e.checked)}
-              />
-              <label htmlFor="activo">Activo</label>
-            </div>
-          </div>
+    <FormProvider {...form}>
+      <div className="page-iva">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-store" /> Punto de Venta
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={registros}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['punto', 'nombre']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay puntos de venta registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="punto" header="Punto" sortable style={{ width: '90px' }} />
+          <Column field="nombre" header="Nombre" sortable />
+          <Column field="rubro" header="Rubro" style={{ width: '140px' }} />
+          <Column field="condicion" header="Condición" style={{ width: '140px' }} />
+          <Column body={r => SI_NO(r.activo)} header="Activo" style={{ width: '90px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar punto de venta' : 'Agregar punto de venta'}
+          footer={dialogFooter}
+          style={{ width: '600px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="punto" label="Punto" required type="number" />}
+            <CampoTexto name="nombre" label="Nombre" required full />
+            <div className="form-row-12">
+              <CampoTexto name="rubro" label="Rubro" span={10} />
+              <CampoCheckbox name="rubro_auto" label="Auto" span={2} />
+            </div>
+            <div className="form-row-12">
+              <CampoTexto name="condicion" label="Condición" span={6} />
+              <CampoCheckbox name="condicion_auto" label="Auto" span={2} />
+              <CampoCheckbox name="activo" label="Activo" span={4} />
+            </div>
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

@@ -3,10 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
-import { Calendar } from 'primereact/calendar';
-import { Dropdown } from 'primereact/dropdown';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPeriodos';
@@ -16,6 +12,11 @@ import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoFecha, CampoNumero, CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const ESTADO_OPTIONS = [
   { label: 'Abierta', value: 'ABIERTA' },
@@ -38,6 +39,10 @@ const EMPTY_FORM = {
 
 const SIN_REGISTROS = [];
 
+const esquemaForm = z.looseObject({
+  periodo: requerido('El período es requerido'),
+});
+
 export default function PeriodosPage() {
   const { empresa } = useEmpresa();
   const { data: periodos = SIN_REGISTROS, isLoading: loading } = usePeriodosIva(empresa?.id, {
@@ -47,7 +52,7 @@ export default function PeriodosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [filtradas, setFiltradas] = useState(null);
   const [procesando, setProcesando] = useState(null); // periodo en curso (contabilizar/recalcular)
@@ -55,13 +60,13 @@ export default function PeriodosPage() {
   const toast = useNotificar();
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       periodo: row.periodo,
       fecha_desde: toDate(row.fecha_desde),
       fecha_hasta: toDate(row.fecha_hasta),
@@ -73,33 +78,25 @@ export default function PeriodosPage() {
     setDialogVisible(true);
   }
 
-  function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!editMode && !String(form.periodo).trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El período es requerido' });
-      return;
-    }
-    if (!form.fecha_desde || !form.fecha_hasta) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.fecha_desde || !valores.fecha_hasta) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Las fechas desde/hasta son requeridas' });
       return;
     }
     setSaving(true);
     try {
       const payload = {
-        fecha_desde: toIsoDate(form.fecha_desde),
-        fecha_hasta: toIsoDate(form.fecha_hasta),
-        prorrateo: form.prorrateo,
-        estado: form.estado,
-        modulo_activo: form.modulo_activo,
+        fecha_desde: toIsoDate(valores.fecha_desde),
+        fecha_hasta: toIsoDate(valores.fecha_hasta),
+        prorrateo: valores.prorrateo,
+        estado: valores.estado,
+        modulo_activo: valores.modulo_activo,
       };
       if (editMode) {
-        await api.updatePeriodo(form.periodo, empresa.id, payload);
+        await api.updatePeriodo(valores.periodo, empresa.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Período actualizado' });
       } else {
-        await api.createPeriodo({ periodo: form.periodo, empresa: empresa.id, ...payload });
+        await api.createPeriodo({ periodo: valores.periodo, empresa: empresa.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Período creado' });
       }
       setDialogVisible(false);
@@ -110,7 +107,7 @@ export default function PeriodosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -255,177 +252,139 @@ export default function PeriodosPage() {
   );
 
   return (
-    <div className="page-iva">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-calendar-days" /> Períodos
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-iva">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-calendar-days" /> Períodos
+          </h2>
+        </div>
 
-      <DataTable
-        value={periodos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['periodo']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay períodos registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="periodo" header="Período" sortable style={{ width: '120px' }} />
-        <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
-        <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
-        <Column field="modulo_activo" header="Módulo Activo" style={{ width: '130px' }} />
-        <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '170px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={periodos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['periodo']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay períodos registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="periodo" header="Período" sortable style={{ width: '120px' }} />
+          <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
+          <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
+          <Column field="modulo_activo" header="Módulo Activo" style={{ width: '130px' }} />
+          <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '170px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar período' : 'Agregar período'}
-        footer={dialogFooter}
-        style={{ width: '650px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Período <span className="required">*</span>
-              </label>
-              <InputText
-                value={form.periodo}
-                onChange={e => handleFieldChange('periodo', e.target.value)}
-                placeholder="AAAAMM"
-              />
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar período' : 'Agregar período'}
+          footer={dialogFooter}
+          style={{ width: '650px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="periodo" label="Período" required placeholder="AAAAMM" />}
+            <CampoFecha
+              name="fecha_desde"
+              label="Fecha Desde"
+              required
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar={false}
+            />
+            <CampoFecha
+              name="fecha_hasta"
+              label="Fecha Hasta"
+              required
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar={false}
+            />
+            <CampoSelect name="modulo_activo" label="Módulo Activo" options={MODULO_OPTIONS} placeholder={null} />
+            <CampoSelect name="estado" label="Estado" options={ESTADO_OPTIONS} placeholder={null} />
+            <CampoNumero name="prorrateo" label="Prorrateo" suffix="%" minFractionDigits={0} maxFractionDigits={2} />
+          </div>
+        </Dialog>
+
+        <Dialog
+          visible={!!resultado}
+          onHide={() => setResultado(null)}
+          header={resultado ? `${resultado.titulo} — Período ${resultado.periodo}` : ''}
+          style={{ width: '650px' }}
+          modal
+          draggable={false}
+        >
+          {resultado && (
+            <div className="resultado-contabilizar">
+              <p>
+                <b>Comprobantes procesados:</b> {resultado.data.comprobantesProcesados}
+              </p>
+
+              {resultado.data.asientosGenerados.length > 0 && (
+                <>
+                  <p>
+                    <b>Asientos generados:</b>
+                  </p>
+                  <ul>
+                    {resultado.data.asientosGenerados.map((a, i) => (
+                      <li key={i}>
+                        {a.modulo} — modelo {a.modelo}: asiento {a.ejercicio}/{a.numero}, {a.comprobantes}{' '}
+                        comprobante(s), {a.lineas} línea(s), total {a.total}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {resultado.data.comprobantesOmitidos.length > 0 && (
+                <>
+                  <p>
+                    <b>Comprobantes omitidos:</b>
+                  </p>
+                  <ul>
+                    {resultado.data.comprobantesOmitidos.map((o, i) => (
+                      <li key={i}>
+                        {o.comprobante} ({o.modulo} / {o.tipo}): {o.motivo}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {resultado.data.errores.length > 0 && (
+                <>
+                  <p style={{ color: 'var(--red-500)' }}>
+                    <b>Errores:</b>
+                  </p>
+                  <ul style={{ color: 'var(--red-500)' }}>
+                    {resultado.data.errores.map((e, i) => (
+                      <li key={i}>{e}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
           )}
-          <div className="form-field">
-            <label>
-              Fecha Desde <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_desde}
-              onChange={e => handleFieldChange('fecha_desde', e.value)}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha Hasta <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_hasta}
-              onChange={e => handleFieldChange('fecha_hasta', e.value)}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>Módulo Activo</label>
-            <Dropdown
-              value={form.modulo_activo}
-              options={MODULO_OPTIONS}
-              onChange={e => handleFieldChange('modulo_activo', e.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label>Estado</label>
-            <Dropdown
-              value={form.estado}
-              options={ESTADO_OPTIONS}
-              onChange={e => handleFieldChange('estado', e.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label>Prorrateo</label>
-            <InputNumber
-              value={form.prorrateo}
-              suffix="%"
-              minFractionDigits={0}
-              maxFractionDigits={2}
-              onValueChange={e => handleFieldChange('prorrateo', e.value)}
-            />
-          </div>
-        </div>
-      </Dialog>
-
-      <Dialog
-        visible={!!resultado}
-        onHide={() => setResultado(null)}
-        header={resultado ? `${resultado.titulo} — Período ${resultado.periodo}` : ''}
-        style={{ width: '650px' }}
-        modal
-        draggable={false}
-      >
-        {resultado && (
-          <div className="resultado-contabilizar">
-            <p>
-              <b>Comprobantes procesados:</b> {resultado.data.comprobantesProcesados}
-            </p>
-
-            {resultado.data.asientosGenerados.length > 0 && (
-              <>
-                <p>
-                  <b>Asientos generados:</b>
-                </p>
-                <ul>
-                  {resultado.data.asientosGenerados.map((a, i) => (
-                    <li key={i}>
-                      {a.modulo} — modelo {a.modelo}: asiento {a.ejercicio}/{a.numero}, {a.comprobantes} comprobante(s),{' '}
-                      {a.lineas} línea(s), total {a.total}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {resultado.data.comprobantesOmitidos.length > 0 && (
-              <>
-                <p>
-                  <b>Comprobantes omitidos:</b>
-                </p>
-                <ul>
-                  {resultado.data.comprobantesOmitidos.map((o, i) => (
-                    <li key={i}>
-                      {o.comprobante} ({o.modulo} / {o.tipo}): {o.motivo}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {resultado.data.errores.length > 0 && (
-              <>
-                <p style={{ color: 'var(--red-500)' }}>
-                  <b>Errores:</b>
-                </p>
-                <ul style={{ color: 'var(--red-500)' }}>
-                  {resultado.data.errores.map((e, i) => (
-                    <li key={i}>{e}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        )}
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

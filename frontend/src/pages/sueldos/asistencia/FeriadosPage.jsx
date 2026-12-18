@@ -3,18 +3,25 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import { createCatalogoApi } from '../../../api/catalogo';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoTexto } from '../../../components/form/Campos';
 
 const api = createCatalogoApi('/feriados');
 
 const EMPTY_FORM = { fecha: null, descripcion: '' };
+
+const esquemaForm = z.looseObject({
+  fecha: requerido('La fecha es requerida'),
+});
 
 export default function FeriadosPage() {
   const [feriados, setFeriados] = useState([]);
@@ -22,7 +29,7 @@ export default function FeriadosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -47,35 +54,26 @@ export default function FeriadosPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({ fecha: toDate(row.id), descripcion: row.descripcion ?? '' });
+    form.reset({ fecha: toDate(row.id), descripcion: row.descripcion ?? '' });
     setEditMode(true);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.fecha) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La fecha es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const fecha = toIsoDate(form.fecha);
+      const fecha = toIsoDate(valores.fecha);
       if (editMode) {
-        await api.update(fecha, { descripcion: form.descripcion });
+        await api.update(fecha, { descripcion: valores.descripcion });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Feriado actualizado' });
       } else {
-        await api.create({ id: fecha, descripcion: form.descripcion });
+        await api.create({ id: fecha, descripcion: valores.descripcion });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Feriado creado' });
       }
       setDialogVisible(false);
@@ -86,7 +84,7 @@ export default function FeriadosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -155,70 +153,66 @@ export default function FeriadosPage() {
   );
 
   return (
-    <div className="page-novedades">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-umbrella-beach" /> Feriados
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-novedades">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-umbrella-beach" /> Feriados
+          </h2>
+        </div>
 
-      <DataTable
-        value={feriados}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay feriados registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column body={fechaTemplate} header="Feriado" sortField="id" sortable style={{ width: '140px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '90px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={feriados}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay feriados registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column body={fechaTemplate} header="Feriado" sortField="id" sortable style={{ width: '140px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '90px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar feriado' : 'Agregar feriado'}
-        footer={dialogFooter}
-        style={{ width: '420px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field">
-            <label>
-              Fecha <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha}
-              onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar feriado' : 'Agregar feriado'}
+          footer={dialogFooter}
+          style={{ width: '420px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoFecha
+              name="fecha"
+              label="Fecha"
+              required
               dateFormat="dd/mm/yy"
               showIcon
               disabled={editMode}
+              showButtonBar={false}
             />
+            <CampoTexto name="descripcion" label="Descripción" full />
           </div>
-          <div className="form-field form-field--full">
-            <label>Descripción</label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

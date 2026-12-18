@@ -10,9 +10,19 @@ import * as api from '../../../api/clasesConcepto';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoTexto } from '../../../components/form/Campos';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 const EMPTY_GRUPO = { grupo: '', orden: '' };
+
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
 
 export default function ClasesConceptoPage() {
   const [clases, setClases] = useState([]);
@@ -20,7 +30,8 @@ export default function ClasesConceptoPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
 
@@ -72,7 +83,7 @@ export default function ClasesConceptoPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setGrupos([]);
     setShowGrupoForm(false);
@@ -80,35 +91,22 @@ export default function ClasesConceptoPage() {
   }
 
   function openEdit(row) {
-    setForm({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
+    form.reset({ id: row.id, descripcion: row.descripcion ?? '', orden: row.orden ?? '' });
     setEditMode(true);
     setShowGrupoForm(false);
     setDialogVisible(true);
     loadGrupos(row.id);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { descripcion: form.descripcion, orden: form.orden };
+      const payload = { descripcion: valores.descripcion, orden: valores.orden };
       if (editMode) {
-        await api.updateClaseConcepto(form.id, payload);
+        await api.updateClaseConcepto(valores.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Clase actualizada' });
       } else {
-        await api.createClaseConcepto({ id: form.id, ...payload });
+        await api.createClaseConcepto({ id: valores.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Clase creada' });
         setEditMode(true);
       }
@@ -119,7 +117,7 @@ export default function ClasesConceptoPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -153,11 +151,11 @@ export default function ClasesConceptoPage() {
     }
     setSavingGrupo(true);
     try {
-      await api.addGrupoAClase(form.id, grupoForm);
+      await api.addGrupoAClase(valores.id, grupoForm);
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo agregado' });
       setShowGrupoForm(false);
       setGrupoForm(EMPTY_GRUPO);
-      loadGrupos(form.id);
+      loadGrupos(valores.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -176,9 +174,9 @@ export default function ClasesConceptoPage() {
       acceptClassName: 'p-button-danger',
       accept: async () => {
         try {
-          await api.removeGrupoDeClase(form.id, row.grupo);
+          await api.removeGrupoDeClase(valores.id, row.grupo);
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo eliminado' });
-          loadGrupos(form.id);
+          loadGrupos(valores.id);
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -241,140 +239,127 @@ export default function ClasesConceptoPage() {
   );
 
   return (
-    <div className="page-conceptos">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-lock" /> Clases de Concepto
-        </h2>
-      </div>
-
-      <DataTable
-        value={clases}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay clases de concepto registradas"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="id" header="Clase" sortable style={{ width: '180px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar clase de concepto' : 'Agregar clase de concepto'}
-        footer={dialogFooter}
-        style={{ width: '700px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Clase <span className="required">*</span>
-              </label>
-              <InputText name="id" value={form.id} onChange={handleChange} />
-            </div>
-          )}
-          <div className="form-field">
-            <label>
-              Descripción <span className="required">*</span>
-            </label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
+    <FormProvider {...form}>
+      <div className="page-conceptos">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-lock" /> Clases de Concepto
+          </h2>
         </div>
 
-        <div className="form-section-title">Grupos de la Clase</div>
+        <DataTable
+          value={clases}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['id', 'descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay clases de concepto registradas"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="id" header="Clase" sortable style={{ width: '180px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-        {!editMode ? (
-          <div className="tab-empty-msg">
-            <i className="fa-solid fa-circle-info" />
-            <span>Guardá primero la clase para asignarle grupos.</span>
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar clase de concepto' : 'Agregar clase de concepto'}
+          footer={dialogFooter}
+          style={{ width: '700px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="id" label="Clase" required />}
+            <CampoTexto name="descripcion" label="Descripción" required />
+            <CampoTexto name="orden" label="Orden" type="number" />
           </div>
-        ) : (
-          <div className="sub-tab">
-            {showGrupoForm && (
-              <div className="sub-form">
-                <div className="form-grid">
-                  <div className="form-field">
-                    <label>
-                      Grupo <span className="required">*</span>
-                    </label>
-                    <InputText name="grupo" value={grupoForm.grupo} onChange={handleGrupoChange} />
-                  </div>
-                  <div className="form-field">
-                    <label>Orden</label>
-                    <InputText name="orden" value={grupoForm.orden} onChange={handleGrupoChange} type="number" />
-                  </div>
-                </div>
-                <div className="sub-form-actions">
-                  <Button
-                    label="Cancelar"
-                    icon="fa-solid fa-xmark"
-                    className="p-button-text"
-                    onClick={() => {
-                      setShowGrupoForm(false);
-                      setGrupoForm(EMPTY_GRUPO);
-                    }}
-                    disabled={savingGrupo}
-                  />
-                  <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSaveGrupo} loading={savingGrupo} />
-                </div>
-              </div>
-            )}
-            <div className="sub-tab-header">
-              {!showGrupoForm && (
-                <Button
-                  label="Nuevo grupo"
-                  icon="fa-solid fa-plus"
-                  size="small"
-                  onClick={() => setShowGrupoForm(true)}
-                />
-              )}
+
+          <div className="form-section-title">Grupos de la Clase</div>
+
+          {!editMode ? (
+            <div className="tab-empty-msg">
+              <i className="fa-solid fa-circle-info" />
+              <span>Guardá primero la clase para asignarle grupos.</span>
             </div>
-            <DataTable
-              value={grupos}
-              loading={loadingGrupos}
-              emptyMessage="Esta clase no tiene grupos asignados"
-              size="small"
-              stripedRows
-            >
-              <Column field="grupo" header="Grupo" style={{ width: '160px' }} />
-              <Column field="descripcion" header="Descripción" />
-              <Column field="orden" header="Orden" style={{ width: '100px' }} />
-              <Column
-                body={accionesGrupoTemplate}
-                header="Acciones"
-                alignHeader="center"
-                style={{ width: '70px', textAlign: 'center' }}
-              />
-            </DataTable>
-          </div>
-        )}
-      </Dialog>
-    </div>
+          ) : (
+            <div className="sub-tab">
+              {showGrupoForm && (
+                <div className="sub-form">
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>
+                        Grupo <span className="required">*</span>
+                      </label>
+                      <InputText name="grupo" value={grupoForm.grupo} onChange={handleGrupoChange} />
+                    </div>
+                    <div className="form-field">
+                      <label>Orden</label>
+                      <InputText name="orden" value={grupoForm.orden} onChange={handleGrupoChange} type="number" />
+                    </div>
+                  </div>
+                  <div className="sub-form-actions">
+                    <Button
+                      label="Cancelar"
+                      icon="fa-solid fa-xmark"
+                      className="p-button-text"
+                      onClick={() => {
+                        setShowGrupoForm(false);
+                        setGrupoForm(EMPTY_GRUPO);
+                      }}
+                      disabled={savingGrupo}
+                    />
+                    <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSaveGrupo} loading={savingGrupo} />
+                  </div>
+                </div>
+              )}
+              <div className="sub-tab-header">
+                {!showGrupoForm && (
+                  <Button
+                    label="Nuevo grupo"
+                    icon="fa-solid fa-plus"
+                    size="small"
+                    onClick={() => setShowGrupoForm(true)}
+                  />
+                )}
+              </div>
+              <DataTable
+                value={grupos}
+                loading={loadingGrupos}
+                emptyMessage="Esta clase no tiene grupos asignados"
+                size="small"
+                stripedRows
+              >
+                <Column field="grupo" header="Grupo" style={{ width: '160px' }} />
+                <Column field="descripcion" header="Descripción" />
+                <Column field="orden" header="Orden" style={{ width: '100px' }} />
+                <Column
+                  body={accionesGrupoTemplate}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '70px', textAlign: 'center' }}
+                />
+              </DataTable>
+            </div>
+          )}
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

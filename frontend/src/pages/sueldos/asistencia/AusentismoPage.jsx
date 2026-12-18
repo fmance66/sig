@@ -3,9 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
@@ -15,12 +12,23 @@ import * as api from '../../../api/ausentismo';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTextarea } from '../../../components/form/Campos';
 
 const EMPTY_FORM = { empleado: null, motivo: null, fecha_desde: null, fecha_hasta: null, observaciones: '' };
 
 const SIN_EMPLEADOS = [];
 
 const SIN_CATALOGO = [];
+
+const esquemaForm = z.looseObject({
+  empleado: requerido('El empleado es requerido'),
+  motivo: requerido('El motivo es requerido'),
+  fecha_desde: requerido('La fecha desde es requerida'),
+});
 
 export default function AusentismoPage() {
   const { empresa } = useEmpresa();
@@ -31,7 +39,7 @@ export default function AusentismoPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -56,13 +64,13 @@ export default function AusentismoPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       empleado: row.empleado,
       motivo: row.motivo,
       fecha_desde: toDate(row.fecha_desde),
@@ -73,40 +81,23 @@ export default function AusentismoPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.empleado) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El empleado es requerido' });
-      return;
-    }
-    if (!form.motivo) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El motivo es requerido' });
-      return;
-    }
-    if (!form.fecha_desde) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La fecha desde es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const fecha_desde = toIsoDate(form.fecha_desde);
-      const fecha_hasta = toIsoDate(form.fecha_hasta);
+      const fecha_desde = toIsoDate(valores.fecha_desde);
+      const fecha_hasta = toIsoDate(valores.fecha_hasta);
       if (editMode) {
-        await api.updateAusentismo(form.empleado, form.motivo, fecha_desde, {
+        await api.updateAusentismo(valores.empleado, valores.motivo, fecha_desde, {
           fecha_hasta,
-          observaciones: form.observaciones,
+          observaciones: valores.observaciones,
         });
       } else {
         await api.createAusentismo({
-          empleado: form.empleado,
-          motivo: form.motivo,
+          empleado: valores.empleado,
+          motivo: valores.motivo,
           fecha_desde,
           fecha_hasta,
-          observaciones: form.observaciones,
+          observaciones: valores.observaciones,
         });
       }
       toast.current.show({
@@ -122,7 +113,7 @@ export default function AusentismoPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -195,125 +186,99 @@ export default function AusentismoPage() {
   );
 
   return (
-    <div className="page-novedades">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-user-slash" /> Ausentismo
-        </h2>
-      </div>
-
-      <DataTable
-        value={ausentismos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['legajo', 'apellido', 'nombre', 'motivo', 'motivo_desc']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay ausentismos registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
-        <Column field="motivo" header="Motivo" sortable style={{ width: '140px' }} />
-        <Column field="motivo_desc" header="Descripción" />
-        <Column
-          body={fechaTemplate('fecha_desde')}
-          header="Fecha Desde"
-          sortField="fecha_desde"
-          sortable
-          style={{ width: '110px' }}
-        />
-        <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '90px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar ausentismo' : 'Agregar ausentismo'}
-        footer={dialogFooter}
-        style={{ width: '480px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field form-field--full">
-            <label>
-              Empleado <span className="required">*</span>
-            </label>
-            <Dropdown
-              name="empleado"
-              value={form.empleado}
-              options={empleadoOptions}
-              onChange={handleChange}
-              placeholder="Seleccionar"
-              filter
-              showClear
-              disabled={editMode}
-            />
-          </div>
-          <div className="form-field form-field--full">
-            <label>
-              Motivo de Ausentismo <span className="required">*</span>
-            </label>
-            <Dropdown
-              name="motivo"
-              value={form.motivo}
-              options={motivoOptions}
-              onChange={handleChange}
-              placeholder="Seleccionar"
-              filter
-              showClear
-              disabled={editMode}
-            />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha Desde <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_desde}
-              onChange={e => setForm(prev => ({ ...prev, fecha_desde: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-              disabled={editMode}
-            />
-          </div>
-          <div className="form-field">
-            <label>Fecha Hasta</label>
-            <Calendar
-              value={form.fecha_hasta}
-              onChange={e => setForm(prev => ({ ...prev, fecha_hasta: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field form-field--full">
-            <label>Observaciones</label>
-            <InputTextarea
-              name="observaciones"
-              value={form.observaciones}
-              onChange={handleChange}
-              rows={3}
-              autoResize
-            />
-          </div>
+    <FormProvider {...form}>
+      <div className="page-novedades">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-user-slash" /> Ausentismo
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={ausentismos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['legajo', 'apellido', 'nombre', 'motivo', 'motivo_desc']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay ausentismos registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
+          <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
+          <Column field="motivo" header="Motivo" sortable style={{ width: '140px' }} />
+          <Column field="motivo_desc" header="Descripción" />
+          <Column
+            body={fechaTemplate('fecha_desde')}
+            header="Fecha Desde"
+            sortField="fecha_desde"
+            sortable
+            style={{ width: '110px' }}
+          />
+          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '90px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar ausentismo' : 'Agregar ausentismo'}
+          footer={dialogFooter}
+          style={{ width: '480px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoSelect
+              name="empleado"
+              label="Empleado"
+              required
+              full
+              options={empleadoOptions}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
+            <CampoSelect
+              name="motivo"
+              label="Motivo de Ausentismo"
+              required
+              full
+              options={motivoOptions}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
+            <CampoFecha
+              name="fecha_desde"
+              label="Fecha Desde"
+              required
+              dateFormat="dd/mm/yy"
+              showIcon
+              disabled={editMode}
+              showButtonBar={false}
+            />
+            <CampoFecha name="fecha_hasta" label="Fecha Hasta" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoTextarea name="observaciones" label="Observaciones" full rows={3} autoResize />
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

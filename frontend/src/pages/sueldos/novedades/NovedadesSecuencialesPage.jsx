@@ -2,9 +2,6 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
@@ -14,6 +11,10 @@ import * as api from '../../../api/novedades';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 
 const EMPTY_FORM = { tipo_novedad: null, fecha: null, empleado: null, value: '' };
 
@@ -21,25 +22,28 @@ const SIN_EMPLEADOS = [];
 
 const SIN_CATALOGO = [];
 
+const esquemaForm = z.looseObject({});
+
 export default function NovedadesSecuencialesPage() {
   const { empresa } = useEmpresa();
   const [activeTab, setActiveTab] = useState(0);
   const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const { data: tipos = SIN_CATALOGO } = useCatalogo('/tipos-novedad', { errorMessage: null });
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const toast = useNotificar();
 
   useEffect(() => {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setFilas([]);
   }, [empresa?.id]);
 
   function handleTabChange(e) {
     setActiveTab(e.index);
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setFilas([]);
   }
 
@@ -56,21 +60,28 @@ export default function NovedadesSecuencialesPage() {
   }
 
   async function handleAgregar() {
-    if (!form.tipo_novedad || !form.fecha || !form.empleado) {
+    if (!valores.tipo_novedad || !valores.fecha || !valores.empleado) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Novedad, fecha y empleado son requeridos' });
       return;
     }
     setSaving(true);
     try {
-      const fecha = toIsoDate(form.fecha);
-      await api.createNovedad({ empleado: form.empleado, tipo_novedad: form.tipo_novedad, fecha, value: form.value });
+      const fecha = toIsoDate(valores.fecha);
+      await api.createNovedad({
+        empleado: valores.empleado,
+        tipo_novedad: valores.tipo_novedad,
+        fecha,
+        value: valores.value,
+      });
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Novedad agregada' });
       if (activeTab === 0) {
-        setForm(prev => ({ ...prev, empleado: null, value: '' }));
-        await recargar({ tipoNovedad: form.tipo_novedad, fecha });
+        form.setValue('empleado', null);
+        form.setValue('value', '');
+        await recargar({ tipoNovedad: valores.tipo_novedad, fecha });
       } else {
-        setForm(prev => ({ ...prev, fecha: null, value: '' }));
-        await recargar({ tipoNovedad: form.tipo_novedad, empleado: form.empleado });
+        form.setValue('fecha', null);
+        form.setValue('value', '');
+        await recargar({ tipoNovedad: valores.tipo_novedad, empleado: valores.empleado });
       }
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
@@ -78,11 +89,6 @@ export default function NovedadesSecuencialesPage() {
     } finally {
       setSaving(false);
     }
-  }
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
   }
 
   function handleDelete(row) {
@@ -97,8 +103,8 @@ export default function NovedadesSecuencialesPage() {
         try {
           await api.deleteNovedad(row.empleado, row.tipo_novedad, toIsoDate(row.fecha));
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Novedad eliminada' });
-          if (activeTab === 0) recargar({ tipoNovedad: form.tipo_novedad, fecha: toIsoDate(form.fecha) });
-          else recargar({ tipoNovedad: form.tipo_novedad, empleado: form.empleado });
+          if (activeTab === 0) recargar({ tipoNovedad: valores.tipo_novedad, fecha: toIsoDate(valores.fecha) });
+          else recargar({ tipoNovedad: valores.tipo_novedad, empleado: valores.empleado });
         } catch {
           toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
         }
@@ -127,58 +133,34 @@ export default function NovedadesSecuencialesPage() {
   function renderForm() {
     return (
       <div className="filtros-toolbar">
-        <div className="form-field">
-          <label>
-            Novedad <span className="required">*</span>
-          </label>
-          <Dropdown
-            name="tipo_novedad"
-            value={form.tipo_novedad}
-            options={tipoOptions}
-            onChange={handleChange}
-            placeholder="Seleccionar"
-            filter
-            showClear
-            style={{ width: '220px' }}
-          />
-        </div>
-        <div className="form-field">
-          <label>
-            Fecha <span className="required">*</span>
-          </label>
-          <Calendar
-            value={form.fecha}
-            onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-            dateFormat="dd/mm/yy"
-            showIcon
-          />
-        </div>
-        <div className="form-field">
-          <label>
-            Empleado <span className="required">*</span>
-          </label>
-          <Dropdown
-            name="empleado"
-            value={form.empleado}
-            options={empleadoOptions}
-            onChange={handleChange}
-            placeholder="Seleccionar"
-            filter
-            showClear
-            style={{ width: '260px' }}
-          />
-        </div>
-        <div className="form-field">
-          <label>Valor</label>
-          <InputText
-            name="value"
-            value={form.value}
-            onChange={handleChange}
-            onKeyDown={e => {
-              if (e.key === 'Enter') handleAgregar();
-            }}
-          />
-        </div>
+        <CampoSelect
+          name="tipo_novedad"
+          label="Novedad"
+          required
+          options={tipoOptions}
+          placeholder="Seleccionar"
+          filter
+          showClear
+          style={{ width: '220px' }}
+        />
+        <CampoFecha name="fecha" label="Fecha" required dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+        <CampoSelect
+          name="empleado"
+          label="Empleado"
+          required
+          options={empleadoOptions}
+          placeholder="Seleccionar"
+          filter
+          showClear
+          style={{ width: '260px' }}
+        />
+        <CampoTexto
+          name="value"
+          label="Valor"
+          onKeyDown={e => {
+            if (e.key === 'Enter') handleAgregar();
+          }}
+        />
         <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={handleAgregar} loading={saving} />
       </div>
     );
@@ -210,24 +192,26 @@ export default function NovedadesSecuencialesPage() {
   }
 
   return (
-    <div className="page-novedades">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-list-check" /> Novedades Secuenciales
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-novedades">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-list-check" /> Novedades Secuenciales
+          </h2>
+        </div>
 
-      <TabView activeIndex={activeTab} onTabChange={handleTabChange}>
-        <TabPanel header="Novedades por Empleado">
-          {renderForm()}
-          {renderGrid()}
-        </TabPanel>
-        <TabPanel header="Novedades por Fecha">
-          {renderForm()}
-          {renderGrid()}
-        </TabPanel>
-      </TabView>
-    </div>
+        <TabView activeIndex={activeTab} onTabChange={handleTabChange}>
+          <TabPanel header="Novedades por Empleado">
+            {renderForm()}
+            {renderGrid()}
+          </TabPanel>
+          <TabPanel header="Novedades por Fecha">
+            {renderForm()}
+            {renderGrid()}
+          </TabPanel>
+        </TabView>
+      </div>
+    </FormProvider>
   );
 }

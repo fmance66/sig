@@ -3,8 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { InputNumber } from 'primereact/inputnumber';
 import { Checkbox } from 'primereact/checkbox';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { confirmDialog } from 'primereact/confirmdialog';
@@ -13,8 +11,17 @@ import * as api from '../../api/grupos';
 import BotonVolver from '../../components/BotonVolver';
 import './GruposPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoNumero, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = { id: null, nombre: '', descripcion: '', orden: null };
+
+const esquemaForm = z.looseObject({
+  nombre: requerido('El nombre es requerido'),
+});
 
 export default function GruposPage() {
   const [grupos, setGrupos] = useState([]);
@@ -24,7 +31,8 @@ export default function GruposPage() {
   const [editMode, setEditMode] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [usuariosGrupo, setUsuariosGrupo] = useState([]);
   const [loadingUsuarios, setLoadingUsuarios] = useState(false);
@@ -51,7 +59,7 @@ export default function GruposPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setActiveTab(0);
     setUsuariosGrupo([]);
@@ -59,7 +67,7 @@ export default function GruposPage() {
   }
 
   function openEdit(row) {
-    setForm({ id: row.id, nombre: row.nombre, descripcion: row.descripcion ?? '', orden: row.orden });
+    form.reset({ id: row.id, nombre: row.nombre, descripcion: row.descripcion ?? '', orden: row.orden });
     setEditMode(true);
     setActiveTab(0);
     setDialogVisible(true);
@@ -82,23 +90,14 @@ export default function GruposPage() {
     }
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.nombre.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El nombre es requerido' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       if (editMode) {
-        await api.updateGrupo(form.id, form);
+        await api.updateGrupo(valores.id, valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo actualizado' });
       } else {
-        await api.createGrupo(form);
+        await api.createGrupo(valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Grupo creado' });
       }
       setDialogVisible(false);
@@ -109,7 +108,7 @@ export default function GruposPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function toggleUsuario(usuarioId, asignado) {
     setUsuariosGrupo(prev => prev.map(u => (u.id === usuarioId ? { ...u, asignado } : u)));
@@ -119,7 +118,7 @@ export default function GruposPage() {
     setSavingUsuarios(true);
     try {
       const usuarioIds = usuariosGrupo.filter(u => u.asignado).map(u => u.id);
-      await api.setGrupoUsuarios(form.id, usuarioIds);
+      await api.setGrupoUsuarios(valores.id, usuarioIds);
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Usuarios del grupo actualizados' });
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar la asignación' });
@@ -194,105 +193,96 @@ export default function GruposPage() {
     ) : null;
 
   return (
-    <div className="page-grupos">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-user-group" /> Grupos
-        </h2>
+    <FormProvider {...form}>
+      <div className="page-grupos">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-user-group" /> Grupos
+          </h2>
+        </div>
+
+        <DataTable
+          value={grupos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['nombre', 'descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay grupos registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="nombre" header="Nombre" sortable style={{ width: '220px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar grupo' : 'Agregar grupo'}
+          footer={dialogFooter}
+          style={{ width: '480px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
+            <TabPanel header="Grupo">
+              <div className="form-grid">
+                <CampoTexto name="nombre" label="Nombre" required full />
+                <CampoTexto name="descripcion" label="Descripción" full />
+                <CampoNumero name="orden" label="Orden" />
+              </div>
+            </TabPanel>
+            <TabPanel header="Usuarios" disabled={!editMode}>
+              <div className="sub-tab">
+                {loadingUsuarios ? (
+                  <p className="tab-empty-msg">
+                    <i className="fa-solid fa-spinner fa-spin" /> Cargando...
+                  </p>
+                ) : (
+                  <ul className="grupo-usuarios-list">
+                    {usuariosGrupo.map(u => (
+                      <li key={u.id} className="grupo-usuarios-item">
+                        <Checkbox
+                          inputId={`u-${u.id}`}
+                          checked={u.asignado}
+                          onChange={e => toggleUsuario(u.id, e.checked)}
+                        />
+                        <label htmlFor={`u-${u.id}`}>
+                          {u.nombre} <span className="grupo-usuarios-login">({u.usuario})</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="sub-form-actions">
+                  <Button
+                    label="Guardar asignación"
+                    icon="fa-solid fa-check"
+                    size="small"
+                    onClick={guardarUsuarios}
+                    loading={savingUsuarios}
+                  />
+                </div>
+              </div>
+            </TabPanel>
+          </TabView>
+        </Dialog>
       </div>
-
-      <DataTable
-        value={grupos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['nombre', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay grupos registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="nombre" header="Nombre" sortable style={{ width: '220px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar grupo' : 'Agregar grupo'}
-        footer={dialogFooter}
-        style={{ width: '480px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
-          <TabPanel header="Grupo">
-            <div className="form-grid">
-              <div className="form-field form-field--full">
-                <label>
-                  Nombre <span className="required">*</span>
-                </label>
-                <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Descripción</label>
-                <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Orden</label>
-                <InputNumber value={form.orden} onValueChange={e => setForm(prev => ({ ...prev, orden: e.value }))} />
-              </div>
-            </div>
-          </TabPanel>
-          <TabPanel header="Usuarios" disabled={!editMode}>
-            <div className="sub-tab">
-              {loadingUsuarios ? (
-                <p className="tab-empty-msg">
-                  <i className="fa-solid fa-spinner fa-spin" /> Cargando...
-                </p>
-              ) : (
-                <ul className="grupo-usuarios-list">
-                  {usuariosGrupo.map(u => (
-                    <li key={u.id} className="grupo-usuarios-item">
-                      <Checkbox
-                        inputId={`u-${u.id}`}
-                        checked={u.asignado}
-                        onChange={e => toggleUsuario(u.id, e.checked)}
-                      />
-                      <label htmlFor={`u-${u.id}`}>
-                        {u.nombre} <span className="grupo-usuarios-login">({u.usuario})</span>
-                      </label>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="sub-form-actions">
-                <Button
-                  label="Guardar asignación"
-                  icon="fa-solid fa-check"
-                  size="small"
-                  onClick={guardarUsuarios}
-                  loading={savingUsuarios}
-                />
-              </div>
-            </div>
-          </TabPanel>
-        </TabView>
-      </Dialog>
-    </div>
+    </FormProvider>
   );
 }

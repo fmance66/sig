@@ -9,6 +9,11 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as modelosApi from '../../api/ivaModelosComprobante';
 import { useImpuestos } from '../../api/ivaImpuestos';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -33,10 +38,16 @@ const EMPTY_LINEA = {
 // entero al guardar (mismo patrón que Letras de Tipo de Comprobante).
 const SIN_DATOS = [];
 
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+
 export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empresa, modelo, toast }) {
   const editMode = !!modelo;
   const [activeTab, setActiveTab] = useState(0);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
 
   const { data: impuestosCatalogo = SIN_DATOS } = useImpuestos(empresa, { enabled: visible, errorMessage: null });
@@ -49,7 +60,7 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
     setActiveTab(0);
     setLineaForm(EMPTY_LINEA);
     if (modelo) {
-      setForm({
+      form.reset({
         id: modelo.id,
         descripcion: modelo.descripcion ?? '',
         modulo: modelo.modulo ?? 'COMPRA',
@@ -59,7 +70,7 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
       });
       loadLineas(modelo.id);
     } else {
-      setForm(EMPTY_FORM);
+      form.reset(EMPTY_FORM);
       setLineas([]);
     }
   }, [visible, modelo]);
@@ -74,15 +85,6 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
     } finally {
       setLoadingLineas(false);
     }
-  }
-
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
   }
 
   function handleImpuestoChange(id) {
@@ -108,20 +110,12 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
     setLineas(prev => prev.filter((_, i) => i !== idx));
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { ...form };
+      const payload = { ...valores };
       delete payload.id;
-      const id = editMode ? modelo.id : form.id;
+      const id = editMode ? modelo.id : valores.id;
       if (editMode) {
         await modelosApi.updateModeloComprobante(id, empresa, payload);
       } else {
@@ -154,7 +148,7 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const impuestoOptions = impuestosCatalogo.map(i => ({ label: `${i.id} - ${i.nombre ?? ''}`, value: i.id }));
   const impuestoDescripcion = id => impuestosCatalogo.find(i => i.id === id)?.nombre ?? id;
@@ -167,177 +161,151 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={editMode ? 'Modificar modelo de comprobante' : 'Agregar modelo de comprobante'}
-      footer={dialogFooter}
-      style={{ width: '850px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <TabView className="iva-tabs" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
-        <TabPanel header="Modelo">
-          <div className="form-grid">
-            {!editMode && (
-              <div className="form-field">
-                <label>
-                  Código <span className="required">*</span>
-                </label>
-                <InputText name="id" value={form.id} onChange={handleChange} />
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={editMode ? 'Modificar modelo de comprobante' : 'Agregar modelo de comprobante'}
+        footer={dialogFooter}
+        style={{ width: '850px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <TabView className="iva-tabs" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
+          <TabPanel header="Modelo">
+            <div className="form-grid">
+              {!editMode && <CampoTexto name="id" label="Código" required />}
+              <CampoTexto name="descripcion" label="Descripción" required full />
+              <CampoSelect name="modulo" label="Módulo" options={MODULO_OPTIONS} placeholder={null} />
+              <CampoTexto name="orden" label="Orden" type="number" />
+              <CampoTexto name="columna_total" label="Columna Total" />
+              <CampoTexto name="fila_total" label="Fila Total" />
+            </div>
+          </TabPanel>
+          <TabPanel header="Impuestos">
+            {!editMode && !valores.id ? (
+              <div className="tab-empty-msg">
+                <i className="fa-solid fa-circle-info" />
+                <span>Completá el código del modelo para poder asignarle impuestos.</span>
               </div>
-            )}
-            <div className="form-field form-field--full">
-              <label>
-                Descripción <span className="required">*</span>
-              </label>
-              <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Módulo</label>
-              <Dropdown
-                value={form.modulo}
-                options={MODULO_OPTIONS}
-                onChange={e => handleFieldChange('modulo', e.value)}
-              />
-            </div>
-            <div className="form-field">
-              <label>Orden</label>
-              <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field">
-              <label>Columna Total</label>
-              <InputText name="columna_total" value={form.columna_total} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Fila Total</label>
-              <InputText name="fila_total" value={form.fila_total} onChange={handleChange} />
-            </div>
-          </div>
-        </TabPanel>
-        <TabPanel header="Impuestos">
-          {!editMode && !form.id ? (
-            <div className="tab-empty-msg">
-              <i className="fa-solid fa-circle-info" />
-              <span>Completá el código del modelo para poder asignarle impuestos.</span>
-            </div>
-          ) : (
-            <div className="sub-tab">
-              <div className="sub-form">
-                <div className="form-grid">
-                  <div className="form-field">
-                    <label>Impuesto</label>
-                    <Dropdown
-                      value={lineaForm.impuesto}
-                      options={impuestoOptions}
-                      filter
-                      showClear
-                      onChange={e => handleImpuestoChange(e.value)}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Rubro</label>
-                    <InputText
-                      value={lineaForm.rubro}
-                      onChange={e => setLineaForm(prev => ({ ...prev, rubro: e.target.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Alícuota</label>
-                    <InputNumber
-                      value={lineaForm.alicuota}
-                      suffix="%"
-                      minFractionDigits={0}
-                      maxFractionDigits={2}
-                      onValueChange={e => setLineaForm(prev => ({ ...prev, alicuota: e.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Importe</label>
-                    <InputNumber
-                      value={lineaForm.importe}
-                      mode="decimal"
-                      minFractionDigits={2}
-                      maxFractionDigits={2}
-                      onValueChange={e => setLineaForm(prev => ({ ...prev, importe: e.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Etiqueta</label>
-                    <InputText
-                      value={lineaForm.etiqueta}
-                      onChange={e => setLineaForm(prev => ({ ...prev, etiqueta: e.target.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Columna</label>
-                    <InputText
-                      value={lineaForm.columna}
-                      onChange={e => setLineaForm(prev => ({ ...prev, columna: e.target.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Fila</label>
-                    <InputText
-                      value={lineaForm.fila}
-                      onChange={e => setLineaForm(prev => ({ ...prev, fila: e.target.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Fórmula Alícuota</label>
-                    <InputText
-                      value={lineaForm.formula_alicuota}
-                      onChange={e => setLineaForm(prev => ({ ...prev, formula_alicuota: e.target.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Fórmula Importe</label>
-                    <InputText
-                      value={lineaForm.formula_importe}
-                      onChange={e => setLineaForm(prev => ({ ...prev, formula_importe: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <div className="sub-form-actions">
-                  <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
-                </div>
-              </div>
-              <DataTable
-                value={lineas}
-                loading={loadingLineas}
-                size="small"
-                stripedRows
-                emptyMessage="Este modelo no tiene impuestos asignados"
-              >
-                <Column body={l => impuestoDescripcion(l.impuesto)} header="Impuesto" />
-                <Column field="rubro" header="Rubro" style={{ width: '100px' }} />
-                <Column
-                  body={l => (l.alicuota != null ? `${l.alicuota}%` : '—')}
-                  header="Alícuota"
-                  style={{ width: '90px' }}
-                />
-                <Column field="columna" header="Columna" style={{ width: '90px' }} />
-                <Column field="fila" header="Fila" style={{ width: '80px' }} />
-                <Column
-                  body={(row, { rowIndex }) => (
-                    <div className="acciones-col">
-                      <Button
-                        icon="fa-solid fa-trash"
-                        className="p-button-text p-button-sm p-button-danger"
-                        onClick={() => removeLinea(rowIndex)}
+            ) : (
+              <div className="sub-tab">
+                <div className="sub-form">
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>Impuesto</label>
+                      <Dropdown
+                        value={lineaForm.impuesto}
+                        options={impuestoOptions}
+                        filter
+                        showClear
+                        onChange={e => handleImpuestoChange(e.value)}
                       />
                     </div>
-                  )}
-                  header="Acciones"
-                  alignHeader="center"
-                  style={{ width: '80px', textAlign: 'center' }}
-                />
-              </DataTable>
-            </div>
-          )}
-        </TabPanel>
-      </TabView>
-    </Dialog>
+                    <div className="form-field">
+                      <label>Rubro</label>
+                      <InputText
+                        value={lineaForm.rubro}
+                        onChange={e => setLineaForm(prev => ({ ...prev, rubro: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Alícuota</label>
+                      <InputNumber
+                        value={lineaForm.alicuota}
+                        suffix="%"
+                        minFractionDigits={0}
+                        maxFractionDigits={2}
+                        onValueChange={e => setLineaForm(prev => ({ ...prev, alicuota: e.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Importe</label>
+                      <InputNumber
+                        value={lineaForm.importe}
+                        mode="decimal"
+                        minFractionDigits={2}
+                        maxFractionDigits={2}
+                        onValueChange={e => setLineaForm(prev => ({ ...prev, importe: e.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Etiqueta</label>
+                      <InputText
+                        value={lineaForm.etiqueta}
+                        onChange={e => setLineaForm(prev => ({ ...prev, etiqueta: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Columna</label>
+                      <InputText
+                        value={lineaForm.columna}
+                        onChange={e => setLineaForm(prev => ({ ...prev, columna: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Fila</label>
+                      <InputText
+                        value={lineaForm.fila}
+                        onChange={e => setLineaForm(prev => ({ ...prev, fila: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Fórmula Alícuota</label>
+                      <InputText
+                        value={lineaForm.formula_alicuota}
+                        onChange={e => setLineaForm(prev => ({ ...prev, formula_alicuota: e.target.value }))}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label>Fórmula Importe</label>
+                      <InputText
+                        value={lineaForm.formula_importe}
+                        onChange={e => setLineaForm(prev => ({ ...prev, formula_importe: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="sub-form-actions">
+                    <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
+                  </div>
+                </div>
+                <DataTable
+                  value={lineas}
+                  loading={loadingLineas}
+                  size="small"
+                  stripedRows
+                  emptyMessage="Este modelo no tiene impuestos asignados"
+                >
+                  <Column body={l => impuestoDescripcion(l.impuesto)} header="Impuesto" />
+                  <Column field="rubro" header="Rubro" style={{ width: '100px' }} />
+                  <Column
+                    body={l => (l.alicuota != null ? `${l.alicuota}%` : '—')}
+                    header="Alícuota"
+                    style={{ width: '90px' }}
+                  />
+                  <Column field="columna" header="Columna" style={{ width: '90px' }} />
+                  <Column field="fila" header="Fila" style={{ width: '80px' }} />
+                  <Column
+                    body={(row, { rowIndex }) => (
+                      <div className="acciones-col">
+                        <Button
+                          icon="fa-solid fa-trash"
+                          className="p-button-text p-button-sm p-button-danger"
+                          onClick={() => removeLinea(rowIndex)}
+                        />
+                      </div>
+                    )}
+                    header="Acciones"
+                    alignHeader="center"
+                    style={{ width: '80px', textAlign: 'center' }}
+                  />
+                </DataTable>
+              </div>
+            )}
+          </TabPanel>
+        </TabView>
+      </Dialog>
+    </FormProvider>
   );
 }

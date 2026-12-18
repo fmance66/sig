@@ -3,9 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import { useCatalogo } from '../../../api/catalogo';
@@ -13,10 +10,20 @@ import * as api from '../../../api/historial';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 
 const EMPTY_FORM = { campo: null, fecha_desde: null, fecha_hasta: null, valor: '' };
 
 const SIN_CATALOGO = [];
+
+const esquemaForm = z.looseObject({
+  campo: requerido('El campo es requerido'),
+  fecha_desde: requerido('La fecha desde es requerida'),
+});
 
 export default function HistorialesPage() {
   const [historiales, setHistoriales] = useState([]);
@@ -25,7 +32,7 @@ export default function HistorialesPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -50,13 +57,13 @@ export default function HistorialesPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       campo: row.campo,
       fecha_desde: toDate(row.fecha_desde),
       fecha_hasta: toDate(row.fecha_hasta),
@@ -66,28 +73,15 @@ export default function HistorialesPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.campo) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El campo es requerido' });
-      return;
-    }
-    if (!form.fecha_desde) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La fecha desde es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const fecha_desde = toIsoDate(form.fecha_desde);
-      const fecha_hasta = toIsoDate(form.fecha_hasta);
+      const fecha_desde = toIsoDate(valores.fecha_desde);
+      const fecha_hasta = toIsoDate(valores.fecha_hasta);
       if (editMode) {
-        await api.updateHistorial(form.campo, fecha_desde, { fecha_hasta, valor: form.valor });
+        await api.updateHistorial(valores.campo, fecha_desde, { fecha_hasta, valor: valores.valor });
       } else {
-        await api.createHistorial({ campo: form.campo, fecha_desde, fecha_hasta, valor: form.valor });
+        await api.createHistorial({ campo: valores.campo, fecha_desde, fecha_hasta, valor: valores.valor });
       }
       toast.current.show({
         severity: 'success',
@@ -102,7 +96,7 @@ export default function HistorialesPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -173,103 +167,87 @@ export default function HistorialesPage() {
   );
 
   return (
-    <div className="page-novedades">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-clock-rotate-left" /> Historiales
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-novedades">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-clock-rotate-left" /> Historiales
+          </h2>
+        </div>
 
-      <DataTable
-        value={historiales}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['campo', 'campo_desc', 'valor']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay historiales registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="campo" header="Campo" sortable style={{ width: '140px' }} />
-        <Column field="campo_desc" header="Descripción" sortable />
-        <Column
-          body={fechaTemplate('fecha_desde')}
-          header="Fecha Desde"
-          sortField="fecha_desde"
-          sortable
-          style={{ width: '110px' }}
-        />
-        <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-        <Column field="valor" header="Valor" style={{ width: '140px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '90px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={historiales}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['campo', 'campo_desc', 'valor']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay historiales registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="campo" header="Campo" sortable style={{ width: '140px' }} />
+          <Column field="campo_desc" header="Descripción" sortable />
+          <Column
+            body={fechaTemplate('fecha_desde')}
+            header="Fecha Desde"
+            sortField="fecha_desde"
+            sortable
+            style={{ width: '110px' }}
+          />
+          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
+          <Column field="valor" header="Valor" style={{ width: '140px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '90px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar historial' : 'Agregar historial'}
-        footer={dialogFooter}
-        style={{ width: '480px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field form-field--full">
-            <label>
-              Campo <span className="required">*</span>
-            </label>
-            <Dropdown
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar historial' : 'Agregar historial'}
+          footer={dialogFooter}
+          style={{ width: '480px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoSelect
               name="campo"
-              value={form.campo}
+              label="Campo"
+              required
+              full
               options={campoOptions}
-              onChange={handleChange}
               placeholder="Seleccionar"
               filter
               showClear
               disabled={editMode}
             />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha Desde <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_desde}
-              onChange={e => setForm(prev => ({ ...prev, fecha_desde: e.value }))}
+            <CampoFecha
+              name="fecha_desde"
+              label="Fecha Desde"
+              required
               dateFormat="dd/mm/yy"
               showIcon
               disabled={editMode}
+              showButtonBar={false}
             />
+            <CampoFecha name="fecha_hasta" label="Fecha Hasta" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoTexto name="valor" label="Valor" full />
           </div>
-          <div className="form-field">
-            <label>Fecha Hasta</label>
-            <Calendar
-              value={form.fecha_hasta}
-              onChange={e => setForm(prev => ({ ...prev, fecha_hasta: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field form-field--full">
-            <label>Valor</label>
-            <InputText name="valor" value={form.valor} onChange={handleChange} />
-          </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

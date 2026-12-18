@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
@@ -10,6 +9,11 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as cuentasApi from '../../api/cuentas';
 import { useCentrosCosto } from '../../api/centrosCosto';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const SALDO_OPTIONS = [
   { label: 'Debe', value: 'DEBE' },
@@ -38,10 +42,16 @@ const EMPTY_PRORRATEO = { centro_de_costo: null, porcentaje: '' };
 // para el combo de Cuenta Padre.
 const SIN_DATOS = [];
 
+const esquemaForm = z.looseObject({
+  id: requerido('El código de cuenta es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+
 export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta, cuentas, toast }) {
   const editMode = !!cuenta;
   const [activeTab, setActiveTab] = useState(0);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
 
   const { data: centrosCosto = SIN_DATOS } = useCentrosCosto(empresa, { enabled: visible, errorMessage: null });
@@ -54,7 +64,7 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
     setActiveTab(0);
     setProrrateoForm(EMPTY_PRORRATEO);
     if (cuenta) {
-      setForm({
+      form.reset({
         id: cuenta.id,
         descripcion: cuenta.descripcion ?? '',
         saldo: cuenta.saldo ?? null,
@@ -67,7 +77,7 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
       });
       loadProrrateo(cuenta.id);
     } else {
-      setForm(EMPTY_FORM);
+      form.reset(EMPTY_FORM);
       setProrrateo([]);
     }
   }, [visible, cuenta]);
@@ -84,13 +94,8 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
     }
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
   function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(name, value);
   }
 
   function addProrrateo() {
@@ -118,28 +123,20 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
     setProrrateo(prev => prev.filter(p => p.centro_de_costo !== row.centro_de_costo));
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código de cuenta es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       const payload = {
-        descripcion: form.descripcion,
-        saldo: form.saldo,
-        naturaleza: form.naturaleza,
-        imputable: form.imputable,
-        monetaria: form.monetaria,
-        tipo: form.tipo,
-        orden: form.orden,
-        id_padre: form.id_padre,
+        descripcion: valores.descripcion,
+        saldo: valores.saldo,
+        naturaleza: valores.naturaleza,
+        imputable: valores.imputable,
+        monetaria: valores.monetaria,
+        tipo: valores.tipo,
+        orden: valores.orden,
+        id_padre: valores.id_padre,
       };
-      const id = editMode ? cuenta.id : form.id;
+      const id = editMode ? cuenta.id : valores.id;
       if (editMode) {
         await cuentasApi.updateCuenta(id, empresa, payload);
       } else {
@@ -165,10 +162,10 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const padreOptions = (cuentas || [])
-    .filter(c => c.id !== form.id)
+    .filter(c => c.id !== valores.id)
     .map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
 
   const centroOptions = centrosCosto.map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
@@ -181,153 +178,124 @@ export default function CuentaDialog({ visible, onHide, onSaved, empresa, cuenta
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={editMode ? 'Modificar cuenta' : 'Agregar cuenta'}
-      footer={dialogFooter}
-      style={{ width: '750px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
-        <TabPanel header="Cuenta">
-          <div className="form-grid">
-            {!editMode && (
-              <div className="form-field">
-                <label>
-                  Cuenta <span className="required">*</span>
-                </label>
-                <InputText name="id" value={form.id} onChange={handleChange} />
-              </div>
-            )}
-            <div className="form-field form-field--full">
-              <label>
-                Descripción <span className="required">*</span>
-              </label>
-              <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Cuenta Padre</label>
-              <Dropdown
-                value={form.id_padre}
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={editMode ? 'Modificar cuenta' : 'Agregar cuenta'}
+        footer={dialogFooter}
+        style={{ width: '750px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
+          <TabPanel header="Cuenta">
+            <div className="form-grid">
+              {!editMode && <CampoTexto name="id" label="Cuenta" required />}
+              <CampoTexto name="descripcion" label="Descripción" required full />
+              <CampoSelect
+                name="id_padre"
+                label="Cuenta Padre"
                 options={padreOptions}
-                onChange={e => handleFieldChange('id_padre', e.value)}
                 filter
                 showClear
                 placeholder="Sin cuenta padre (rubro raíz)"
               />
-            </div>
-            <div className="form-field">
-              <label>Tipo</label>
-              <InputText name="tipo" value={form.tipo} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Saldo Habitual</label>
-              <Dropdown
-                value={form.saldo}
-                options={SALDO_OPTIONS}
-                onChange={e => handleFieldChange('saldo', e.value)}
-                showClear
-              />
-            </div>
-            <div className="form-field">
-              <label>Naturaleza</label>
-              <Dropdown
-                value={form.naturaleza}
+              <CampoTexto name="tipo" label="Tipo" />
+              <CampoSelect name="saldo" label="Saldo Habitual" options={SALDO_OPTIONS} showClear placeholder={null} />
+              <CampoSelect
+                name="naturaleza"
+                label="Naturaleza"
                 options={NATURALEZA_OPTIONS}
-                onChange={e => handleFieldChange('naturaleza', e.value)}
                 showClear
+                placeholder={null}
               />
-            </div>
-            <div className="form-field">
-              <label>Orden</label>
-              <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field form-field--checkbox">
-              <label className="checkbox-label">
-                <Checkbox checked={!!form.imputable} onChange={e => handleFieldChange('imputable', e.checked)} />
-                Imputable
-              </label>
-            </div>
-            <div className="form-field form-field--checkbox">
-              <label className="checkbox-label">
-                <Checkbox checked={!!form.monetaria} onChange={e => handleFieldChange('monetaria', e.checked)} />
-                Monetaria
-              </label>
-            </div>
-          </div>
-        </TabPanel>
-        <TabPanel header="Centros de Costo">
-          {!editMode && !form.id ? (
-            <div className="tab-empty-msg">
-              <i className="fa-solid fa-circle-info" />
-              <span>Completá el código de la cuenta para poder asignarle centros de costo.</span>
-            </div>
-          ) : (
-            <div className="sub-tab">
-              <div className="sub-form">
-                <div className="form-grid">
-                  <div className="form-field">
-                    <label>Centro de Costo</label>
-                    <Dropdown
-                      value={prorrateoForm.centro_de_costo}
-                      options={centroOptions}
-                      filter
-                      showClear
-                      onChange={e => setProrrateoForm(prev => ({ ...prev, centro_de_costo: e.value }))}
-                    />
-                  </div>
-                  <div className="form-field">
-                    <label>Porcentaje</label>
-                    <InputNumber
-                      value={prorrateoForm.porcentaje || null}
-                      suffix="%"
-                      minFractionDigits={0}
-                      maxFractionDigits={2}
-                      onValueChange={e => setProrrateoForm(prev => ({ ...prev, porcentaje: e.value }))}
-                    />
-                  </div>
-                </div>
-                <div className="sub-form-actions">
-                  <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addProrrateo} />
-                </div>
+              <CampoTexto name="orden" label="Orden" type="number" />
+              <div className="form-field form-field--checkbox">
+                <label className="checkbox-label">
+                  <Checkbox checked={!!valores.imputable} onChange={e => handleFieldChange('imputable', e.checked)} />
+                  Imputable
+                </label>
               </div>
-              <DataTable
-                value={prorrateo}
-                loading={loadingProrrateo}
-                size="small"
-                stripedRows
-                emptyMessage="Esta cuenta no tiene centros de costo asignados"
-              >
-                <Column field="centro_de_costo" header="Centro de Costo" style={{ width: '160px' }} />
-                <Column field="descripcion" header="Descripción" />
-                <Column
-                  field="porcentaje"
-                  header="Porcentaje"
-                  style={{ width: '110px' }}
-                  body={row => `${row.porcentaje ?? 0}%`}
-                />
-                <Column
-                  body={row => (
-                    <div className="acciones-col">
-                      <Button
-                        icon="fa-solid fa-trash"
-                        className="p-button-text p-button-sm p-button-danger"
-                        onClick={() => removeProrrateo(row)}
+              <div className="form-field form-field--checkbox">
+                <label className="checkbox-label">
+                  <Checkbox checked={!!valores.monetaria} onChange={e => handleFieldChange('monetaria', e.checked)} />
+                  Monetaria
+                </label>
+              </div>
+            </div>
+          </TabPanel>
+          <TabPanel header="Centros de Costo">
+            {!editMode && !valores.id ? (
+              <div className="tab-empty-msg">
+                <i className="fa-solid fa-circle-info" />
+                <span>Completá el código de la cuenta para poder asignarle centros de costo.</span>
+              </div>
+            ) : (
+              <div className="sub-tab">
+                <div className="sub-form">
+                  <div className="form-grid">
+                    <div className="form-field">
+                      <label>Centro de Costo</label>
+                      <Dropdown
+                        value={prorrateoForm.centro_de_costo}
+                        options={centroOptions}
+                        filter
+                        showClear
+                        onChange={e => setProrrateoForm(prev => ({ ...prev, centro_de_costo: e.value }))}
                       />
                     </div>
-                  )}
-                  header="Acciones"
-                  alignHeader="center"
-                  style={{ width: '80px', textAlign: 'center' }}
-                />
-              </DataTable>
-            </div>
-          )}
-        </TabPanel>
-      </TabView>
-    </Dialog>
+                    <div className="form-field">
+                      <label>Porcentaje</label>
+                      <InputNumber
+                        value={prorrateoForm.porcentaje || null}
+                        suffix="%"
+                        minFractionDigits={0}
+                        maxFractionDigits={2}
+                        onValueChange={e => setProrrateoForm(prev => ({ ...prev, porcentaje: e.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="sub-form-actions">
+                    <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addProrrateo} />
+                  </div>
+                </div>
+                <DataTable
+                  value={prorrateo}
+                  loading={loadingProrrateo}
+                  size="small"
+                  stripedRows
+                  emptyMessage="Esta cuenta no tiene centros de costo asignados"
+                >
+                  <Column field="centro_de_costo" header="Centro de Costo" style={{ width: '160px' }} />
+                  <Column field="descripcion" header="Descripción" />
+                  <Column
+                    field="porcentaje"
+                    header="Porcentaje"
+                    style={{ width: '110px' }}
+                    body={row => `${row.porcentaje ?? 0}%`}
+                  />
+                  <Column
+                    body={row => (
+                      <div className="acciones-col">
+                        <Button
+                          icon="fa-solid fa-trash"
+                          className="p-button-text p-button-sm p-button-danger"
+                          onClick={() => removeProrrateo(row)}
+                        />
+                      </div>
+                    )}
+                    header="Acciones"
+                    alignHeader="center"
+                    style={{ width: '80px', textAlign: 'center' }}
+                  />
+                </DataTable>
+              </div>
+            )}
+          </TabPanel>
+        </TabView>
+      </Dialog>
+    </FormProvider>
   );
 }

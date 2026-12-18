@@ -3,7 +3,6 @@ import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
-import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -11,6 +10,11 @@ import * as asientosApi from '../../api/asientos';
 import { useMonedas } from '../../api/monedas';
 import { useProyectos } from '../../api/proyectos';
 import { toDate, toIsoDate } from '../../utils/dates';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoFecha, CampoNumero, CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const TIPO_OPTIONS = [
   { label: 'Manual', value: 'MANUAL' },
@@ -36,6 +40,11 @@ const EMPTY_LINEA = { cuenta: null, debe: null, haber: null, leyenda: '' };
 // pantallas ya filtran por ese tipo y no tendría sentido dejarlo cambiar.
 const SIN_DATOS = [];
 
+const esquemaForm = z.looseObject({
+  fecha: requerido('La fecha es requerida'),
+  leyenda: requerido('La leyenda es requerida'),
+});
+
 export default function AsientoDialog({
   visible,
   onHide,
@@ -49,7 +58,8 @@ export default function AsientoDialog({
   tipoFijo,
 }) {
   const editMode = !!asiento;
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [movimientos, setMovimientos] = useState([]);
   const [lineaForm, setLineaForm] = useState(EMPTY_LINEA);
   const { data: monedas = SIN_DATOS } = useMonedas({ enabled: visible, errorMessage: null });
@@ -61,7 +71,7 @@ export default function AsientoDialog({
     if (!visible) return;
     setLineaForm(EMPTY_LINEA);
     if (asiento) {
-      setForm({
+      form.reset({
         fecha: toDate(asiento.fecha),
         leyenda: asiento.leyenda ?? '',
         tipo: asiento.tipo ?? tipoFijo ?? 'MANUAL',
@@ -71,7 +81,7 @@ export default function AsientoDialog({
       });
       loadMovimientos(asiento.numero);
     } else {
-      setForm({ ...EMPTY_FORM, tipo: tipoFijo ?? EMPTY_FORM.tipo });
+      form.reset({ ...EMPTY_FORM, tipo: tipoFijo ?? EMPTY_FORM.tipo });
       setMovimientos(movimientosIniciales ?? []);
     }
   }, [visible, asiento, movimientosIniciales, tipoFijo]);
@@ -88,10 +98,6 @@ export default function AsientoDialog({
     } finally {
       setLoadingMovimientos(false);
     }
-  }
-
-  function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
   }
 
   function addLinea() {
@@ -111,9 +117,9 @@ export default function AsientoDialog({
     }
     setMovimientos(prev => [
       ...prev,
-      { cuenta: lineaForm.cuenta, debe, haber, leyenda: lineaForm.leyenda || form.leyenda },
+      { cuenta: lineaForm.cuenta, debe, haber, leyenda: lineaForm.leyenda || valores.leyenda },
     ]);
-    setLineaForm({ ...EMPTY_LINEA, leyenda: form.leyenda });
+    setLineaForm({ ...EMPTY_LINEA, leyenda: valores.leyenda });
   }
 
   function removeLinea(idx) {
@@ -131,15 +137,7 @@ export default function AsientoDialog({
   const totalHaber = movimientos.reduce((acc, m) => acc + (Number(m.haber) || 0), 0);
   const balanceado = movimientos.length >= 2 && totalDebe > 0 && Math.round((totalDebe - totalHaber) * 100) === 0;
 
-  async function handleSave() {
-    if (!form.fecha) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La fecha es requerida' });
-      return;
-    }
-    if (!form.leyenda.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La leyenda es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     if (!balanceado) {
       toast.current.show({
         severity: 'warn',
@@ -151,12 +149,12 @@ export default function AsientoDialog({
     setSaving(true);
     try {
       const payload = {
-        fecha: toIsoDate(form.fecha),
-        leyenda: form.leyenda,
-        tipo: form.tipo,
-        moneda: form.moneda,
-        cotizacion: form.cotizacion,
-        proyecto: form.proyecto,
+        fecha: toIsoDate(valores.fecha),
+        leyenda: valores.leyenda,
+        tipo: valores.tipo,
+        moneda: valores.moneda,
+        cotizacion: valores.cotizacion,
+        proyecto: valores.proyecto,
         movimientos: movimientos.map(m => ({ cuenta: m.cuenta, debe: m.debe, haber: m.haber, leyenda: m.leyenda })),
       };
       if (editMode) {
@@ -173,7 +171,7 @@ export default function AsientoDialog({
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const cuentaOptions = (cuentas || [])
     .filter(c => c.imputable)
@@ -190,189 +188,154 @@ export default function AsientoDialog({
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={editMode ? `Modificar asiento N° ${asiento?.numero}` : 'Agregar asiento'}
-      footer={dialogFooter}
-      style={{ width: '900px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <div className="form-grid">
-        <div className="form-field">
-          <label>Ejercicio</label>
-          <InputText value={ejercicio ? `${ejercicio.id} - ${ejercicio.descripcion ?? ''}` : ''} disabled />
-        </div>
-        <div className="form-field">
-          <label>
-            Fecha <span className="required">*</span>
-          </label>
-          <Calendar
-            value={form.fecha}
-            onChange={e => handleFieldChange('fecha', e.value)}
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={editMode ? `Modificar asiento N° ${asiento?.numero}` : 'Agregar asiento'}
+        footer={dialogFooter}
+        style={{ width: '900px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <div className="form-grid">
+          <div className="form-field">
+            <label>Ejercicio</label>
+            <InputText value={ejercicio ? `${ejercicio.id} - ${ejercicio.descripcion ?? ''}` : ''} disabled />
+          </div>
+          <CampoFecha
+            name="fecha"
+            label="Fecha"
+            required
             dateFormat="dd/mm/yy"
             minDate={toDate(ejercicio?.fecha_desde)}
             maxDate={toDate(ejercicio?.fecha_hasta)}
             showIcon
+            showButtonBar={false}
           />
-        </div>
-        <div className="form-field">
-          <label>Tipo</label>
-          <Dropdown
-            value={form.tipo}
-            options={TIPO_OPTIONS}
-            onChange={e => handleFieldChange('tipo', e.value)}
-            disabled={!!tipoFijo}
-          />
-        </div>
-        <div className="form-field form-field--full">
-          <label>
-            Leyenda <span className="required">*</span>
-          </label>
-          <InputText value={form.leyenda} onChange={e => handleFieldChange('leyenda', e.target.value)} />
-        </div>
-        <div className="form-field">
-          <label>Moneda</label>
-          <Dropdown
-            value={form.moneda}
-            options={monedaOptions}
-            onChange={e => handleFieldChange('moneda', e.value)}
-            filter
-            showClear
-          />
-        </div>
-        <div className="form-field">
-          <label>Cotización</label>
-          <InputNumber
-            value={form.cotizacion}
-            onValueChange={e => handleFieldChange('cotizacion', e.value)}
+          <CampoSelect name="tipo" label="Tipo" options={TIPO_OPTIONS} disabled={!!tipoFijo} placeholder={null} />
+          <CampoTexto name="leyenda" label="Leyenda" required full />
+          <CampoSelect name="moneda" label="Moneda" options={monedaOptions} filter showClear placeholder={null} />
+          <CampoNumero
+            name="cotizacion"
+            label="Cotización"
             minFractionDigits={2}
             maxFractionDigits={4}
-            disabled={!form.moneda}
+            disabled={!valores.moneda}
           />
+          <CampoSelect name="proyecto" label="Proyecto" options={proyectoOptions} filter showClear placeholder={null} />
         </div>
-        <div className="form-field">
-          <label>Proyecto</label>
-          <Dropdown
-            value={form.proyecto}
-            options={proyectoOptions}
-            onChange={e => handleFieldChange('proyecto', e.value)}
-            filter
-            showClear
-          />
-        </div>
-      </div>
 
-      <div className="sub-tab">
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field">
-              <label>Cuenta</label>
-              <Dropdown
-                value={lineaForm.cuenta}
-                options={cuentaOptions}
-                filter
-                showClear
-                onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))}
-              />
-            </div>
-            <div className="form-field">
-              <label>Debe</label>
-              <InputNumber
-                value={lineaForm.debe}
-                minFractionDigits={2}
-                maxFractionDigits={2}
-                onValueChange={e =>
-                  setLineaForm(prev => ({ ...prev, debe: e.value, haber: e.value ? null : prev.haber }))
-                }
-              />
-            </div>
-            <div className="form-field">
-              <label>Haber</label>
-              <InputNumber
-                value={lineaForm.haber}
-                minFractionDigits={2}
-                maxFractionDigits={2}
-                onValueChange={e =>
-                  setLineaForm(prev => ({ ...prev, haber: e.value, debe: e.value ? null : prev.debe }))
-                }
-              />
-            </div>
-            <div className="form-field form-field--full">
-              <label>Leyenda de la línea</label>
-              <InputText
-                value={lineaForm.leyenda}
-                onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))}
-              />
-            </div>
-          </div>
-          <div className="sub-form-actions">
-            <Button label="Agregar línea" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
-          </div>
-        </div>
-        <DataTable
-          value={movimientos}
-          loading={loadingMovimientos}
-          size="small"
-          stripedRows
-          emptyMessage="El asiento todavía no tiene líneas cargadas"
-          editMode="cell"
-        >
-          <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
-          <Column body={m => cuentaDescripcion(m.cuenta)} header="Descripción" />
-          <Column
-            field="debe"
-            header="Debe"
-            style={{ width: '120px' }}
-            body={m => money(m.debe)}
-            editor={options => (
-              <InputNumber
-                value={options.value}
-                minFractionDigits={2}
-                maxFractionDigits={2}
-                onValueChange={e => options.editorCallback(e.value)}
-              />
-            )}
-            onCellEditComplete={e => editarImporte(e.rowIndex, 'debe', e.newValue)}
-          />
-          <Column
-            field="haber"
-            header="Haber"
-            style={{ width: '120px' }}
-            body={m => money(m.haber)}
-            editor={options => (
-              <InputNumber
-                value={options.value}
-                minFractionDigits={2}
-                maxFractionDigits={2}
-                onValueChange={e => options.editorCallback(e.value)}
-              />
-            )}
-            onCellEditComplete={e => editarImporte(e.rowIndex, 'haber', e.newValue)}
-          />
-          <Column field="leyenda" header="Leyenda" />
-          <Column
-            body={(row, { rowIndex }) => (
-              <div className="acciones-col">
-                <Button
-                  icon="fa-solid fa-trash"
-                  className="p-button-text p-button-sm p-button-danger"
-                  onClick={() => removeLinea(rowIndex)}
+        <div className="sub-tab">
+          <div className="sub-form">
+            <div className="form-grid">
+              <div className="form-field">
+                <label>Cuenta</label>
+                <Dropdown
+                  value={lineaForm.cuenta}
+                  options={cuentaOptions}
+                  filter
+                  showClear
+                  onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))}
                 />
               </div>
-            )}
-            header="Acciones"
-            alignHeader="center"
-            style={{ width: '80px', textAlign: 'center' }}
-          />
-        </DataTable>
-        <div className={`asiento-totales${balanceado ? '' : ' asiento-totales--error'}`}>
-          <span>Debe: {money(totalDebe)}</span>
-          <span>Haber: {money(totalHaber)}</span>
+              <div className="form-field">
+                <label>Debe</label>
+                <InputNumber
+                  value={lineaForm.debe}
+                  minFractionDigits={2}
+                  maxFractionDigits={2}
+                  onValueChange={e =>
+                    setLineaForm(prev => ({ ...prev, debe: e.value, haber: e.value ? null : prev.haber }))
+                  }
+                />
+              </div>
+              <div className="form-field">
+                <label>Haber</label>
+                <InputNumber
+                  value={lineaForm.haber}
+                  minFractionDigits={2}
+                  maxFractionDigits={2}
+                  onValueChange={e =>
+                    setLineaForm(prev => ({ ...prev, haber: e.value, debe: e.value ? null : prev.debe }))
+                  }
+                />
+              </div>
+              <div className="form-field form-field--full">
+                <label>Leyenda de la línea</label>
+                <InputText
+                  value={lineaForm.leyenda}
+                  onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="sub-form-actions">
+              <Button label="Agregar línea" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
+            </div>
+          </div>
+          <DataTable
+            value={movimientos}
+            loading={loadingMovimientos}
+            size="small"
+            stripedRows
+            emptyMessage="El asiento todavía no tiene líneas cargadas"
+            editMode="cell"
+          >
+            <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
+            <Column body={m => cuentaDescripcion(m.cuenta)} header="Descripción" />
+            <Column
+              field="debe"
+              header="Debe"
+              style={{ width: '120px' }}
+              body={m => money(m.debe)}
+              editor={options => (
+                <InputNumber
+                  value={options.value}
+                  minFractionDigits={2}
+                  maxFractionDigits={2}
+                  onValueChange={e => options.editorCallback(e.value)}
+                />
+              )}
+              onCellEditComplete={e => editarImporte(e.rowIndex, 'debe', e.newValue)}
+            />
+            <Column
+              field="haber"
+              header="Haber"
+              style={{ width: '120px' }}
+              body={m => money(m.haber)}
+              editor={options => (
+                <InputNumber
+                  value={options.value}
+                  minFractionDigits={2}
+                  maxFractionDigits={2}
+                  onValueChange={e => options.editorCallback(e.value)}
+                />
+              )}
+              onCellEditComplete={e => editarImporte(e.rowIndex, 'haber', e.newValue)}
+            />
+            <Column field="leyenda" header="Leyenda" />
+            <Column
+              body={(row, { rowIndex }) => (
+                <div className="acciones-col">
+                  <Button
+                    icon="fa-solid fa-trash"
+                    className="p-button-text p-button-sm p-button-danger"
+                    onClick={() => removeLinea(rowIndex)}
+                  />
+                </div>
+              )}
+              header="Acciones"
+              alignHeader="center"
+              style={{ width: '80px', textAlign: 'center' }}
+            />
+          </DataTable>
+          <div className={`asiento-totales${balanceado ? '' : ' asiento-totales--error'}`}>
+            <span>Debe: {money(totalDebe)}</span>
+            <span>Haber: {money(totalHaber)}</span>
+          </div>
         </div>
-      </div>
-    </Dialog>
+      </Dialog>
+    </FormProvider>
   );
 }

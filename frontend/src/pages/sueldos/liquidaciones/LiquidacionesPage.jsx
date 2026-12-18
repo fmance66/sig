@@ -4,8 +4,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
@@ -16,6 +14,11 @@ import { toDate, toIsoDate } from '../../../utils/dates';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 
 const TIPO_OPTIONS = [
   'MENSUAL',
@@ -80,6 +83,10 @@ const EMPTY_FORM = {
 
 const SIN_REGISTROS = [];
 
+const esquemaForm = z.looseObject({
+  periodo: requerido('El período es requerido'),
+});
+
 export default function LiquidacionesPage() {
   const navigate = useNavigate();
   const { empresa } = useEmpresa();
@@ -90,19 +97,20 @@ export default function LiquidacionesPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm({ ...EMPTY_FORM, periodo: mesAnteriorPeriodo() });
+    form.reset({ ...EMPTY_FORM, periodo: mesAnteriorPeriodo() });
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       periodo: row.periodo,
       tipo: row.tipo ?? 'MENSUAL',
       estado: row.estado ?? 'ABIERTA',
@@ -122,30 +130,21 @@ export default function LiquidacionesPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.periodo.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El período es requerido' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = { ...form };
+      const payload = { ...valores };
       delete payload.periodo;
-      payload.fecha = toIsoDate(form.fecha);
-      payload.fecha_desde = toIsoDate(form.fecha_desde);
-      payload.fecha_hasta = toIsoDate(form.fecha_hasta);
-      payload.fecha_pago = toIsoDate(form.fecha_pago);
-      payload.fecha_deposito = toIsoDate(form.fecha_deposito);
+      payload.fecha = toIsoDate(valores.fecha);
+      payload.fecha_desde = toIsoDate(valores.fecha_desde);
+      payload.fecha_hasta = toIsoDate(valores.fecha_hasta);
+      payload.fecha_pago = toIsoDate(valores.fecha_pago);
+      payload.fecha_deposito = toIsoDate(valores.fecha_deposito);
 
       if (editMode) {
-        await api.updateLiquidacion(form.periodo, empresa?.id, payload);
+        await api.updateLiquidacion(valores.periodo, empresa?.id, payload);
       } else {
-        await api.createLiquidacion({ periodo: form.periodo, empresa: empresa?.id, ...payload });
+        await api.createLiquidacion({ periodo: valores.periodo, empresa: empresa?.id, ...payload });
       }
       toast.current.show({
         severity: 'success',
@@ -160,7 +159,7 @@ export default function LiquidacionesPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -254,172 +253,123 @@ export default function LiquidacionesPage() {
   );
 
   return (
-    <div className="page-liquidaciones">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-calculator" /> Liquidaciones
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-liquidaciones">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-calculator" /> Liquidaciones
+          </h2>
+        </div>
 
-      <DataTable
-        value={liquidaciones}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={15}
-        rowsPerPageOptions={[15, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        footer={tableFooter}
-        globalFilter={globalFilter}
-        globalFilterFields={['periodo', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay liquidaciones registradas"
-        size="small"
-        stripedRows
-        removableSort
-        sortField="fecha"
-        sortOrder={-1}
-      >
-        <Column field="periodo" header="Período" sortable style={{ width: '150px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column body={fechaTemplate('fecha')} header="Fecha" sortField="fecha" sortable style={{ width: '100px' }} />
-        <Column
-          body={fechaTemplate('fecha_desde')}
-          header="Fecha Desde"
-          sortField="fecha_desde"
-          sortable
-          style={{ width: '110px' }}
-        />
-        <Column
-          body={fechaTemplate('fecha_hasta')}
-          header="Fecha Hasta"
-          sortField="fecha_hasta"
-          sortable
-          style={{ width: '110px' }}
-        />
-        <Column body={estadoTemplate} header="Estado" sortField="estado" sortable style={{ width: '110px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '80px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '160px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={liquidaciones}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={15}
+          rowsPerPageOptions={[15, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          footer={tableFooter}
+          globalFilter={globalFilter}
+          globalFilterFields={['periodo', 'descripcion']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay liquidaciones registradas"
+          size="small"
+          stripedRows
+          removableSort
+          sortField="fecha"
+          sortOrder={-1}
+        >
+          <Column field="periodo" header="Período" sortable style={{ width: '150px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column body={fechaTemplate('fecha')} header="Fecha" sortField="fecha" sortable style={{ width: '100px' }} />
+          <Column
+            body={fechaTemplate('fecha_desde')}
+            header="Fecha Desde"
+            sortField="fecha_desde"
+            sortable
+            style={{ width: '110px' }}
+          />
+          <Column
+            body={fechaTemplate('fecha_hasta')}
+            header="Fecha Hasta"
+            sortField="fecha_hasta"
+            sortable
+            style={{ width: '110px' }}
+          />
+          <Column body={estadoTemplate} header="Estado" sortField="estado" sortable style={{ width: '110px' }} />
+          <Column field="orden" header="Orden" sortable style={{ width: '80px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '160px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar liquidación' : 'Nueva liquidación'}
-        footer={dialogFooter}
-        style={{ width: '750px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 4' }}>
-              <label>
-                Período <span className="required">*</span>
-              </label>
-              <Calendar
-                value={periodoToDate(form.periodo)}
-                onChange={e => setForm(p => ({ ...p, periodo: dateToPeriodo(e.value) }))}
-                view="month"
-                dateFormat="mm/yy"
-                disabled={editMode}
-                placeholder="08/2026"
-                showIcon
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar liquidación' : 'Nueva liquidación'}
+          footer={dialogFooter}
+          style={{ width: '750px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <div className="form-row-12">
+              <div className="form-field" style={{ gridColumn: 'span 4' }}>
+                <label>
+                  Período <span className="required">*</span>
+                </label>
+                <Calendar
+                  value={periodoToDate(valores.periodo)}
+                  onChange={e => form.setValue('periodo', dateToPeriodo(e.value))}
+                  view="month"
+                  dateFormat="mm/yy"
+                  disabled={editMode}
+                  placeholder="08/2026"
+                  showIcon
+                />
+              </div>
+              <CampoSelect name="tipo" label="Tipo" span={4} options={TIPO_OPTIONS} showClear placeholder={null} />
+              <CampoSelect
+                name="estado"
+                label="Estado"
+                span={4}
+                options={ESTADO_OPTIONS}
+                showClear
+                placeholder={null}
               />
             </div>
-            <div className="form-field" style={{ gridColumn: 'span 4' }}>
-              <label>Tipo</label>
-              <Dropdown name="tipo" value={form.tipo} options={TIPO_OPTIONS} onChange={handleChange} showClear />
-            </div>
-            <div className="form-field" style={{ gridColumn: 'span 4' }}>
-              <label>Estado</label>
-              <Dropdown name="estado" value={form.estado} options={ESTADO_OPTIONS} onChange={handleChange} showClear />
-            </div>
-          </div>
-          <div className="form-field form-field--full">
-            <label>Descripción</label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Fecha</label>
-            <Calendar
-              value={form.fecha}
-              onChange={e => setForm(p => ({ ...p, fecha: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>Fecha Desde</label>
-            <Calendar
-              value={form.fecha_desde}
-              onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>Fecha Hasta</label>
-            <Calendar
-              value={form.fecha_hasta}
-              onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>Fecha de Pago</label>
-            <Calendar
-              value={form.fecha_pago}
-              onChange={e => setForm(p => ({ ...p, fecha_pago: e.value }))}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field form-field--full">
-            <label>Lugar de Pago</label>
-            <InputText name="lugar_pago" value={form.lugar_pago} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Conceptos</label>
-            <Dropdown
+            <CampoTexto name="descripcion" label="Descripción" full />
+            <CampoFecha name="fecha" label="Fecha" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoFecha name="fecha_desde" label="Fecha Desde" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoFecha name="fecha_hasta" label="Fecha Hasta" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoFecha name="fecha_pago" label="Fecha de Pago" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            <CampoTexto name="lugar_pago" label="Lugar de Pago" full />
+            <CampoSelect
               name="concepto_predef"
-              value={form.concepto_predef}
+              label="Conceptos"
               options={CONCEPTO_PREDEF_OPTIONS}
-              onChange={handleChange}
               showClear
+              placeholder={null}
             />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
-          <div className="form-field">
-            <label>Último Depósito</label>
-            <Calendar
-              value={form.fecha_deposito}
-              onChange={e => setForm(p => ({ ...p, fecha_deposito: e.value }))}
+            <CampoTexto name="orden" label="Orden" type="number" />
+            <CampoFecha
+              name="fecha_deposito"
+              label="Último Depósito"
               dateFormat="dd/mm/yy"
               showIcon
+              showButtonBar={false}
             />
+            <CampoTexto name="periodo_deposito" label="Período Depósito" />
+            <CampoTexto name="banco_deposito" label="Banco" full />
           </div>
-          <div className="form-field">
-            <label>Período Depósito</label>
-            <InputText name="periodo_deposito" value={form.periodo_deposito} onChange={handleChange} />
-          </div>
-          <div className="form-field form-field--full">
-            <label>Banco</label>
-            <InputText name="banco_deposito" value={form.banco_deposito} onChange={handleChange} />
-          </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

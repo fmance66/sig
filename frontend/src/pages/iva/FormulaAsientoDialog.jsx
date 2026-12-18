@@ -10,6 +10,11 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as api from '../../api/formulaAsiento';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoNumero, CampoSelect, CampoTextarea, CampoTexto } from '../../components/form/Campos';
 
 const SALDO_OPTIONS = [
   { label: 'Debe', value: 'DEBE' },
@@ -48,6 +53,11 @@ const EMPTY_PROYECTO = { proyecto: null, condicion: '' };
 // patrón sub-form + tabla que AsientoModeloDialog.jsx, con 3 sub-recursos en
 // vez de 1 (Movimientos/Centros de Costo/Proyectos) y campos de fórmula
 // (DSL evaluado por backend/src/lib/formulaEngineAsiento.js) en vez de texto libre.
+const esquemaForm = z.looseObject({
+  id: requerido('El código del modelo es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+
 export default function FormulaAsientoDialog({
   visible,
   onHide,
@@ -62,7 +72,8 @@ export default function FormulaAsientoDialog({
 }) {
   const editMode = !!modelo;
   const [activeTab, setActiveTab] = useState(0);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [movimientos, setMovimientosState] = useState([]);
   const [movimientoForm, setMovimientoForm] = useState(EMPTY_MOVIMIENTO);
   const [centrosCostoRows, setCentrosCostoRows] = useState([]);
@@ -79,7 +90,7 @@ export default function FormulaAsientoDialog({
     setCentroCostoForm(EMPTY_CENTRO_COSTO);
     setProyectoForm(EMPTY_PROYECTO);
     if (modelo) {
-      setForm({
+      form.reset({
         id: modelo.id,
         descripcion: modelo.descripcion ?? '',
         fecha: modelo.fecha ?? 'FECHA',
@@ -96,7 +107,7 @@ export default function FormulaAsientoDialog({
       });
       loadSub(modelo.id);
     } else {
-      setForm(EMPTY_FORM);
+      form.reset(EMPTY_FORM);
       setMovimientosState([]);
       setCentrosCostoRows([]);
       setProyectosRows([]);
@@ -126,12 +137,11 @@ export default function FormulaAsientoDialog({
   }
 
   function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(e.target.name, e.target.value);
   }
 
   function toggleCheck(name) {
-    setForm(prev => ({ ...prev, [name]: !prev[name] }));
+    form.setValue(name, !form.getValues(name));
   }
 
   function addMovimiento() {
@@ -185,19 +195,11 @@ export default function FormulaAsientoDialog({
     setProyectosRows(prev => prev.filter((_, i) => i !== idx));
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código del modelo es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const id = editMode ? modelo.id : form.id;
-      const payload = { ...form };
+      const id = editMode ? modelo.id : valores.id;
+      const payload = { ...valores };
       delete payload.id;
       if (editMode) {
         await api.updateModelo(id, empresa, payload);
@@ -219,7 +221,7 @@ export default function FormulaAsientoDialog({
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   const cuentaOptions = (cuentas || [])
     .filter(c => c.imputable)
@@ -248,297 +250,270 @@ export default function FormulaAsientoDialog({
   );
 
   return (
-    <Dialog
-      visible={visible}
-      onHide={onHide}
-      header={
-        editMode
-          ? `Modificar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
-          : `Agregar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
-      }
-      footer={dialogFooter}
-      style={{ width: '850px' }}
-      modal
-      draggable={false}
-      resizable={false}
-    >
-      <TabView className="iva-tabs" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
-        <TabPanel header="Asiento">
-          <div className="form-grid">
-            {!editMode && (
-              <div className="form-field">
-                <label>
-                  Modelo <span className="required">*</span>
-                </label>
-                <InputText name="id" value={form.id} onChange={handleChange} />
-              </div>
-            )}
-            <div className="form-field form-field--full">
-              <label>
-                Descripción <span className="required">*</span>
-              </label>
-              <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Fecha del asiento</label>
-              <Dropdown
-                name="fecha"
-                value={form.fecha}
-                options={FECHA_OPTIONS}
-                editable
-                onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-              />
-            </div>
-            <div className="form-field">
-              <label>Signo</label>
-              <Dropdown
+    <FormProvider {...form}>
+      <Dialog
+        visible={visible}
+        onHide={onHide}
+        header={
+          editMode
+            ? `Modificar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
+            : `Agregar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
+        }
+        footer={dialogFooter}
+        style={{ width: '850px' }}
+        modal
+        draggable={false}
+        resizable={false}
+      >
+        <TabView className="iva-tabs" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
+          <TabPanel header="Asiento">
+            <div className="form-grid">
+              {!editMode && <CampoTexto name="id" label="Modelo" required />}
+              <CampoTexto name="descripcion" label="Descripción" required full />
+              <CampoSelect name="fecha" label="Fecha del asiento" options={FECHA_OPTIONS} editable placeholder={null} />
+              <CampoSelect
                 name="asiento_negativo"
-                value={form.asiento_negativo}
+                label="Signo"
                 options={ASIENTO_NEGATIVO_OPTIONS}
-                onChange={e => setForm(prev => ({ ...prev, asiento_negativo: e.value }))}
+                placeholder={null}
               />
-            </div>
-            <div className="form-field">
-              <label>Orden</label>
-              <InputNumber
-                value={form.orden}
-                onValueChange={e => setForm(prev => ({ ...prev, orden: e.value }))}
-                showButtons={false}
-              />
-            </div>
-            <div className="form-field form-field--full">
-              <label>Leyenda (fórmula)</label>
-              <InputTextarea
-                name="leyenda"
-                value={form.leyenda}
-                onChange={handleChange}
-                rows={2}
-                autoResize
-                placeholder='PERIODO+" Venta N° "+COMPROBANTE'
-              />
-            </div>
-            <div className="form-field form-field--full">
-              <label>Condición (fórmula, opcional)</label>
-              <InputTextarea name="condicion" value={form.condicion} onChange={handleChange} rows={2} autoResize />
-            </div>
-            {[
-              ['pesificar', 'Pesificar'],
-              ['unir_asientos', 'Unir asientos'],
-              ['combinar_cuentas', 'Combinar cuentas'],
-              ['dividir_rubro', 'Dividir por rubro'],
-              ['dividir_proyecto', 'Dividir por proyecto'],
-              ['dividir_imputable', 'Dividir por cuenta imputable'],
-            ].map(([name, label]) => (
-              <div className="form-field form-field--checkbox" key={name}>
-                <div className="form-field-label-row">
-                  <Checkbox inputId={name} checked={form[name]} onChange={() => toggleCheck(name)} />
-                  <label htmlFor={name}>{label}</label>
-                </div>
+              <CampoNumero name="orden" label="Orden" showButtons={false} />
+              <div className="form-field form-field--full">
+                <label>Leyenda (fórmula)</label>
+                <InputTextarea
+                  name="leyenda"
+                  value={valores.leyenda}
+                  onChange={handleChange}
+                  rows={2}
+                  autoResize
+                  placeholder='PERIODO+" Venta N° "+COMPROBANTE'
+                />
               </div>
-            ))}
-          </div>
-        </TabPanel>
+              <CampoTextarea name="condicion" label="Condición (fórmula, opcional)" full rows={2} autoResize />
+              {[
+                ['pesificar', 'Pesificar'],
+                ['unir_asientos', 'Unir asientos'],
+                ['combinar_cuentas', 'Combinar cuentas'],
+                ['dividir_rubro', 'Dividir por rubro'],
+                ['dividir_proyecto', 'Dividir por proyecto'],
+                ['dividir_imputable', 'Dividir por cuenta imputable'],
+              ].map(([name, label]) => (
+                <div className="form-field form-field--checkbox" key={name}>
+                  <div className="form-field-label-row">
+                    <Checkbox inputId={name} checked={form[name]} onChange={() => toggleCheck(name)} />
+                    <label htmlFor={name}>{label}</label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </TabPanel>
 
-        <TabPanel header="Movimientos">
-          <div className="sub-tab">
-            <div className="sub-form">
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>N°</label>
-                  <InputNumber
-                    value={movimientoForm.movimiento}
-                    onValueChange={e => setMovimientoForm(prev => ({ ...prev, movimiento: e.value }))}
-                    showButtons={false}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Cuenta</label>
-                  <Dropdown
-                    value={movimientoForm.cuenta}
-                    options={cuentaOptions}
-                    filter
-                    showClear
-                    onChange={e => setMovimientoForm(prev => ({ ...prev, cuenta: e.value }))}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Saldo</label>
-                  <Dropdown
-                    value={movimientoForm.saldo}
-                    options={SALDO_OPTIONS}
-                    onChange={e => setMovimientoForm(prev => ({ ...prev, saldo: e.value }))}
-                  />
-                </div>
-                <div className="form-field form-field--full">
-                  <label>Fórmula del importe</label>
-                  <InputTextarea
-                    value={movimientoForm.formula}
-                    onChange={e => setMovimientoForm(prev => ({ ...prev, formula: e.target.value }))}
-                    rows={2}
-                    autoResize
-                    placeholder="IVA_TOTAL, IMPUESTOS(IIBB), NETO_TOTAL+NOGRAVADO_TOTAL+EXENTO_TOTAL..."
-                  />
-                </div>
-                <div className="form-field form-field--full">
-                  <label>Leyenda de la línea</label>
-                  <InputText
-                    value={movimientoForm.leyenda}
-                    onChange={e => setMovimientoForm(prev => ({ ...prev, leyenda: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="sub-form-actions">
-                <Button label="Agregar movimiento" icon="fa-solid fa-plus" size="small" onClick={addMovimiento} />
-              </div>
-            </div>
-            <DataTable
-              value={movimientos}
-              loading={loadingSub}
-              size="small"
-              stripedRows
-              emptyMessage="Esta fórmula todavía no tiene movimientos cargados"
-            >
-              <Column field="movimiento" header="N°" style={{ width: '60px' }} />
-              <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
-              <Column body={m => cuentaDescripcion(m.cuenta)} header="Descripción" />
-              <Column field="saldo" header="Saldo" style={{ width: '90px' }} />
-              <Column field="formula" header="Fórmula" />
-              <Column
-                body={(row, { rowIndex }) => (
-                  <div className="acciones-col">
-                    <Button
-                      icon="fa-solid fa-trash"
-                      className="p-button-text p-button-sm p-button-danger"
-                      onClick={() => removeMovimiento(rowIndex)}
+          <TabPanel header="Movimientos">
+            <div className="sub-tab">
+              <div className="sub-form">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>N°</label>
+                    <InputNumber
+                      value={movimientoForm.movimiento}
+                      onValueChange={e => setMovimientoForm(prev => ({ ...prev, movimiento: e.value }))}
+                      showButtons={false}
                     />
                   </div>
-                )}
-                header="Acciones"
-                alignHeader="center"
-                style={{ width: '80px', textAlign: 'center' }}
-              />
-            </DataTable>
-          </div>
-        </TabPanel>
-
-        <TabPanel header="Centros de Costo">
-          <div className="sub-tab">
-            <div className="sub-form">
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>Movimiento</label>
-                  <Dropdown
-                    value={centroCostoForm.movimiento}
-                    options={movimientoOptions}
-                    showClear
-                    onChange={e => setCentroCostoForm(prev => ({ ...prev, movimiento: e.value }))}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Centro de costo</label>
-                  <Dropdown
-                    value={centroCostoForm.centro_de_costo}
-                    options={centroCostoOptions}
-                    filter
-                    showClear
-                    onChange={e => setCentroCostoForm(prev => ({ ...prev, centro_de_costo: e.value }))}
-                  />
-                </div>
-                <div className="form-field form-field--full">
-                  <label>Porcentaje (fórmula)</label>
-                  <InputText
-                    value={centroCostoForm.porcentaje}
-                    onChange={e => setCentroCostoForm(prev => ({ ...prev, porcentaje: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="sub-form-actions">
-                <Button label="Agregar centro de costo" icon="fa-solid fa-plus" size="small" onClick={addCentroCosto} />
-              </div>
-            </div>
-            <DataTable
-              value={centrosCostoRows}
-              loading={loadingSub}
-              size="small"
-              stripedRows
-              emptyMessage="Esta fórmula todavía no divide por centros de costo"
-            >
-              <Column field="movimiento" header="Mov. N°" style={{ width: '80px' }} />
-              <Column field="centro_de_costo" header="Centro de costo" style={{ width: '140px' }} />
-              <Column body={c => centroCostoDescripcion(c.centro_de_costo)} header="Descripción" />
-              <Column field="porcentaje" header="Porcentaje" />
-              <Column
-                body={(row, { rowIndex }) => (
-                  <div className="acciones-col">
-                    <Button
-                      icon="fa-solid fa-trash"
-                      className="p-button-text p-button-sm p-button-danger"
-                      onClick={() => removeCentroCosto(rowIndex)}
+                  <div className="form-field">
+                    <label>Cuenta</label>
+                    <Dropdown
+                      value={movimientoForm.cuenta}
+                      options={cuentaOptions}
+                      filter
+                      showClear
+                      onChange={e => setMovimientoForm(prev => ({ ...prev, cuenta: e.value }))}
                     />
                   </div>
-                )}
-                header="Acciones"
-                alignHeader="center"
-                style={{ width: '80px', textAlign: 'center' }}
-              />
-            </DataTable>
-          </div>
-        </TabPanel>
-
-        <TabPanel header="Proyectos">
-          <div className="sub-tab">
-            <div className="sub-form">
-              <div className="form-grid">
-                <div className="form-field">
-                  <label>Proyecto</label>
-                  <Dropdown
-                    value={proyectoForm.proyecto}
-                    options={proyectoOptions}
-                    filter
-                    showClear
-                    onChange={e => setProyectoForm(prev => ({ ...prev, proyecto: e.value }))}
-                  />
-                </div>
-                <div className="form-field form-field--full">
-                  <label>Condición (fórmula, opcional)</label>
-                  <InputText
-                    value={proyectoForm.condicion}
-                    onChange={e => setProyectoForm(prev => ({ ...prev, condicion: e.target.value }))}
-                  />
-                </div>
-              </div>
-              <div className="sub-form-actions">
-                <Button label="Agregar proyecto" icon="fa-solid fa-plus" size="small" onClick={addProyecto} />
-              </div>
-            </div>
-            <DataTable
-              value={proyectosRows}
-              loading={loadingSub}
-              size="small"
-              stripedRows
-              emptyMessage="Esta fórmula todavía no tiene proyectos asociados"
-            >
-              <Column field="proyecto" header="Proyecto" style={{ width: '140px' }} />
-              <Column body={p => proyectoDescripcion(p.proyecto)} header="Descripción" />
-              <Column field="condicion" header="Condición" />
-              <Column
-                body={(row, { rowIndex }) => (
-                  <div className="acciones-col">
-                    <Button
-                      icon="fa-solid fa-trash"
-                      className="p-button-text p-button-sm p-button-danger"
-                      onClick={() => removeProyecto(rowIndex)}
+                  <div className="form-field">
+                    <label>Saldo</label>
+                    <Dropdown
+                      value={movimientoForm.saldo}
+                      options={SALDO_OPTIONS}
+                      onChange={e => setMovimientoForm(prev => ({ ...prev, saldo: e.value }))}
                     />
                   </div>
-                )}
-                header="Acciones"
-                alignHeader="center"
-                style={{ width: '80px', textAlign: 'center' }}
-              />
-            </DataTable>
-          </div>
-        </TabPanel>
-      </TabView>
-    </Dialog>
+                  <div className="form-field form-field--full">
+                    <label>Fórmula del importe</label>
+                    <InputTextarea
+                      value={movimientoForm.formula}
+                      onChange={e => setMovimientoForm(prev => ({ ...prev, formula: e.target.value }))}
+                      rows={2}
+                      autoResize
+                      placeholder="IVA_TOTAL, IMPUESTOS(IIBB), NETO_TOTAL+NOGRAVADO_TOTAL+EXENTO_TOTAL..."
+                    />
+                  </div>
+                  <div className="form-field form-field--full">
+                    <label>Leyenda de la línea</label>
+                    <InputText
+                      value={movimientoForm.leyenda}
+                      onChange={e => setMovimientoForm(prev => ({ ...prev, leyenda: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="sub-form-actions">
+                  <Button label="Agregar movimiento" icon="fa-solid fa-plus" size="small" onClick={addMovimiento} />
+                </div>
+              </div>
+              <DataTable
+                value={movimientos}
+                loading={loadingSub}
+                size="small"
+                stripedRows
+                emptyMessage="Esta fórmula todavía no tiene movimientos cargados"
+              >
+                <Column field="movimiento" header="N°" style={{ width: '60px' }} />
+                <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
+                <Column body={m => cuentaDescripcion(m.cuenta)} header="Descripción" />
+                <Column field="saldo" header="Saldo" style={{ width: '90px' }} />
+                <Column field="formula" header="Fórmula" />
+                <Column
+                  body={(row, { rowIndex }) => (
+                    <div className="acciones-col">
+                      <Button
+                        icon="fa-solid fa-trash"
+                        className="p-button-text p-button-sm p-button-danger"
+                        onClick={() => removeMovimiento(rowIndex)}
+                      />
+                    </div>
+                  )}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '80px', textAlign: 'center' }}
+                />
+              </DataTable>
+            </div>
+          </TabPanel>
+
+          <TabPanel header="Centros de Costo">
+            <div className="sub-tab">
+              <div className="sub-form">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>Movimiento</label>
+                    <Dropdown
+                      value={centroCostoForm.movimiento}
+                      options={movimientoOptions}
+                      showClear
+                      onChange={e => setCentroCostoForm(prev => ({ ...prev, movimiento: e.value }))}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label>Centro de costo</label>
+                    <Dropdown
+                      value={centroCostoForm.centro_de_costo}
+                      options={centroCostoOptions}
+                      filter
+                      showClear
+                      onChange={e => setCentroCostoForm(prev => ({ ...prev, centro_de_costo: e.value }))}
+                    />
+                  </div>
+                  <div className="form-field form-field--full">
+                    <label>Porcentaje (fórmula)</label>
+                    <InputText
+                      value={centroCostoForm.porcentaje}
+                      onChange={e => setCentroCostoForm(prev => ({ ...prev, porcentaje: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="sub-form-actions">
+                  <Button
+                    label="Agregar centro de costo"
+                    icon="fa-solid fa-plus"
+                    size="small"
+                    onClick={addCentroCosto}
+                  />
+                </div>
+              </div>
+              <DataTable
+                value={centrosCostoRows}
+                loading={loadingSub}
+                size="small"
+                stripedRows
+                emptyMessage="Esta fórmula todavía no divide por centros de costo"
+              >
+                <Column field="movimiento" header="Mov. N°" style={{ width: '80px' }} />
+                <Column field="centro_de_costo" header="Centro de costo" style={{ width: '140px' }} />
+                <Column body={c => centroCostoDescripcion(c.centro_de_costo)} header="Descripción" />
+                <Column field="porcentaje" header="Porcentaje" />
+                <Column
+                  body={(row, { rowIndex }) => (
+                    <div className="acciones-col">
+                      <Button
+                        icon="fa-solid fa-trash"
+                        className="p-button-text p-button-sm p-button-danger"
+                        onClick={() => removeCentroCosto(rowIndex)}
+                      />
+                    </div>
+                  )}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '80px', textAlign: 'center' }}
+                />
+              </DataTable>
+            </div>
+          </TabPanel>
+
+          <TabPanel header="Proyectos">
+            <div className="sub-tab">
+              <div className="sub-form">
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>Proyecto</label>
+                    <Dropdown
+                      value={proyectoForm.proyecto}
+                      options={proyectoOptions}
+                      filter
+                      showClear
+                      onChange={e => setProyectoForm(prev => ({ ...prev, proyecto: e.value }))}
+                    />
+                  </div>
+                  <div className="form-field form-field--full">
+                    <label>Condición (fórmula, opcional)</label>
+                    <InputText
+                      value={proyectoForm.condicion}
+                      onChange={e => setProyectoForm(prev => ({ ...prev, condicion: e.target.value }))}
+                    />
+                  </div>
+                </div>
+                <div className="sub-form-actions">
+                  <Button label="Agregar proyecto" icon="fa-solid fa-plus" size="small" onClick={addProyecto} />
+                </div>
+              </div>
+              <DataTable
+                value={proyectosRows}
+                loading={loadingSub}
+                size="small"
+                stripedRows
+                emptyMessage="Esta fórmula todavía no tiene proyectos asociados"
+              >
+                <Column field="proyecto" header="Proyecto" style={{ width: '140px' }} />
+                <Column body={p => proyectoDescripcion(p.proyecto)} header="Descripción" />
+                <Column field="condicion" header="Condición" />
+                <Column
+                  body={(row, { rowIndex }) => (
+                    <div className="acciones-col">
+                      <Button
+                        icon="fa-solid fa-trash"
+                        className="p-button-text p-button-sm p-button-danger"
+                        onClick={() => removeProyecto(rowIndex)}
+                      />
+                    </div>
+                  )}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '80px', textAlign: 'center' }}
+                />
+              </DataTable>
+            </div>
+          </TabPanel>
+        </TabView>
+      </Dialog>
+    </FormProvider>
   );
 }

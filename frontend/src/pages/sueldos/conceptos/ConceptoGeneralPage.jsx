@@ -2,9 +2,6 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import { toIsoDate } from '../../../utils/dates';
@@ -13,6 +10,11 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 
 const LIQUIDACION_OPTIONS = [
   'MENSUAL',
@@ -41,13 +43,17 @@ function vigenciaTemplate(row) {
   return `${desde} - ${hasta}`;
 }
 
+const esquemaForm = z.looseObject({
+  concepto: requerido('El concepto es requerido'),
+});
+
 export default function ConceptoGeneralPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState(EMPTY);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY });
   const [saving, setSaving] = useState(false);
   const toast = useNotificar();
 
@@ -68,35 +74,26 @@ export default function ConceptoGeneralPage() {
   }
 
   function openNew() {
-    setForm(EMPTY);
+    form.reset(EMPTY);
     setShowForm(true);
   }
 
   function cancelForm() {
     setShowForm(false);
-    setForm(EMPTY);
+    form.reset(EMPTY);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.concepto.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El concepto es requerido' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       await createConceptoGeneral({
-        concepto: form.concepto,
+        concepto: valores.concepto,
         empresa: empresa.id,
-        liquidacion: form.liquidacion,
-        unidad_manual: form.unidad_manual,
-        importe_manual: form.importe_manual,
-        vigencia_desde: toIsoDate(form.vigencia_desde),
-        vigencia_hasta: toIsoDate(form.vigencia_hasta),
+        liquidacion: valores.liquidacion,
+        unidad_manual: valores.unidad_manual,
+        importe_manual: valores.importe_manual,
+        vigencia_desde: toIsoDate(valores.vigencia_desde),
+        vigencia_hasta: toIsoDate(valores.vigencia_hasta),
       });
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Concepto agregado' });
       cancelForm();
@@ -107,7 +104,7 @@ export default function ConceptoGeneralPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -149,98 +146,70 @@ export default function ConceptoGeneralPage() {
   );
 
   return (
-    <div className="page-conceptos">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-earth-americas" /> Grupo General de Conceptos
-        </h2>
-      </div>
-      <p className="conceptos-subtitle">Conceptos que se aplican a todos los empleados.</p>
-
-      {showForm && (
-        <div className="sub-form">
-          <div className="form-grid">
-            <div className="form-field">
-              <label>
-                Concepto <span className="required">*</span>
-              </label>
-              <InputText name="concepto" value={form.concepto} onChange={handleChange} />
-            </div>
-            <div className="form-field">
-              <label>Liquidación</label>
-              <Dropdown
-                name="liquidacion"
-                value={form.liquidacion}
-                options={LIQUIDACION_OPTIONS}
-                onChange={handleChange}
-                showClear
-              />
-            </div>
-            <div className="form-field">
-              <label>Unidad</label>
-              <InputText name="unidad_manual" value={form.unidad_manual} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field">
-              <label>Importe</label>
-              <InputText name="importe_manual" value={form.importe_manual} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field">
-              <label>Desde</label>
-              <Calendar
-                value={form.vigencia_desde}
-                onChange={e => setForm(p => ({ ...p, vigencia_desde: e.value }))}
-                dateFormat="dd/mm/yy"
-                showIcon
-              />
-            </div>
-            <div className="form-field">
-              <label>Hasta</label>
-              <Calendar
-                value={form.vigencia_hasta}
-                onChange={e => setForm(p => ({ ...p, vigencia_hasta: e.value }))}
-                dateFormat="dd/mm/yy"
-                showIcon
-              />
-            </div>
-          </div>
-          <div className="sub-form-actions">
-            <Button
-              label="Cancelar"
-              icon="fa-solid fa-xmark"
-              className="p-button-text"
-              onClick={cancelForm}
-              disabled={saving}
-            />
-            <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
-          </div>
+    <FormProvider {...form}>
+      <div className="page-conceptos">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-earth-americas" /> Grupo General de Conceptos
+          </h2>
         </div>
-      )}
+        <p className="conceptos-subtitle">Conceptos que se aplican a todos los empleados.</p>
 
-      <DataTable
-        value={registros}
-        loading={loading}
-        globalFilter={globalFilter}
-        globalFilterFields={['concepto', 'concepto_desc']}
-        header={tableHeader}
-        emptyMessage="No hay conceptos generales registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="concepto" header="Concepto" sortable style={{ width: '110px' }} />
-        <Column field="concepto_desc" header="Descripción" />
-        <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
-        <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
-        <Column field="liquidacion" header="Liquidación" sortable style={{ width: '130px' }} />
-        <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '80px', textAlign: 'center' }}
-        />
-      </DataTable>
-    </div>
+        {showForm && (
+          <div className="sub-form">
+            <div className="form-grid">
+              <CampoTexto name="concepto" label="Concepto" required />
+              <CampoSelect
+                name="liquidacion"
+                label="Liquidación"
+                options={LIQUIDACION_OPTIONS}
+                showClear
+                placeholder={null}
+              />
+              <CampoTexto name="unidad_manual" label="Unidad" type="number" />
+              <CampoTexto name="importe_manual" label="Importe" type="number" />
+              <CampoFecha name="vigencia_desde" label="Desde" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+              <CampoFecha name="vigencia_hasta" label="Hasta" dateFormat="dd/mm/yy" showIcon showButtonBar={false} />
+            </div>
+            <div className="sub-form-actions">
+              <Button
+                label="Cancelar"
+                icon="fa-solid fa-xmark"
+                className="p-button-text"
+                onClick={cancelForm}
+                disabled={saving}
+              />
+              <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
+            </div>
+          </div>
+        )}
+
+        <DataTable
+          value={registros}
+          loading={loading}
+          globalFilter={globalFilter}
+          globalFilterFields={['concepto', 'concepto_desc']}
+          header={tableHeader}
+          emptyMessage="No hay conceptos generales registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="concepto" header="Concepto" sortable style={{ width: '110px' }} />
+          <Column field="concepto_desc" header="Descripción" />
+          <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
+          <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
+          <Column field="liquidacion" header="Liquidación" sortable style={{ width: '130px' }} />
+          <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '80px', textAlign: 'center' }}
+          />
+        </DataTable>
+      </div>
+    </FormProvider>
   );
 }

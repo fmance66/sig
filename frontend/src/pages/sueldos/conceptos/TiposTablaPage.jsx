@@ -11,6 +11,11 @@ import * as api from '../../../api/tiposTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../../utils/esquemas';
+import { CampoTexto } from '../../../components/form/Campos';
 
 const TIPO_OPTIONS = [
   { label: 'Texto', value: 'TEXT' },
@@ -52,13 +57,19 @@ function formToPayload(form) {
   return payload;
 }
 
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+
 export default function TiposTablaPage() {
   const [tipos, setTipos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -87,46 +98,33 @@ export default function TiposTablaPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm(rowToForm(row));
+    form.reset(rowToForm(row));
     setEditMode(true);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
   function handleColumnaChange(index, field, value) {
-    setForm(prev => ({
-      ...prev,
-      columnas: prev.columnas.map((c, i) => (i === index ? { ...c, [field]: value } : c)),
-    }));
+    form.setValue(
+      'columnas',
+      form.getValues('columnas').map((c, i) => (i === index ? { ...c, [field]: value } : c)),
+    );
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
-      const payload = formToPayload(form);
+      const payload = formToPayload(valores);
       if (editMode) {
-        await api.updateTipoTabla(form.id, payload);
+        await api.updateTipoTabla(valores.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Tipo de tabla actualizado' });
       } else {
-        await api.createTipoTabla({ id: form.id, ...payload });
+        await api.createTipoTabla({ id: valores.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Tipo de tabla creado' });
       }
       setDialogVisible(false);
@@ -137,7 +135,7 @@ export default function TiposTablaPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -202,105 +200,92 @@ export default function TiposTablaPage() {
   );
 
   return (
-    <div className="page-conceptos">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-table-cells" /> Tipos de Tabla
-        </h2>
+    <FormProvider {...form}>
+      <div className="page-conceptos">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-table-cells" /> Tipos de Tabla
+          </h2>
+        </div>
+
+        <DataTable
+          value={tipos}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['id', 'descripcion']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay tipos de tabla registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="id" header="Tabla" sortable style={{ width: '160px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar tipo de tabla' : 'Agregar tipo de tabla'}
+          footer={dialogFooter}
+          style={{ width: '780px' }}
+          contentStyle={{ maxHeight: '78vh', overflowY: 'auto' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="id" label="Tabla" required />}
+            <CampoTexto name="descripcion" label="Descripción" required />
+            <CampoTexto name="orden" label="Orden" type="number" />
+          </div>
+
+          <div className="form-section-title">Columnas</div>
+          <div className="tabla-columnas-grid">
+            <div className="col-header">#</div>
+            <div className="col-header">Nombre</div>
+            <div className="col-header">Tipo</div>
+            <div className="col-header">Longitud</div>
+            <div className="col-header">Decimales</div>
+            {valores.columnas.map((c, i) => (
+              <Fragment key={i}>
+                <div className="col-label">Columna {i + 1}</div>
+                <InputText value={c.nombre} onChange={e => handleColumnaChange(i, 'nombre', e.target.value)} />
+                <Dropdown
+                  value={c.tipo}
+                  options={TIPO_OPTIONS}
+                  onChange={e => handleColumnaChange(i, 'tipo', e.value)}
+                  placeholder="—"
+                  showClear
+                />
+                <InputText
+                  value={c.longitud}
+                  onChange={e => handleColumnaChange(i, 'longitud', e.target.value)}
+                  type="number"
+                />
+                <InputText
+                  value={c.decimales}
+                  onChange={e => handleColumnaChange(i, 'decimales', e.target.value)}
+                  type="number"
+                />
+              </Fragment>
+            ))}
+          </div>
+        </Dialog>
       </div>
-
-      <DataTable
-        value={tipos}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay tipos de tabla registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="id" header="Tabla" sortable style={{ width: '160px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar tipo de tabla' : 'Agregar tipo de tabla'}
-        footer={dialogFooter}
-        style={{ width: '780px' }}
-        contentStyle={{ maxHeight: '78vh', overflowY: 'auto' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Tabla <span className="required">*</span>
-              </label>
-              <InputText name="id" value={form.id} onChange={handleChange} />
-            </div>
-          )}
-          <div className="form-field">
-            <label>
-              Descripción <span className="required">*</span>
-            </label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
-        </div>
-
-        <div className="form-section-title">Columnas</div>
-        <div className="tabla-columnas-grid">
-          <div className="col-header">#</div>
-          <div className="col-header">Nombre</div>
-          <div className="col-header">Tipo</div>
-          <div className="col-header">Longitud</div>
-          <div className="col-header">Decimales</div>
-          {form.columnas.map((c, i) => (
-            <Fragment key={i}>
-              <div className="col-label">Columna {i + 1}</div>
-              <InputText value={c.nombre} onChange={e => handleColumnaChange(i, 'nombre', e.target.value)} />
-              <Dropdown
-                value={c.tipo}
-                options={TIPO_OPTIONS}
-                onChange={e => handleColumnaChange(i, 'tipo', e.value)}
-                placeholder="—"
-                showClear
-              />
-              <InputText
-                value={c.longitud}
-                onChange={e => handleColumnaChange(i, 'longitud', e.target.value)}
-                type="number"
-              />
-              <InputText
-                value={c.decimales}
-                onChange={e => handleColumnaChange(i, 'decimales', e.target.value)}
-                type="number"
-              />
-            </Fragment>
-          ))}
-        </div>
-      </Dialog>
-    </div>
+    </FormProvider>
   );
 }

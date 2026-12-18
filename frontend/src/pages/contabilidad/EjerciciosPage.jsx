@@ -3,9 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Calendar } from 'primereact/calendar';
-import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
@@ -16,6 +13,11 @@ import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoFecha, CampoSelect, CampoTexto } from '../../components/form/Campos';
 
 const ESTADO_OPTIONS = [
   { label: 'Abierto', value: 'ABIERTO' },
@@ -46,6 +48,10 @@ const EMPTY_FORM = {
 
 const SIN_REGISTROS = [];
 
+const esquemaForm = z.looseObject({
+  id: requerido('El código es requerido'),
+});
+
 export default function EjerciciosPage() {
   const { empresa } = useEmpresa();
   const { data: ejercicios = SIN_REGISTROS, isLoading: loading } = useEjercicios(empresa?.id, {
@@ -55,19 +61,20 @@ export default function EjerciciosPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       id: row.id,
       descripcion: row.descripcion ?? '',
       fecha_desde: toDate(row.fecha_desde),
@@ -83,42 +90,33 @@ export default function EjerciciosPage() {
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
   function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(name, value);
   }
 
-  async function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    if (!form.fecha_desde || !form.fecha_hasta) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (!valores.fecha_desde || !valores.fecha_hasta) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Las fechas desde/hasta son requeridas' });
       return;
     }
     setSaving(true);
     try {
       const payload = {
-        descripcion: form.descripcion,
-        fecha_desde: toIsoDate(form.fecha_desde),
-        fecha_hasta: toIsoDate(form.fecha_hasta),
-        estado: form.estado,
-        codificacion: form.codificacion,
-        ordenamiento: form.ordenamiento,
-        leyenda_asiento: form.leyenda_asiento,
-        leyenda_cuenta: form.leyenda_cuenta,
-        secuencia: form.secuencia,
+        descripcion: valores.descripcion,
+        fecha_desde: toIsoDate(valores.fecha_desde),
+        fecha_hasta: toIsoDate(valores.fecha_hasta),
+        estado: valores.estado,
+        codificacion: valores.codificacion,
+        ordenamiento: valores.ordenamiento,
+        leyenda_asiento: valores.leyenda_asiento,
+        leyenda_cuenta: valores.leyenda_cuenta,
+        secuencia: valores.secuencia,
       };
       if (editMode) {
-        await api.updateEjercicio(form.id, empresa.id, payload);
+        await api.updateEjercicio(valores.id, empresa.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Ejercicio actualizado' });
       } else {
-        await api.createEjercicio({ id: form.id, empresa: empresa.id, ...payload });
+        await api.createEjercicio({ id: valores.id, empresa: empresa.id, ...payload });
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Ejercicio creado' });
       }
       setDialogVisible(false);
@@ -129,7 +127,7 @@ export default function EjerciciosPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -210,136 +208,98 @@ export default function EjerciciosPage() {
   );
 
   return (
-    <div className="page-contabilidad">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-table-cells" /> Ejercicios
-        </h2>
-      </div>
-
-      <DataTable
-        value={ejercicios}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay ejercicios registrados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="id" header="Ejercicio" sortable style={{ width: '120px' }} />
-        <Column field="descripcion" header="Descripción" sortable />
-        <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
-        <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
-        <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar ejercicio' : 'Agregar ejercicio'}
-        footer={dialogFooter}
-        style={{ width: '700px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          {!editMode && (
-            <div className="form-field">
-              <label>
-                Ejercicio <span className="required">*</span>
-              </label>
-              <InputText name="id" value={form.id} onChange={handleChange} />
-            </div>
-          )}
-          <div className="form-field">
-            <label>Descripción</label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha Desde <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_desde}
-              onChange={e => handleFieldChange('fecha_desde', e.value)}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>
-              Fecha Hasta <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.fecha_hasta}
-              onChange={e => handleFieldChange('fecha_hasta', e.value)}
-              dateFormat="dd/mm/yy"
-              showIcon
-            />
-          </div>
-          <div className="form-field">
-            <label>Estado</label>
-            <Dropdown
-              value={form.estado}
-              options={ESTADO_OPTIONS}
-              onChange={e => handleFieldChange('estado', e.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label>Secuencia</label>
-            <InputText name="secuencia" value={form.secuencia} onChange={handleChange} type="number" />
-          </div>
-          <div className="form-field">
-            <label>Codificación</label>
-            <Dropdown
-              value={form.codificacion}
-              options={CODIFICACION_OPTIONS}
-              onChange={e => handleFieldChange('codificacion', e.value)}
-            />
-          </div>
-          <div className="form-field">
-            <label>Ordenamiento</label>
-            <Dropdown
-              value={form.ordenamiento}
-              options={ORDENAMIENTO_OPTIONS}
-              onChange={e => handleFieldChange('ordenamiento', e.value)}
-            />
-          </div>
-          <div className="form-field form-field--checkbox">
-            <label className="checkbox-label">
-              <Checkbox
-                checked={!!form.leyenda_asiento}
-                onChange={e => handleFieldChange('leyenda_asiento', e.checked)}
-              />
-              Leyenda por asiento
-            </label>
-          </div>
-          <div className="form-field form-field--checkbox">
-            <label className="checkbox-label">
-              <Checkbox
-                checked={!!form.leyenda_cuenta}
-                onChange={e => handleFieldChange('leyenda_cuenta', e.checked)}
-              />
-              Leyenda por cuenta
-            </label>
-          </div>
+    <FormProvider {...form}>
+      <div className="page-contabilidad">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-table-cells" /> Ejercicios
+          </h2>
         </div>
-      </Dialog>
-    </div>
+
+        <DataTable
+          value={ejercicios}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['id', 'descripcion']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay ejercicios registrados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="id" header="Ejercicio" sortable style={{ width: '120px' }} />
+          <Column field="descripcion" header="Descripción" sortable />
+          <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
+          <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
+          <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar ejercicio' : 'Agregar ejercicio'}
+          footer={dialogFooter}
+          style={{ width: '700px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            {!editMode && <CampoTexto name="id" label="Ejercicio" required />}
+            <CampoTexto name="descripcion" label="Descripción" />
+            <CampoFecha
+              name="fecha_desde"
+              label="Fecha Desde"
+              required
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar={false}
+            />
+            <CampoFecha
+              name="fecha_hasta"
+              label="Fecha Hasta"
+              required
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar={false}
+            />
+            <CampoSelect name="estado" label="Estado" options={ESTADO_OPTIONS} placeholder={null} />
+            <CampoTexto name="secuencia" label="Secuencia" type="number" />
+            <CampoSelect name="codificacion" label="Codificación" options={CODIFICACION_OPTIONS} placeholder={null} />
+            <CampoSelect name="ordenamiento" label="Ordenamiento" options={ORDENAMIENTO_OPTIONS} placeholder={null} />
+            <div className="form-field form-field--checkbox">
+              <label className="checkbox-label">
+                <Checkbox
+                  checked={!!valores.leyenda_asiento}
+                  onChange={e => handleFieldChange('leyenda_asiento', e.checked)}
+                />
+                Leyenda por asiento
+              </label>
+            </div>
+            <div className="form-field form-field--checkbox">
+              <label className="checkbox-label">
+                <Checkbox
+                  checked={!!valores.leyenda_cuenta}
+                  onChange={e => handleFieldChange('leyenda_cuenta', e.checked)}
+                />
+                Leyenda por cuenta
+              </label>
+            </div>
+          </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }

@@ -3,7 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import SucursalesTab from './SucursalesTab';
@@ -15,6 +14,11 @@ import { useEmpresas, useInvalidarEmpresas } from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = {
   razon_social: '',
@@ -42,6 +46,10 @@ const EMPTY_FORM = {
 
 const SIN_REGISTROS = [];
 
+const esquemaForm = z.looseObject({
+  razon_social: requerido('La razón social es requerida'),
+});
+
 export default function EmpresasPage() {
   const { data: empresas = SIN_REGISTROS, isLoading: loading } = useEmpresas({
     errorMessage: 'No se pudieron cargar las empresas',
@@ -50,21 +58,22 @@ export default function EmpresasPage() {
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
+  const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setActiveTab(0);
     setDialogVisible(true);
   }
 
   function openEdit(empresa) {
-    setForm({
+    form.reset({
       id: empresa.id ?? '',
       razon_social: empresa.razon_social ?? '',
       nombre_comercial: empresa.nombre_comercial ?? '',
@@ -94,22 +103,17 @@ export default function EmpresasPage() {
   }
 
   function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    form.setValue(e.target.name, e.target.value);
   }
 
-  async function handleSave() {
-    if (!form.razon_social.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La razón social es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       if (editMode) {
-        await api.updateEmpresa(form.id, form);
+        await api.updateEmpresa(valores.id, valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empresa actualizada' });
       } else {
-        await api.createEmpresa(form);
+        await api.createEmpresa(valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empresa creada' });
       }
       setDialogVisible(false);
@@ -120,7 +124,7 @@ export default function EmpresasPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(empresa) {
     confirmDialog({
@@ -191,127 +195,85 @@ export default function EmpresasPage() {
   );
 
   return (
-    <div className="page-empresas">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-building" /> Empresas
-        </h2>
+    <FormProvider {...form}>
+      <div className="page-empresas">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-building" /> Empresas
+          </h2>
+        </div>
+
+        <DataTable
+          value={empresas}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={10}
+          rowsPerPageOptions={[10, 15, 25, 50]}
+          paginatorRight={totalRegistros}
+          globalFilter={globalFilter}
+          globalFilterFields={['cuit', 'razon_social', 'telefono']}
+          onValueChange={data => setFiltradas(data.length)}
+          header={tableHeader}
+          footer={tableFooter}
+          emptyMessage="No hay empresas registradas"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column field="cuit" header="CUIT" sortable style={{ width: '160px' }} />
+          <Column field="razon_social" header="Razón Social" sortable />
+          <Column field="nombre_comercial" header="Nombre Comercial" sortable />
+          <Column field="telefono" header="Teléfono" sortable style={{ width: '150px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
+
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar empresa' : 'Agregar empresa'}
+          footer={dialogFooter}
+          style={{ width: '850px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empresa-tabs">
+            <TabPanel header="Empresa">
+              <LogoEmpresaField key={valores.id ?? 'new'} empresaId={editMode ? valores.id : null} toast={toast} />
+              <div className="form-grid">
+                <CampoTexto name="razon_social" label="Razón Social" required full />
+                <CampoTexto name="nombre_comercial" label="Nombre Comercial" />
+                <CampoTexto name="cuit" label="CUIT" placeholder="30-00000000-0" />
+                <CampoTexto name="condicion_iva" label="Condición IVA" />
+                <CampoTexto name="telefono" label="Teléfono" />
+                <CampoTexto name="direccion" label="Dirección" full />
+                <CampoTexto name="localidad" label="Localidad" />
+                <CampoTexto name="provincia" label="Provincia" />
+                <CampoTexto name="cpa" label="Código Postal" />
+                <CampoTexto name="email" label="Email" />
+                <CampoTexto name="webpage" label="Página Web" placeholder="https://..." />
+                <CampoTexto name="actividad" label="Actividad" />
+                <CampoTexto name="orden" label="Orden" type="number" />
+                <CampoTexto name="observaciones" label="Observaciones" full />
+              </div>
+            </TabPanel>
+
+            <TabPanel header="Sucursales">
+              <SucursalesTab empresaId={editMode ? valores.id : null} toast={toast} />
+            </TabPanel>
+
+            <TabPanel header="E-mail">
+              <MailTab form={form} onChange={handleChange} />
+            </TabPanel>
+          </TabView>
+        </Dialog>
       </div>
-
-      <DataTable
-        value={empresas}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={10}
-        rowsPerPageOptions={[10, 15, 25, 50]}
-        paginatorRight={totalRegistros}
-        globalFilter={globalFilter}
-        globalFilterFields={['cuit', 'razon_social', 'telefono']}
-        onValueChange={data => setFiltradas(data.length)}
-        header={tableHeader}
-        footer={tableFooter}
-        emptyMessage="No hay empresas registradas"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column field="cuit" header="CUIT" sortable style={{ width: '160px' }} />
-        <Column field="razon_social" header="Razón Social" sortable />
-        <Column field="nombre_comercial" header="Nombre Comercial" sortable />
-        <Column field="telefono" header="Teléfono" sortable style={{ width: '150px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
-
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar empresa' : 'Agregar empresa'}
-        footer={dialogFooter}
-        style={{ width: '850px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empresa-tabs">
-          <TabPanel header="Empresa">
-            <LogoEmpresaField key={form.id ?? 'new'} empresaId={editMode ? form.id : null} toast={toast} />
-            <div className="form-grid">
-              <div className="form-field form-field--full">
-                <label>
-                  Razón Social <span className="required">*</span>
-                </label>
-                <InputText name="razon_social" value={form.razon_social} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Nombre Comercial</label>
-                <InputText name="nombre_comercial" value={form.nombre_comercial} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>CUIT</label>
-                <InputText name="cuit" value={form.cuit} onChange={handleChange} placeholder="30-00000000-0" />
-              </div>
-              <div className="form-field">
-                <label>Condición IVA</label>
-                <InputText name="condicion_iva" value={form.condicion_iva} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Teléfono</label>
-                <InputText name="telefono" value={form.telefono} onChange={handleChange} />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Dirección</label>
-                <InputText name="direccion" value={form.direccion} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Localidad</label>
-                <InputText name="localidad" value={form.localidad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Provincia</label>
-                <InputText name="provincia" value={form.provincia} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Código Postal</label>
-                <InputText name="cpa" value={form.cpa} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Email</label>
-                <InputText name="email" value={form.email} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Página Web</label>
-                <InputText name="webpage" value={form.webpage} onChange={handleChange} placeholder="https://..." />
-              </div>
-              <div className="form-field">
-                <label>Actividad</label>
-                <InputText name="actividad" value={form.actividad} onChange={handleChange} />
-              </div>
-              <div className="form-field">
-                <label>Orden</label>
-                <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-              </div>
-              <div className="form-field form-field--full">
-                <label>Observaciones</label>
-                <InputText name="observaciones" value={form.observaciones} onChange={handleChange} />
-              </div>
-            </div>
-          </TabPanel>
-
-          <TabPanel header="Sucursales">
-            <SucursalesTab empresaId={editMode ? form.id : null} toast={toast} />
-          </TabPanel>
-
-          <TabPanel header="E-mail">
-            <MailTab form={form} onChange={handleChange} />
-          </TabPanel>
-        </TabView>
-      </Dialog>
-    </div>
+    </FormProvider>
   );
 }

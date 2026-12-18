@@ -3,8 +3,6 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputNumber } from 'primereact/inputnumber';
-import { Calendar } from 'primereact/calendar';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import api from '../../api/coeficientes';
@@ -12,6 +10,11 @@ import { toDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { avisarErrores, requerido } from '../../utils/esquemas';
+import { CampoFecha, CampoNumero } from '../../components/form/Campos';
 
 function toIsoMonth(d) {
   if (!d) return null;
@@ -26,13 +29,17 @@ const EMPTY_FORM = { periodo: null, indice: null, indice_cierre: null, coeficien
 // reexpresar saldos. indice_cierre/coeficiente son informativos acá (el
 // proceso de ajuste calcula su propio coeficiente según la fecha de cierre
 // que elija cada ejercicio, sin pisar esta tabla — ver ajusteInflacion.js).
+const esquemaForm = z.looseObject({
+  periodo: requerido('El período es requerido'),
+});
+
 export default function CoeficientesPage() {
   const [coeficientes, setCoeficientes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
@@ -57,13 +64,13 @@ export default function CoeficientesPage() {
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setDialogVisible(true);
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       periodo: toDate(row.id),
       indice: row.indice !== null ? Number(row.indice) : null,
       indice_cierre: row.indice_cierre !== null ? Number(row.indice_cierre) : null,
@@ -73,23 +80,19 @@ export default function CoeficientesPage() {
     setDialogVisible(true);
   }
 
-  function handleFieldChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.periodo) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El período es requerido' });
-      return;
-    }
-    if (form.indice === null || form.indice === undefined) {
+  const handleSave = form.handleSubmit(async valores => {
+    if (valores.indice === null || valores.indice === undefined) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El índice es requerido' });
       return;
     }
     setSaving(true);
     try {
-      const periodo = toIsoMonth(form.periodo);
-      const payload = { indice: form.indice, indice_cierre: form.indice_cierre, coeficiente: form.coeficiente };
+      const periodo = toIsoMonth(valores.periodo);
+      const payload = {
+        indice: valores.indice,
+        indice_cierre: valores.indice_cierre,
+        coeficiente: valores.coeficiente,
+      };
       if (editMode) {
         await api.update(periodo, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Coeficiente actualizado' });
@@ -105,7 +108,7 @@ export default function CoeficientesPage() {
     } finally {
       setSaving(false);
     }
-  }
+  }, avisarErrores(toast));
 
   function handleDelete(row) {
     confirmDialog({
@@ -179,104 +182,77 @@ export default function CoeficientesPage() {
   );
 
   return (
-    <div className="page-contabilidad">
-      <div className="page-header-row">
-        <BotonVolver />
-        <h2 className="page-title">
-          <i className="fa-solid fa-percent" /> Coeficientes
-        </h2>
-      </div>
+    <FormProvider {...form}>
+      <div className="page-contabilidad">
+        <div className="page-header-row">
+          <BotonVolver />
+          <h2 className="page-title">
+            <i className="fa-solid fa-percent" /> Coeficientes
+          </h2>
+        </div>
 
-      <DataTable
-        value={coeficientes}
-        loading={loading}
-        paginator={hasPaginator}
-        rows={15}
-        rowsPerPageOptions={[15, 25, 50, 100]}
-        paginatorRight={totalRegistros}
-        footer={tableFooter}
-        globalFilter={globalFilter}
-        globalFilterFields={['indice']}
-        onValueChange={data => setVisibleCount(data.length)}
-        header={tableHeader}
-        emptyMessage="No hay coeficientes cargados"
-        size="small"
-        stripedRows
-        removableSort
-      >
-        <Column body={periodoTemplate} header="Período" sortField="id" sortable style={{ width: '140px' }} />
-        <Column
-          body={r => numeroTemplate(r.indice)}
-          header="Índice"
-          sortable
-          sortField="indice"
-          style={{ width: '140px' }}
-        />
-        <Column body={r => numeroTemplate(r.indice_cierre)} header="Índice de Cierre" style={{ width: '160px' }} />
-        <Column body={r => numeroTemplate(r.coeficiente)} header="Coeficiente" style={{ width: '160px' }} />
-        <Column
-          body={accionesTemplate}
-          header="Acciones"
-          alignHeader="center"
-          style={{ width: '100px', textAlign: 'center' }}
-        />
-      </DataTable>
+        <DataTable
+          value={coeficientes}
+          loading={loading}
+          paginator={hasPaginator}
+          rows={15}
+          rowsPerPageOptions={[15, 25, 50, 100]}
+          paginatorRight={totalRegistros}
+          footer={tableFooter}
+          globalFilter={globalFilter}
+          globalFilterFields={['indice']}
+          onValueChange={data => setVisibleCount(data.length)}
+          header={tableHeader}
+          emptyMessage="No hay coeficientes cargados"
+          size="small"
+          stripedRows
+          removableSort
+        >
+          <Column body={periodoTemplate} header="Período" sortField="id" sortable style={{ width: '140px' }} />
+          <Column
+            body={r => numeroTemplate(r.indice)}
+            header="Índice"
+            sortable
+            sortField="indice"
+            style={{ width: '140px' }}
+          />
+          <Column body={r => numeroTemplate(r.indice_cierre)} header="Índice de Cierre" style={{ width: '160px' }} />
+          <Column body={r => numeroTemplate(r.coeficiente)} header="Coeficiente" style={{ width: '160px' }} />
+          <Column
+            body={accionesTemplate}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '100px', textAlign: 'center' }}
+          />
+        </DataTable>
 
-      <Dialog
-        visible={dialogVisible}
-        onHide={() => setDialogVisible(false)}
-        header={editMode ? 'Modificar coeficiente' : 'Agregar coeficiente'}
-        footer={dialogFooter}
-        style={{ width: '480px' }}
-        modal
-        draggable={false}
-        resizable={false}
-      >
-        <div className="form-grid">
-          <div className="form-field">
-            <label>
-              Período <span className="required">*</span>
-            </label>
-            <Calendar
-              value={form.periodo}
-              onChange={e => handleFieldChange('periodo', e.value)}
+        <Dialog
+          visible={dialogVisible}
+          onHide={() => setDialogVisible(false)}
+          header={editMode ? 'Modificar coeficiente' : 'Agregar coeficiente'}
+          footer={dialogFooter}
+          style={{ width: '480px' }}
+          modal
+          draggable={false}
+          resizable={false}
+        >
+          <div className="form-grid">
+            <CampoFecha
+              name="periodo"
+              label="Período"
+              required
               view="month"
               dateFormat="mm/yy"
               showIcon
               disabled={editMode}
+              showButtonBar={false}
             />
+            <CampoNumero name="indice" label="Índice" required minFractionDigits={2} maxFractionDigits={4} />
+            <CampoNumero name="indice_cierre" label="Índice de Cierre" minFractionDigits={2} maxFractionDigits={4} />
+            <CampoNumero name="coeficiente" label="Coeficiente" minFractionDigits={2} maxFractionDigits={12} />
           </div>
-          <div className="form-field">
-            <label>
-              Índice <span className="required">*</span>
-            </label>
-            <InputNumber
-              value={form.indice}
-              onValueChange={e => handleFieldChange('indice', e.value)}
-              minFractionDigits={2}
-              maxFractionDigits={4}
-            />
-          </div>
-          <div className="form-field">
-            <label>Índice de Cierre</label>
-            <InputNumber
-              value={form.indice_cierre}
-              onValueChange={e => handleFieldChange('indice_cierre', e.value)}
-              minFractionDigits={2}
-              maxFractionDigits={4}
-            />
-          </div>
-          <div className="form-field">
-            <label>Coeficiente</label>
-            <InputNumber
-              value={form.coeficiente}
-              onValueChange={e => handleFieldChange('coeficiente', e.value)}
-              minFractionDigits={2}
-              maxFractionDigits={12}
-            />
-          </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+    </FormProvider>
   );
 }
