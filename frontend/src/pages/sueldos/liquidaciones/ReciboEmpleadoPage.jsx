@@ -140,7 +140,9 @@ function ConceptosTab({
     if (row.error) return <i className="fa-solid fa-circle-xmark error-icon" title={row.message} />;
     if (row.warning) return <i className="fa-solid fa-triangle-exclamation warning-icon" title={row.message} />;
     if (!row.condicion)
-      return <i className="fa-solid fa-minus" style={{ color: '#9ca3af' }} title="No cumple la condición" />;
+      return (
+        <i className="fa-solid fa-minus" style={{ color: 'var(--sig-texto-suave)' }} title="No cumple la condición" />
+      );
     return <i className="fa-solid fa-circle-check ok-icon" />;
   };
 

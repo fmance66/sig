@@ -9,7 +9,7 @@
 .page-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -17,12 +17,12 @@
 }
 
 .page-title i {
-  color: #3b82f6;
+  color: var(--sig-primario);
 }
 
 .backup-card {
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
+  background: var(--sig-fondo);
+  border: 1px solid var(--sig-borde);
   border-radius: 8px;
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
@@ -34,7 +34,7 @@
 }
 
 .backup-card--disabled {
-  background: #f8fafc;
+  background: var(--sig-fondo);
   opacity: 0.75;
 }
 
@@ -44,13 +44,13 @@
   gap: 0.5rem;
   font-size: 0.88rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--sig-texto);
   margin: 0 0 0.4rem;
 }
 
 .backup-card-desc {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--sig-texto-suave);
   margin: 0 0 0.8rem;
   display: flex;
   align-items: flex-start;
@@ -64,10 +64,10 @@
 .backup-badge {
   font-size: 0.65rem;
   font-weight: 600;
-  color: #94a3b8;
+  color: var(--sig-texto-suave);
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  background: #eef2f7;
+  background: var(--sig-fondo-suave);
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
   margin-left: auto;
@@ -82,7 +82,7 @@
 
 .backup-file-name {
   font-size: 0.8rem;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 .form-field--checkbox {
@@ -95,5 +95,5 @@
 .form-field--checkbox label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }

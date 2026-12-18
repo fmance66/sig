@@ -5,8 +5,8 @@
 }
 
 .lsd-card {
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
+  background: var(--sig-fondo);
+  border: 1px solid var(--sig-borde);
   border-radius: 8px;
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
@@ -14,7 +14,7 @@
 
 .lsd-card-desc {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--sig-texto-suave);
   margin: 0 0 0.8rem;
 }
 
@@ -31,6 +31,6 @@
 
 .lsd-topes-fuente {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--sig-texto-suave);
   margin-top: -0.4rem;
 }

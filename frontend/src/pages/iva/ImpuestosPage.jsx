@@ -167,7 +167,7 @@ export default function ImpuestosPage() {
             height: '0.85rem',
             borderRadius: '3px',
             background: row.color,
-            border: '1px solid #d1d5db',
+            border: '1px solid var(--sig-borde)',
           }}
         />
       )}

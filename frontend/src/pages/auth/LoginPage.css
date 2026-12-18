@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f1f5f9;
+  background: var(--sig-fondo-suave);
 }
 
 .login-card {
@@ -12,7 +12,7 @@
   align-items: center;
   width: 340px;
   padding: 2.25rem 2rem;
-  background: #fff;
+  background: var(--sig-superficie);
   border-radius: 10px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
 }
@@ -25,14 +25,14 @@
 .login-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #1a365d;
+  color: var(--sig-titulo);
   margin: 0 0 0.25rem;
   text-align: center;
 }
 
 .login-subtitle {
   font-size: 0.8rem;
-  color: #94a3b8;
+  color: var(--sig-texto-suave);
   margin: 0 0 1.5rem;
   text-align: center;
 }
@@ -48,7 +48,7 @@
 .login-field label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 .login-field .p-inputtext,

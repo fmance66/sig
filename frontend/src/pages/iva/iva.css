@@ -13,7 +13,7 @@
 .page-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -21,7 +21,7 @@
 }
 
 .page-title i {
-  color: #3b82f6;
+  color: var(--sig-primario);
 }
 
 .form-field--checkbox {
@@ -35,7 +35,7 @@
   padding-top: 0;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 /* Fila con proporciones libres (grid de 12 columnas) dentro del form-grid de 2 columnas */
@@ -97,8 +97,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
+  background: var(--sig-fondo);
+  border: 1px solid var(--sig-borde);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin-top: 0.75rem;
@@ -110,13 +110,13 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 .comprobante-totales .total-row--main {
   font-weight: 700;
   font-size: 0.9rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--sig-borde);
   padding-top: 0.4rem;
   margin-top: 0.15rem;
 }
@@ -129,15 +129,15 @@
 }
 
 .ddjj-card {
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
+  background: var(--sig-fondo);
+  border: 1px solid var(--sig-borde);
   border-radius: 8px;
   padding: 1rem 1.1rem;
 }
 
 .ddjj-card-label {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--sig-texto-suave);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -145,12 +145,12 @@
 .ddjj-card-value {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--sig-texto);
   margin-top: 0.3rem;
 }
 
 .ddjj-card--saldo .ddjj-card-value {
-  color: #2a78d6;
+  color: var(--sig-primario);
 }
 
 /* Filas clickeables del Listado de Comprobantes (abren el modal de edición) */

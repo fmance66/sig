@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Chart } from 'primereact/chart';
 import { getDashboardIva } from '../api/dashboard';
 import './DashboardShared.css';
+import { useColoresGrafico } from '../utils/tema';
 
 const COLOR_COMPRA = '#eb6834';
 const COLOR_VENTA = '#2a78d6';
@@ -10,6 +11,7 @@ const COLOR_VENTA = '#2a78d6';
 // `data` = getResumenIva (backend/src/models/dashboard.js): {periodoActual,
 // comprobantesPorModulo:[{modulo,cantidad,total}], personasPorModulo:[{modulo,cantidad}]}.
 export default function IvaDashboard({ empresa }) {
+  const colores = useColoresGrafico();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -76,10 +78,10 @@ export default function IvaDashboard({ empresa }) {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 } } },
     },
   };
 

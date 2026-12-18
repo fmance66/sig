@@ -45,16 +45,16 @@
 /* Fila de subtotal de un grupo (Conceptos por Grupo, Remuneración por
    Grupos, Recibos Agrupados) — misma banda celeste que el sistema legacy. */
 .informe-fila-grupo > td {
-  background: #dbeafe !important;
+  background: var(--sig-resaltado) !important;
   font-weight: 700;
   color: #1e3a8a;
 }
 
 /* Fila de total general, al pie de la tabla. */
 .informe-fila-total > td {
-  background: #eff6ff !important;
+  background: var(--sig-resaltado) !important;
   font-weight: 700;
-  color: #1d4ed8;
+  color: var(--sig-primario);
   border-top: 2px solid #93c5fd !important;
 }
 

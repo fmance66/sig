@@ -4,6 +4,7 @@ import { getDashboard, getDashboardContabilidad, getDashboardIva } from '../api/
 import { MODULES } from '../layout/modules';
 import { formatMonto } from './dashboardUtils';
 import './DashboardShared.css';
+import { useColoresGrafico } from '../utils/tema';
 
 const COLOR_NETO = '#2a78d6';
 const COLOR_BRUTO = '#eb6834';
@@ -20,6 +21,7 @@ const COLOR_VENTA = '#2a78d6';
 // propio de cada módulo (SueldosDashboard/ContabilidadDashboard/IvaDashboard),
 // al seleccionarlo.
 export default function EmpresaDashboard({ empresa }) {
+  const colores = useColoresGrafico();
   const [data, setData] = useState(null);
   const [contabilidad, setContabilidad] = useState(null);
   const [iva, setIva] = useState(null);
@@ -115,13 +117,16 @@ export default function EmpresaDashboard({ empresa }) {
     plugins: {
       legend: {
         position: 'bottom',
-        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: colores.textoSuave },
       },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMonto(ctx.raw)}` } },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } },
-      y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b', font: { size: 11 }, callback: v => formatMonto(v) } },
+      x: { grid: { display: false }, ticks: { color: colores.textoSuave, font: { size: 11 } } },
+      y: {
+        grid: { color: colores.grilla },
+        ticks: { color: colores.textoSuave, font: { size: 11 }, callback: v => formatMonto(v) },
+      },
     },
   };
 
@@ -147,10 +152,10 @@ export default function EmpresaDashboard({ empresa }) {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 } } },
     },
   };
 
@@ -182,10 +187,10 @@ export default function EmpresaDashboard({ empresa }) {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 } } },
     },
   };
 

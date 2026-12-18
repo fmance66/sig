@@ -28,7 +28,7 @@ body {
 /* ── Sidebar ──────────────────────────────────────────── */
 .app-sidebar {
   width: 92px;
-  background: #1a365d;
+  background: var(--sig-marca);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -152,7 +152,7 @@ body {
 }
 
 .module-btn.active {
-  background: #2b6cb0;
+  background: var(--sig-marca-3);
   color: #ffffff;
   border-left-color: #90cdf4;
 }
@@ -194,7 +194,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f1f5f9;
+  background: var(--sig-fondo-suave);
 }
 
 /* PrimeReact Menubar overrides */
@@ -202,8 +202,8 @@ body {
   width: 100%;
   border-radius: 0;
   border: none;
-  border-bottom: 2px solid #1a365d;
-  background: #2b6cb0;
+  border-bottom: 2px solid var(--sig-marca);
+  background: var(--sig-marca-3);
   padding: 0 0.75rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
@@ -220,11 +220,11 @@ body {
 }
 
 .app-menubar .p-menubar .p-menuitem-link:hover {
-  background: #2c5282;
+  background: var(--sig-marca-2);
 }
 
 .app-menubar .p-menubar .p-menuitem-active > .p-menuitem-link {
-  background: #2c5282;
+  background: var(--sig-marca-2);
 }
 
 .app-menubar .p-menubar .p-menuitem-link .p-menuitem-icon {
@@ -255,9 +255,9 @@ body {
 
 /* Submenú desplegable */
 .app-menubar .p-menubar .p-submenu-list {
-  border: 1px solid #2c5282;
+  border: 1px solid var(--sig-marca-2);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  background: #ffffff;
+  background: var(--sig-superficie);
 }
 
 /* Flyouts de 2do nivel: PrimeReact los ancla por arriba (top:0) del ítem que
@@ -294,20 +294,20 @@ body {
 .app-menubar .p-menubar .p-submenu-list .p-menuitem-link .p-menuitem-text {
   font-size: 0.78rem;
   font-weight: 400;
-  color: #1a365d;
+  color: var(--sig-titulo);
   flex: 1 1 auto;
 }
 
 .app-menubar .p-menubar .p-submenu-list .p-menuitem-link .p-menuitem-icon {
   font-size: 0.7rem;
-  color: #2b6cb0;
+  color: var(--sig-primario);
   width: 1rem;
   flex-shrink: 0;
   text-align: center;
 }
 
 .app-menubar .p-menubar .p-submenu-list .p-menuitem-link:hover {
-  background: #ebf8ff;
+  background: var(--sig-fondo-suave);
 }
 
 /* Content area */
@@ -322,6 +322,6 @@ body {
   align-items: center;
   gap: 0.75rem;
   padding: 1.5rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
   font-size: 0.9rem;
 }

@@ -12,7 +12,7 @@
 
 .conceptos-subtitle {
   font-size: 0.82rem;
-  color: #6b7280;
+  color: var(--sig-texto-suave);
   margin: -0.4rem 0 0.75rem;
 }
 
@@ -68,16 +68,16 @@
 }
 
 .form-field-label-row .p-button.p-button-text {
-  border: 1px solid #d1d5db;
-  color: #374151;
-  background-color: #f3f4f6;
+  border: 1px solid var(--sig-borde);
+  color: var(--sig-texto);
+  background-color: var(--sig-fondo-suave);
 }
 
 .form-field--checkbox label {
   padding-top: 0;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 /* Grilla de columnas del formulario Tipo de Tabla */
@@ -91,7 +91,7 @@
 .tabla-columnas-grid .col-header {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #6b7280;
+  color: var(--sig-texto-suave);
   text-transform: uppercase;
   padding-bottom: 0.2rem;
 }
@@ -99,7 +99,7 @@
 .tabla-columnas-grid .col-label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   padding-bottom: 0.55rem;
 }
 
@@ -120,7 +120,7 @@
 .lsd-row-title {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #374151;
+  color: var(--sig-texto);
   width: 100%;
 }
 
@@ -129,7 +129,7 @@
   align-items: center;
   gap: 0.4rem;
   font-size: 0.82rem;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 /* Indicadores de aportes/contribuciones en el listado de Conceptos */
@@ -139,5 +139,5 @@
 }
 
 .lsd-indicator i {
-  color: #3b82f6;
+  color: var(--sig-primario);
 }

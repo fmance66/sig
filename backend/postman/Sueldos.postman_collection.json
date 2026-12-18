@@ -58,6 +58,28 @@
                 "method": "POST",
                 "url": "{{base_url}}/auth/logout"
               }
+            },
+            {
+              "name": "PUT Tema (claro/oscuro)",
+              "request": {
+                "method": "PUT",
+                "url": "{{base_url}}/auth/tema",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"tema\": \"oscuro\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
             }
           ]
         },

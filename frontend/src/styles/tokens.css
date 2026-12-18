@@ -1,0 +1,51 @@
+/* Tokens de diseño. Los de color apuntan a las variables del tema de
+   PrimeReact (lara-light-blue / lara-dark-blue), que cambian solas al pasar a
+   modo oscuro: los estilos propios usan estos tokens en lugar de colores fijos.
+   Solo la marca (encabezado y menú azul) define su versión oscura acá. */
+:root {
+  --sig-texto: var(--text-color);
+  --sig-texto-suave: var(--text-color-secondary);
+  --sig-superficie: var(--surface-card);
+  --sig-fondo: var(--surface-ground);
+  --sig-fondo-suave: var(--surface-hover);
+  --sig-borde: var(--surface-border);
+  --sig-primario: var(--primary-color);
+  --sig-primario-texto: var(--primary-color-text);
+  --sig-resaltado: var(--highlight-bg);
+  --sig-resaltado-texto: var(--highlight-text-color);
+
+  --sig-marca: #1a365d;
+  --sig-marca-2: #2c5282;
+  --sig-marca-3: #2b6cb0;
+  --sig-marca-texto: #ffffff;
+  /* Títulos en color de marca sobre fondo de página (no sirve --sig-marca, que en oscuro es fondo). */
+  --sig-titulo: #1a365d;
+
+  --sig-exito: #22c55e;
+  --sig-peligro: #ef4444;
+  --sig-aviso: #d97706;
+  --sig-aviso-fondo: #fef3c7;
+
+  --sig-radio: var(--border-radius);
+  --sig-esp-1: 0.25rem;
+  --sig-esp-2: 0.5rem;
+  --sig-esp-3: 0.75rem;
+  --sig-esp-4: 1rem;
+  --sig-esp-5: 1.5rem;
+  --sig-sombra: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-tema='oscuro'] {
+  --sig-marca: #0b1626;
+  --sig-marca-2: #13243d;
+  --sig-marca-3: #1d3a63;
+  --sig-titulo: #93c5fd;
+  --sig-aviso-fondo: #3b2f12;
+  --sig-sombra: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--sig-fondo);
+  color: var(--sig-texto);
+}

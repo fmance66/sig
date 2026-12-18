@@ -1,5 +1,6 @@
 import { Chart } from 'primereact/chart';
 import { formatMonto } from './dashboardUtils';
+import { useColoresGrafico } from '../utils/tema';
 
 // Paleta categórica validada (contraste + CVD) para las 2 series de masa salarial.
 const COLOR_NETO = '#2a78d6';
@@ -9,6 +10,7 @@ const COLOR_BRUTO = '#eb6834';
 // Recibe el `resultado` de GET /api/dashboard?empresa= — lo consumen tanto
 // EmpresaDashboard (panel de la empresa) como SueldosDashboard (dentro del módulo).
 export default function EstadisticasSueldos({ data }) {
+  const colores = useColoresGrafico();
   const { empleados, empleadosPorConvenio, masaSalarial, ultimoPeriodo } = data;
 
   const masaSalarialChart = {
@@ -36,13 +38,16 @@ export default function EstadisticasSueldos({ data }) {
     plugins: {
       legend: {
         position: 'bottom',
-        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: colores.textoSuave },
       },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMonto(ctx.raw)}` } },
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 11 } } },
-      y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b', font: { size: 11 }, callback: v => formatMonto(v) } },
+      x: { grid: { display: false }, ticks: { color: colores.textoSuave, font: { size: 11 } } },
+      y: {
+        grid: { color: colores.grilla },
+        ticks: { color: colores.textoSuave, font: { size: 11 }, callback: v => formatMonto(v) },
+      },
     },
   };
 
@@ -68,10 +73,10 @@ export default function EstadisticasSueldos({ data }) {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 }, autoSkip: false } },
     },
   };
 

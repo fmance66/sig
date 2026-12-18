@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SIG — Sistema Integrado de Gestión</title>
+    <link id="tema" rel="stylesheet" href="/temas/lara-light-blue/theme.css" />
+    <script>
+      // Aplica el último tema usado antes de que cargue React, para que no parpadee.
+      // La preferencia real viene de la sesión (ver utils/tema.js).
+      if (localStorage.getItem('tema') === 'oscuro') {
+        document.getElementById('tema').href = '/temas/lara-dark-blue/theme.css';
+        document.documentElement.dataset.tema = 'oscuro';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

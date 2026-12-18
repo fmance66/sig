@@ -11,7 +11,7 @@ const SIN_EMPRESAS = [];
 
 export default function AppHeader() {
   const { empresa, setEmpresa } = useEmpresa();
-  const { usuario, logout } = useAuth();
+  const { usuario, logout, cambiarTema } = useAuth();
   const [dialogVisible, setDialogVisible] = useState(false);
   const { data: empresas = SIN_EMPRESAS, isLoading: loading } = useEmpresas({
     enabled: dialogVisible,
@@ -85,6 +85,14 @@ export default function AppHeader() {
           <div className="header-usuario">
             <i className="fa-solid fa-circle-user header-usuario-icon" />
             <span className="header-usuario-nombre">{usuario.nombre}</span>
+            <button
+              className="header-empresa-btn"
+              onClick={() => cambiarTema(usuario.tema === 'oscuro' ? 'claro' : 'oscuro')}
+              title={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
+              aria-label={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
+            >
+              <i className={usuario.tema === 'oscuro' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} />
+            </button>
             <button className="header-empresa-btn" onClick={logout} title="Cerrar sesión">
               <i className="fa-solid fa-right-from-bracket" />
             </button>

@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 
 // Nunca se devuelve password_hash por la API.
-const SELECT_COLS = 'id, usuario, nombre, activo, ultimo_login, creado';
+const SELECT_COLS = 'id, usuario, nombre, activo, ultimo_login, creado, tema';
 
 async function list() {
   const { rows } = await pool.query(`SELECT ${SELECT_COLS} FROM sys_usuario ORDER BY usuario`);
@@ -17,7 +17,7 @@ async function getById(id) {
 // Uso interno de auth.login — sí incluye el hash.
 async function getByUsuario(usuario) {
   const { rows } = await pool.query(
-    'SELECT id, usuario, nombre, password_hash, activo FROM sys_usuario WHERE usuario = $1',
+    'SELECT id, usuario, nombre, password_hash, activo, tema FROM sys_usuario WHERE usuario = $1',
     [usuario]
   );
   return rows[0] ?? null;
@@ -61,4 +61,8 @@ async function touchLogin(id) {
   await pool.query('UPDATE sys_usuario SET ultimo_login = now() WHERE id = $1', [id]);
 }
 
-module.exports = { list, getById, getByUsuario, create, update, remove, touchLogin };
+async function setTema(id, tema) {
+  await pool.query('UPDATE sys_usuario SET tema = $1 WHERE id = $2', [tema, id]);
+}
+
+module.exports = { list, getById, getByUsuario, create, update, remove, touchLogin, setTema };

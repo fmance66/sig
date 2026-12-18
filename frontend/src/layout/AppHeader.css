@@ -73,7 +73,7 @@
   width: 30px;
   height: 30px;
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--sig-superficie);
   object-fit: contain;
   padding: 2px;
   flex-shrink: 0;
@@ -169,7 +169,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 1.5rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
   font-size: 0.9rem;
 }
 
@@ -193,16 +193,16 @@
 }
 
 .empresa-item:hover {
-  background: #eff6ff;
+  background: var(--sig-resaltado);
 }
 
 .empresa-item.selected {
-  background: #dbeafe;
+  background: var(--sig-resaltado);
 }
 
 .empresa-item-icon {
   font-size: 1rem;
-  color: #3b82f6;
+  color: var(--sig-primario);
   width: 20px;
   text-align: center;
 }
@@ -217,15 +217,15 @@
 .empresa-item-nombre {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #1e3a5f;
+  color: var(--sig-texto);
 }
 
 .empresa-item-cuit {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
 }
 
 .empresa-item-check {
-  color: #3b82f6;
+  color: var(--sig-primario);
   font-size: 0.85rem;
 }

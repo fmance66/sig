@@ -194,7 +194,7 @@ export default function ListadoAsientosPage() {
       {row.asiento_union && (
         <i
           className="fa-solid fa-link"
-          style={{ marginLeft: '0.4rem', color: '#94a3b8' }}
+          style={{ marginLeft: '0.4rem', color: 'var(--sig-texto-suave)' }}
           title={`Unido a asiento N° ${row.asiento_union}`}
         />
       )}

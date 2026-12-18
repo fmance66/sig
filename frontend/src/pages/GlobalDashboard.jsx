@@ -3,6 +3,7 @@ import { Chart } from 'primereact/chart';
 import { getDashboardGlobal } from '../api/dashboard';
 import { formatMonto } from './dashboardUtils';
 import './DashboardShared.css';
+import { useColoresGrafico } from '../utils/tema';
 
 const COLOR_ACTIVOS = '#2a78d6';
 const COLOR_INACTIVOS = '#c3c2b7';
@@ -12,6 +13,7 @@ const COLOR_COMPROBANTES_IVA = '#eb6834';
 // Estado 1: todavía no hay empresa elegida → panorama de todo el sistema
 // (todas las empresas, todos los módulos con datos).
 export default function GlobalDashboard() {
+  const colores = useColoresGrafico();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -76,17 +78,17 @@ export default function GlobalDashboard() {
     plugins: {
       legend: {
         position: 'bottom',
-        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: colores.textoSuave },
       },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}` } },
     },
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 }, autoSkip: false } },
     },
   };
 
@@ -118,10 +120,10 @@ export default function GlobalDashboard() {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { color: '#64748b', font: { size: 11 }, callback: v => formatMonto(v) },
-        grid: { color: '#e2e8f0' },
+        ticks: { color: colores.textoSuave, font: { size: 11 }, callback: v => formatMonto(v) },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 }, autoSkip: false } },
     },
   };
 
@@ -162,10 +164,10 @@ export default function GlobalDashboard() {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 }, autoSkip: false } },
     },
   };
 
@@ -179,10 +181,10 @@ export default function GlobalDashboard() {
     scales: {
       x: {
         beginAtZero: true,
-        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
-        grid: { color: '#e2e8f0' },
+        ticks: { precision: 0, color: colores.textoSuave, font: { size: 11 } },
+        grid: { color: colores.grilla },
       },
-      y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
+      y: { grid: { display: false }, ticks: { color: colores.texto, font: { size: 11 }, autoSkip: false } },
     },
   };
 

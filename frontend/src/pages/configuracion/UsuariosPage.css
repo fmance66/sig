@@ -5,7 +5,7 @@
 .page-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -13,7 +13,7 @@
 }
 
 .page-title i {
-  color: #3b82f6;
+  color: var(--sig-primario);
 }
 
 .usuarios-password-input {
@@ -31,7 +31,7 @@
   padding-top: 0;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 /* Toolbar, tamaño de tabla, paginador, form-grid/form-field, dialog-footer-btns,

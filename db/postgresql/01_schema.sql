@@ -1025,7 +1025,8 @@ CREATE TABLE IF NOT EXISTS sys_usuario (
     password_hash VARCHAR(60) NOT NULL,
     activo        BOOLEAN NOT NULL DEFAULT TRUE,
     ultimo_login  TIMESTAMP,
-    creado        TIMESTAMP NOT NULL DEFAULT now()
+    creado        TIMESTAMP NOT NULL DEFAULT now(),
+    tema          VARCHAR(10) NOT NULL DEFAULT 'claro' CHECK (tema IN ('claro', 'oscuro'))
 );
 
 CREATE TABLE IF NOT EXISTS sys_usuario_grupo (

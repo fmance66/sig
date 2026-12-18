@@ -616,8 +616,8 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                     style={{
                       fontSize: '0.82rem',
                       fontWeight: 700,
-                      color: '#374151',
-                      borderBottom: '1px solid #e2e8f0',
+                      color: 'var(--sig-texto)',
+                      borderBottom: '1px solid var(--sig-borde)',
                       paddingBottom: '0.3rem',
                     }}
                   >

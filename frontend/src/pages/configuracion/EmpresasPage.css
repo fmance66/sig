@@ -5,7 +5,7 @@
 .page-title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -13,7 +13,7 @@
 }
 
 .page-title i {
-  color: #3b82f6;
+  color: var(--sig-primario);
 }
 
 /* Toolbar, tamaño de tabla, paginador, form-grid/form-field, dialog-footer-btns,
@@ -61,8 +61,8 @@
 
 /* Formulario inline de sucursal */
 .sucursal-form {
-  background: #f8f9fa;
-  border: 1px solid #e2e8f0;
+  background: var(--sig-fondo);
+  border: 1px solid var(--sig-borde);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin-bottom: 0.75rem;
@@ -81,8 +81,8 @@
 }
 
 .sucursal-form-actions .p-button.p-button-text {
-  border: 1px solid #d1d5db;
-  color: #374151;
+  border: 1px solid var(--sig-borde);
+  color: var(--sig-texto);
 }
 
 /* Checkbox inline */
@@ -97,7 +97,7 @@
   padding-top: 0;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
 }
 
 /* .tab-empty-msg: ver styles/global-tables.css */
@@ -105,13 +105,13 @@
 /* Página de copiado de configuración */
 .copiar-config-intro {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
   margin: 0 0 0.9rem;
 }
 
 .copiar-config-status {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
   margin: 0.75rem 0 0;
 }
 
@@ -131,7 +131,7 @@
 .copiar-config-categorias > label {
   font-size: 0.78rem;
   font-weight: 600;
-  color: #374151;
+  color: var(--sig-texto);
   margin-bottom: 0.2rem;
 }
 
@@ -144,14 +144,14 @@
   font-size: 0.7rem;
   font-weight: 600;
   color: #b45309;
-  background: #fef3c7;
+  background: var(--sig-aviso-fondo);
   border-radius: 4px;
   padding: 0.1rem 0.4rem;
 }
 
 .copiar-config-modo-lista {
   font-size: 0.82rem;
-  color: #374151;
+  color: var(--sig-texto);
   padding-left: 1.1rem;
   margin: 0.5rem 0 0;
 }
@@ -171,9 +171,9 @@
 .logo-field-preview {
   width: 64px;
   height: 64px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--sig-borde);
   border-radius: 6px;
-  background: #f8f9fa;
+  background: var(--sig-fondo);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,7 +189,7 @@
 
 .logo-field-preview i {
   font-size: 1.4rem;
-  color: #94a3b8;
+  color: var(--sig-texto-suave);
 }
 
 .logo-field-actions {
@@ -208,6 +208,6 @@
 
 .logo-field-hint {
   font-size: 0.78rem;
-  color: #64748b;
+  color: var(--sig-texto-suave);
   margin: 0;
 }

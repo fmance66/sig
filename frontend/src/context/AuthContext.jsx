@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as api from '../api/auth';
 import { setAuthHandlers } from '../api/client';
 import { useNotificar } from './NotificacionesContext';
+import { aplicarTema } from '../utils/tema';
 
 const AuthContext = createContext(null);
 
@@ -20,6 +21,7 @@ export function AuthProvider({ children }) {
   const aplicarSesion = useCallback(resultado => {
     setUsuario(resultado.usuario);
     setPermisos(resultado.permisos);
+    aplicarTema(resultado.usuario.tema);
     setUltimoUsuarioId(resultado.usuario.id);
   }, []);
 
@@ -78,12 +80,28 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Se aplica enseguida y se guarda en la base; si falla, vuelve al anterior.
+  async function cambiarTema(tema) {
+    const anterior = usuario?.tema ?? 'claro';
+    aplicarTema(tema);
+    setUsuario(u => (u ? { ...u, tema } : u));
+    try {
+      await api.setTema(tema);
+    } catch {
+      aplicarTema(anterior);
+      setUsuario(u => (u ? { ...u, tema: anterior } : u));
+      toast.current?.show({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar el tema' });
+    }
+  }
+
   function hasPermiso(modulo, accion = 'ver') {
     return !!permisos[modulo]?.[accion];
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, ultimoUsuarioId, permisos, loading, login, logout, hasPermiso }}>
+    <AuthContext.Provider
+      value={{ usuario, ultimoUsuarioId, permisos, loading, login, logout, hasPermiso, cambiarTema }}
+    >
       {children}
     </AuthContext.Provider>
   );
