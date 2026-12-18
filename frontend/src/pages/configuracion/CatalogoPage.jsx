@@ -3,14 +3,13 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Dropdown } from 'primereact/dropdown';
-import { Calendar } from 'primereact/calendar';
-import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import BotonVolver from '../../components/BotonVolver';
+import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } from '../../components/form/Campos';
 import { useCatalogo, useGuardarCatalogo, useEliminarCatalogo } from '../../api/catalogo';
 import './CatalogoPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -52,6 +51,15 @@ function serializeForm(form, fields) {
   return out;
 }
 
+const noVacio = mensaje => z.any().refine(v => String(v ?? '').trim() !== '', mensaje);
+
+// El código puede venir numérico al editar: se valida como texto no vacío.
+function esquemaCatalogo(fields) {
+  const forma = { id: noVacio('El código es requerido') };
+  fields.filter(f => f.required).forEach(f => (forma[f.name] = noVacio(`${f.label} es requerido/a`)));
+  return z.looseObject(forma);
+}
+
 function cap(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -78,13 +86,13 @@ export default function CatalogoPage({
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState(() => emptyForm(fields));
+  const form = useForm({ resolver: zodResolver(esquemaCatalogo(fields)), defaultValues: emptyForm(fields) });
   // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
   const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
-    setForm(emptyForm(fields));
+    form.reset(emptyForm(fields));
     setEditMode(false);
     setDialogVisible(true);
   }
@@ -95,32 +103,14 @@ export default function CatalogoPage({
       if (f.type === 'date') next[f.name] = toDateInput(row[f.name]);
       else next[f.name] = row[f.name] ?? emptyValue(f);
     });
-    setForm(next);
+    form.reset(next);
     setEditMode(true);
     setDialogVisible(true);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  function handleSelectChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  function handleSave() {
-    if (!editMode && !form.id.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
-      return;
-    }
-    const missing = fields.find(f => f.required && !String(form[f.name] ?? '').trim());
-    if (missing) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: `${missing.label} es requerido/a` });
-      return;
-    }
+  const handleSave = form.handleSubmit(values =>
     guardar.mutate(
-      { id: editMode ? form.id : null, data: serializeForm(form, fields) },
+      { id: editMode ? values.id : null, data: serializeForm(values, fields) },
       {
         onSuccess: () => {
           const accion = editMode ? 'actualizado/a' : 'creado/a';
@@ -132,8 +122,8 @@ export default function CatalogoPage({
           toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
         },
       },
-    );
-  }
+    ),
+  );
 
   function handleDelete(row) {
     confirmDialog({
@@ -188,61 +178,16 @@ export default function CatalogoPage({
   );
 
   function renderField(f) {
-    return (
-      <div
-        key={f.name}
-        className={`form-field${f.full ? ' form-field--full' : ''}${f.type === 'checkbox' ? ' form-field--checkbox' : ''}`}
-        style={f.span ? { gridColumn: `span ${f.span}` } : undefined}
-      >
-        {f.type === 'checkbox' ? (
-          <label className="checkbox-label">
-            <Checkbox checked={!!form[f.name]} onChange={e => handleSelectChange(f.name, e.checked)} />
-            {f.label}
-          </label>
-        ) : (
-          <label>
-            {f.label} {f.required && <span className="required">*</span>}
-          </label>
-        )}
-        {f.type === 'select' ? (
-          <Dropdown
-            value={form[f.name]}
-            options={f.options}
-            onChange={e => handleSelectChange(f.name, e.value)}
-            placeholder="Seleccionar..."
-            showClear
-          />
-        ) : f.type === 'date' ? (
-          <Calendar
-            value={form[f.name]}
-            onChange={e => handleSelectChange(f.name, e.value)}
-            dateFormat="dd/mm/yy"
-            showIcon
-            showButtonBar
-          />
-        ) : f.type === 'textarea' ? (
-          <InputTextarea name={f.name} value={form[f.name] ?? ''} onChange={handleChange} rows={3} autoResize />
-        ) : f.type === 'checkbox' ? null : (
-          <InputText
-            name={f.name}
-            value={form[f.name] ?? ''}
-            onChange={handleChange}
-            type={f.type === 'number' ? 'number' : 'text'}
-            placeholder={f.placeholder}
-          />
-        )}
-      </div>
-    );
+    const comunes = { key: f.name, name: f.name, label: f.label, full: f.full, span: f.span };
+    if (f.type === 'checkbox') return <CampoCheckbox {...comunes} />;
+    const props = { ...comunes, required: f.required };
+    if (f.type === 'select') return <CampoSelect {...props} options={f.options} showClear />;
+    if (f.type === 'date') return <CampoFecha {...props} />;
+    if (f.type === 'textarea') return <CampoTextarea {...props} />;
+    return <CampoTexto {...props} type={f.type === 'number' ? 'number' : 'text'} placeholder={f.placeholder} />;
   }
 
-  const idField = (
-    <div className="form-field" style={idSpan ? { gridColumn: `span ${idSpan}` } : undefined}>
-      <label>
-        {idLabel} {!editMode && <span className="required">*</span>}
-      </label>
-      <InputText name="id" value={form.id} onChange={handleChange} disabled={editMode} />
-    </div>
-  );
+  const idField = <CampoTexto name="id" label={idLabel} required={!editMode} disabled={editMode} span={idSpan} />;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -304,19 +249,21 @@ export default function CatalogoPage({
         draggable={false}
         resizable={false}
       >
-        <div className="form-grid">
-          {idSpan ? (
-            <div className="form-row-12">
-              {idFirst && idField}
-              {fields[0] && renderField({ ...fields[0], span: 12 - idSpan })}
-              {!idFirst && idField}
-            </div>
-          ) : (
-            idFirst && idField
-          )}
-          {(idSpan ? fields.slice(1) : fields).map(f => renderField(f))}
-          {!idFirst && !idSpan && idField}
-        </div>
+        <FormProvider {...form}>
+          <form className="form-grid" onSubmit={handleSave}>
+            {idSpan ? (
+              <div className="form-row-12">
+                {idFirst && idField}
+                {fields[0] && renderField({ ...fields[0], span: 12 - idSpan })}
+                {!idFirst && idField}
+              </div>
+            ) : (
+              idFirst && idField
+            )}
+            {(idSpan ? fields.slice(1) : fields).map(f => renderField(f))}
+            {!idFirst && !idSpan && idField}
+          </form>
+        </FormProvider>
       </Dialog>
     </div>
   );

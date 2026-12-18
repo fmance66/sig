@@ -22,6 +22,10 @@ test('alta, modificación y baja de un convenio', async ({ page }) => {
   }
 
   await page.getByRole('button', { name: 'Agregar convenio' }).click();
+  await dialogo.getByRole('button', { name: 'Aceptar' }).click();
+  await expect(dialogo.locator('.form-field-error', { hasText: 'El código es requerido' })).toBeVisible();
+  await expect(dialogo.locator('input[name="id"]')).toHaveClass(/p-invalid/);
+
   await dialogo.locator('input[name="id"]').fill(CODIGO);
   await dialogo.locator('input[name="descripcion"]').fill('Convenio de prueba');
   await dialogo.getByRole('button', { name: 'Aceptar' }).click();
