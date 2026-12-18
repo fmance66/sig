@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -177,7 +177,7 @@ export default function CatalogoPage({
   );
 
   function renderField(f) {
-    const comunes = { key: f.name, name: f.name, label: f.label, full: f.full, span: f.span };
+    const comunes = { name: f.name, label: f.label, full: f.full, span: f.span };
     if (f.type === 'checkbox') return <CampoCheckbox {...comunes} envuelto />;
     const props = { ...comunes, required: f.required };
     if (f.type === 'select') return <CampoSelect {...props} options={f.options} showClear />;
@@ -259,7 +259,9 @@ export default function CatalogoPage({
             ) : (
               idFirst && idField
             )}
-            {(idSpan ? fields.slice(1) : fields).map(f => renderField(f))}
+            {(idSpan ? fields.slice(1) : fields).map(f => (
+              <Fragment key={f.name}>{renderField(f)}</Fragment>
+            ))}
             {!idFirst && !idSpan && idField}
           </form>
         </FormProvider>

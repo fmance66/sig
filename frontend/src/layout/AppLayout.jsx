@@ -23,7 +23,7 @@ export default function AppLayout() {
   const { hasPermiso } = useAuth();
   const location = useLocation();
   const [buscadorVisible, setBuscadorVisible] = useState(false);
-  const pantallaActual = pantallaDeRuta(location.pathname);
+  const pantallaActual = pantallaDeRuta(location.pathname + location.search);
 
   useEffect(() => {
     function handleKeyDown(e) {

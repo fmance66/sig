@@ -11,7 +11,9 @@ function contieneRuta(item, pathname) {
 
 function Arbol({ items, nivel, prefijo, abiertos, alternar }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  // Algunas entradas se distinguen solo por la query (?estado=inactivo).
+  const { pathname: path, search } = useLocation();
+  const pathname = path + search;
   const { hasPermiso } = useAuth();
 
   return (
