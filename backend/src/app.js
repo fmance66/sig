@@ -6,6 +6,7 @@ const cors = require('cors');
 const session = require('express-session');
 const pgSessionFactory = require('connect-pg-simple');
 const pool = require('./config/db');
+const dbNoDisponible = require('./middleware/dbNoDisponible');
 
 const app = express();
 const PgSession = pgSessionFactory(session);
@@ -16,6 +17,7 @@ if (isProd) app.set('trust proxy', 1);
 
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000', credentials: true }));
 app.use(express.json());
+app.use(dbNoDisponible.interceptarRespuesta);
 app.use(session({
   store: new PgSession({ pool, tableName: 'sys_sesion', createTableIfMissing: false }),
   secret: process.env.SESSION_SECRET,
@@ -32,6 +34,7 @@ app.use(session({
 }));
 
 app.use('/api', require('./routes'));
+app.use(dbNoDisponible.manejarError);
 
 // Solo aplica al modo "todo en un proceso" (instalación local con Docker, ver deploy/README.md).
 // En Render el frontend se despliega aparte (Vercel) y este build no existe.

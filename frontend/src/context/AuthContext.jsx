@@ -10,6 +10,7 @@ export function AuthProvider({ children }) {
   const [permisos, setPermisos] = useState({});
   const [loading, setLoading] = useState(true);
   const toast = useRef(null);
+  const ultimoAvisoDb = useRef(0);
 
   const aplicarSesion = useCallback((resultado) => {
     setUsuario(resultado.usuario);
@@ -37,6 +38,16 @@ export function AuthProvider({ children }) {
         severity: 'warn', summary: 'Sin permiso',
         detail: mensaje || 'No tiene permiso para realizar esta acción',
       }),
+      onDbNoDisponible: (mensaje) => {
+        // Una pantalla dispara varios requests juntos: un solo aviso por tanda.
+        const ahora = Date.now();
+        if (ahora - ultimoAvisoDb.current < 15000) return;
+        ultimoAvisoDb.current = ahora;
+        toast.current?.show({
+          severity: 'error', summary: 'Base de datos no disponible',
+          detail: mensaje, life: 15000,
+        });
+      },
     });
     return () => setAuthHandlers({});
   }, [limpiarSesion]);

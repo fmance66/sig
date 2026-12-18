@@ -13,9 +13,11 @@ const client = axios.create({
 // importar AuthContext (evitaría un ciclo de imports).
 let onUnauthorized = null;
 let onForbidden = null;
+let onDbNoDisponible = null;
 export function setAuthHandlers(handlers) {
   onUnauthorized = handlers.onUnauthorized ?? null;
   onForbidden = handlers.onForbidden ?? null;
+  onDbNoDisponible = handlers.onDbNoDisponible ?? null;
 }
 
 client.interceptors.response.use(
@@ -27,6 +29,9 @@ client.interceptors.response.use(
       onUnauthorized?.();
     } else if (status === 403) {
       onForbidden?.(err.response?.data?.mensaje);
+    } else if (status === 503 && err.response?.data?.codigo === 'DB_NO_DISPONIBLE' && !url.includes('/auth/login')) {
+      // Login ya muestra el mensaje en su propio formulario.
+      onDbNoDisponible?.(err.response.data.mensaje);
     }
     return Promise.reject(err);
   }
