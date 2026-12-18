@@ -1,15 +1,15 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import * as api from '../../../api/lsd';
 import BotonVolver from '../../../components/BotonVolver';
 import './LsdConceptosPage.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 export default function LsdConceptosPage() {
   const { empresa } = useEmpresa();
   const [generando, setGenerando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   async function handleGenerar() {
     setGenerando(true);
@@ -36,7 +36,6 @@ export default function LsdConceptosPage() {
 
   return (
     <div className="page-lsd-conceptos">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

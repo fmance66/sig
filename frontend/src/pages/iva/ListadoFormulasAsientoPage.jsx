@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/formulaAsiento';
 import * as cuentasApi from '../../api/cuentas';
@@ -14,6 +13,7 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import FormulaAsientoDialog, { GRUPO_LABELS } from './FormulaAsientoDialog';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 export default function ListadoFormulasAsientoPage() {
   const { empresa } = useEmpresa();
@@ -28,7 +28,7 @@ export default function ListadoFormulasAsientoPage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [modeloEditando, setModeloEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -128,9 +128,6 @@ export default function ListadoFormulasAsientoPage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

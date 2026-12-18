@@ -1,14 +1,14 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/historial';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const EMPTY_FILTRO = { campo: '' };
 
@@ -18,7 +18,7 @@ export default function EliminarHistorialesPage() {
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
   const [eliminando, setEliminando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -79,8 +79,6 @@ export default function EliminarHistorialesPage() {
 
   return (
     <div className="page-novedades">
-      <Toast ref={toast} />
-      <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

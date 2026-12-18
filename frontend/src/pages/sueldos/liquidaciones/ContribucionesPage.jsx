@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import * as api from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -23,7 +23,7 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
   const [detallePorRecibo, setDetallePorRecibo] = useState({});
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) buscar();
@@ -100,7 +100,6 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
 
   return (
     <div className="page-liquidaciones">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

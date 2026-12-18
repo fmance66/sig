@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
-import { Toast } from 'primereact/toast';
 import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   '$' +
@@ -20,7 +20,7 @@ export default function InformeDeclaracionJuradaIvaPage() {
   const [periodo, setPeriodo] = useState(null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -70,8 +70,6 @@ export default function InformeDeclaracionJuradaIvaPage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

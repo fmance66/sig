@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaTiposComprobante';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import TipoComprobanteDialog from './TipoComprobanteDialog';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 export default function TipoComprobantePage() {
   const { empresa } = useEmpresa();
@@ -19,7 +19,7 @@ export default function TipoComprobantePage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -111,9 +111,6 @@ export default function TipoComprobantePage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

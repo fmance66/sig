@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/backup';
 import BotonVolver from '../../components/BotonVolver';
 import './CopiaSeguridadPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 function timestamp() {
   const d = new Date();
@@ -19,7 +19,7 @@ export default function CopiaSeguridadPage() {
   const [confirmado, setConfirmado] = useState(false);
   const [restaurando, setRestaurando] = useState(false);
   const fileInputRef = useRef(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   async function handleGenerar() {
     setGenerando(true);
@@ -82,8 +82,6 @@ export default function CopiaSeguridadPage() {
 
   return (
     <div className="page-backup">
-      <Toast ref={toast} />
-      <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -4,7 +4,7 @@ import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { toIsoDate } from '../../utils/dates';
 import * as api from '../../api/novedades';
 
@@ -117,8 +117,6 @@ export default function NovedadesTab({ empleadoId, toast }) {
 
   return (
     <div className="sub-tab">
-      <ConfirmDialog />
-
       {showForm && (
         <div className="sub-form">
           <div className="form-grid">

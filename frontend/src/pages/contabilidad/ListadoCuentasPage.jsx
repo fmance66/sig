@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/cuentas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const SI_NO = v => (v ? 'Sí' : 'No');
 
@@ -21,7 +21,7 @@ export default function ListadoCuentasPage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -109,9 +109,6 @@ export default function ListadoCuentasPage() {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

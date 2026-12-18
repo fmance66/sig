@@ -1,13 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import * as api from '../../api/grupos';
 import BotonVolver from '../../components/BotonVolver';
 import './PermisosPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const MODULO_LABELS = { sueldos: 'Sueldos', configuracion: 'Configuración', seguridad: 'Seguridad' };
 
@@ -17,7 +17,7 @@ export default function PermisosPage() {
   const [permisos, setPermisos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     api
@@ -65,7 +65,6 @@ export default function PermisosPage() {
 
   return (
     <div className="page-permisos">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

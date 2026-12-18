@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,13 +7,13 @@ import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaImpuestos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const TIPO_OPTIONS = [
   { label: 'Neto', value: 'NETO' },
@@ -73,7 +73,7 @@ export default function ImpuestosPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -244,9 +244,6 @@ export default function ImpuestosPage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

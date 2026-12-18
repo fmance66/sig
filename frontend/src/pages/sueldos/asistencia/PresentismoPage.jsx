@@ -1,18 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import * as empleadosApi from '../../../api/empleados';
 import * as api from '../../../api/presentismo';
 import { toDate, toIsoDate, toTimeDate, toIsoTime } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const TIPO_OPTIONS = [
   { label: 'Entrada', value: 'ENTRADA' },
@@ -32,7 +32,7 @@ export default function PresentismoPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -191,9 +191,6 @@ export default function PresentismoPage() {
 
   return (
     <div className="page-novedades">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

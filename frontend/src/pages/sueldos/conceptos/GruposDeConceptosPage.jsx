@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import * as api from '../../../api/gruposDeConceptos';
@@ -14,6 +13,7 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 import ConceptosDeGrupoTab from './ConceptosDeGrupoTab';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
@@ -30,7 +30,7 @@ export default function GruposDeConceptosPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const [expandedRows, setExpandedRows] = useState(null);
   const [conceptosPorGrupo, setConceptosPorGrupo] = useState({});
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -199,9 +199,6 @@ export default function GruposDeConceptosPage() {
 
   return (
     <div className="page-conceptos">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

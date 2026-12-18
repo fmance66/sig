@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
 import * as ejerciciosApi from '../../api/ejercicios';
 import * as cuentasApi from '../../api/cuentas';
@@ -12,6 +11,7 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -33,7 +33,7 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
   const [movimientosPorAsiento, setMovimientosPorAsiento] = useState({});
   const [dialogVisible, setDialogVisible] = useState(false);
   const [asientoEditando, setAsientoEditando] = useState(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -170,9 +170,6 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import { informesPersonalizados, getCamposDisponibles } from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const TABLA_OPTIONS = ['RECIBO', 'RECIBO_CONCEPTO', 'EMPLEADO', 'FAMILIAR'].map(v => ({ label: v, value: v }));
 const AGRUPACION_OPTIONS = [
@@ -48,7 +48,7 @@ export default function DisenoInformesPersonalizadosPage() {
   const [campoForm, setCampoForm] = useState(EMPTY_CAMPO);
   const [savingCampo, setSavingCampo] = useState(false);
 
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -279,9 +279,6 @@ export default function DisenoInformesPersonalizadosPage() {
 
   return (
     <div className="page-informes">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -34,12 +34,18 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 - ESLint (con `eslint-plugin-react-hooks`) y Prettier, más los scripts `lint` y `format`.
 - Pruebas de humo con Playwright: login, elegir empresa, ABM de un catálogo, liquidar y ver un recibo, alta de un comprobante IVA.
 - Se considera terminada cuando `npm run lint` corre sin errores nuevos y las pruebas de humo pasan.
+- **Hecho.** Las pruebas de recibos e IVA quedaron de solo lectura (no liquidan ni guardan) porque corren contra la base real. Ver `frontend/e2e/README.md`.
 
 ### Fase 1 — Mejoras rápidas transversales
 - Font Awesome instalado como paquete npm (`@fortawesome/fontawesome-free`) en lugar del CDN.
 - `React.lazy` + `Suspense` por módulo (Sueldos, IVA, Contabilidad, Configuración, Informes).
 - Un solo `Toast` y un solo `ConfirmDialog` globales, con los hooks `useNotificar()` y `useConfirmar()`, y quitar los locales a medida que se tocan las páginas.
 - Se considera terminada cuando la app funciona sin internet y el paquete inicial pesa bastante menos (medir con `vite build`, antes y después).
+- **Hecho**, con estas diferencias:
+  - Font Awesome: solo se importa el estilo `solid`, que es el único que usa la app.
+  - Carga diferida **por página** (110 páginas), no por módulo. `Home`, `Login` y el layout se cargan al inicio. Si una pestaña abierta pide archivos de una versión vieja, la app se recarga sola (`vite:preloadError`, como mucho una vez por minuto).
+  - Avisos: se migraron los 93 `Toast` y los 57 `ConfirmDialog` de una sola vez, con un script, en lugar de hacerlo de a poco. `useNotificar()` devuelve el ref del `Toast` global, así que las llamadas `toast.current.show(...)` quedaron igual. No hizo falta `useConfirmar()`: `confirmDialog()` de PrimeReact ya es global.
+  - Paquete inicial: **1,6 MB → 537 KB** de JS (**389 → 159 KB** comprimido).
 
 ### Fase 2 — Datos con TanStack Query
 - `QueryClientProvider` en `main.jsx`, con la empresa activa dentro de las query keys (`['convenios', empresaId]`) para respetar el filtro por empresa.

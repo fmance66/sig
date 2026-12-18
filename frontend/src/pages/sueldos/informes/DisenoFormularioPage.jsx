@@ -7,12 +7,12 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { ColorPicker } from 'primereact/colorpicker';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const ORIENTACION_OPTIONS = [
   { label: 'Vertical', value: 'VERTICAL' },
@@ -134,7 +134,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   const [editParamMode, setEditParamMode] = useState(false);
   const [editParamKey, setEditParamKey] = useState(null);
 
-  const toast = useRef(null);
+  const toast = useNotificar();
   const paramFormRef = useRef(null);
 
   useEffect(() => {
@@ -454,9 +454,6 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
 
   return (
     <div className="page-informes">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

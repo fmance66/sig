@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { RadioButton } from 'primereact/radiobutton';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -25,7 +25,7 @@ export default function EliminacionMasivaPage() {
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
   const [eliminando, setEliminando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     setRegistros([]);
@@ -107,8 +107,6 @@ export default function EliminacionMasivaPage() {
 
   return (
     <div className="page-liquidaciones">
-      <Toast ref={toast} />
-      <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

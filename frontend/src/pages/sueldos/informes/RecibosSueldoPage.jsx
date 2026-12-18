@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import InformeFiltro, { FILTRO_VACIO } from './InformeFiltro';
 import RecibosConceptosTable from './RecibosConceptosTable';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 export default function RecibosSueldoPage() {
   const { empresa } = useEmpresa();
@@ -14,7 +14,7 @@ export default function RecibosSueldoPage() {
   const [recibos, setRecibos] = useState([]);
   const [seleccion, setSeleccion] = useState([]);
   const [loading, setLoading] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     setRecibos([]);
@@ -51,7 +51,6 @@ export default function RecibosSueldoPage() {
 
   return (
     <div className="page-informes">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

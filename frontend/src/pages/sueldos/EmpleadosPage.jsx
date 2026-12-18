@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -9,8 +9,7 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BuscadorTabla from '../../components/BuscadorTabla';
@@ -22,6 +21,7 @@ import HistorialTab from './HistorialTab';
 import ConceptosTab from './ConceptosTab';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpleadosPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const ESTADO_OPTIONS = [
   { label: 'Activo', value: 'activo' },
@@ -143,7 +143,7 @@ export default function EmpleadosPage() {
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -382,9 +382,6 @@ export default function EmpleadosPage() {
 
   return (
     <div className="page-empleados">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

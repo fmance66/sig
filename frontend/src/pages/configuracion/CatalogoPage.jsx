@@ -8,12 +8,12 @@ import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import BotonVolver from '../../components/BotonVolver';
 import { createCatalogoApi } from '../../api/catalogo';
 import './CatalogoPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 function emptyForm(fields) {
   const form = { id: '' };
@@ -78,7 +78,7 @@ export default function CatalogoPage({
   const [form, setForm] = useState(() => emptyForm(fields));
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -282,9 +282,6 @@ export default function CatalogoPage({
 
   return (
     <div className="page-catalogo">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="catalogo-page-title">

@@ -1,17 +1,17 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { InputText } from 'primereact/inputtext';
-import { Toast } from 'primereact/toast';
 import { createCatalogoApi } from '../../../api/catalogo';
 import * as api from '../../../api/novedadesAutomaticas';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const tiposApi = createCatalogoApi('/tipos-novedad');
 const EMPTY_FILTRO = { legajo: '', convenio: '', grupo: '', categoria: '', estado: '', provincia: '' };
@@ -27,7 +27,7 @@ export default function NovedadesAutomaticasPage() {
   const [seleccionados, setSeleccionados] = useState([]);
   const [loading, setLoading] = useState(false);
   const [generando, setGenerando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     tiposApi
@@ -104,7 +104,6 @@ export default function NovedadesAutomaticasPage() {
 
   return (
     <div className="page-novedades">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

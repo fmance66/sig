@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
-import { Toast } from 'primereact/toast';
 import * as api from '../../api/informesContables';
 import * as ejerciciosApi from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -28,7 +28,7 @@ export default function InformeLibroDiarioAcumuladoPage() {
   const [grupos, setGrupos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -90,8 +90,6 @@ export default function InformeLibroDiarioAcumuladoPage() {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

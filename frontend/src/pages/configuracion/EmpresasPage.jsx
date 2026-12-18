@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import SucursalesTab from './SucursalesTab';
 import MailTab from './MailTab';
@@ -14,6 +13,7 @@ import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const EMPTY_FORM = {
   razon_social: '',
@@ -49,7 +49,7 @@ export default function EmpresasPage() {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -202,9 +202,6 @@ export default function EmpresasPage() {
 
   return (
     <div className="page-empresas">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

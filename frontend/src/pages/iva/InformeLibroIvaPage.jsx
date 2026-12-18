@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
-import { Toast } from 'primereact/toast';
 import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -27,7 +27,7 @@ export default function InformeLibroIvaPage() {
   const [periodo, setPeriodo] = useState(null);
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -67,8 +67,6 @@ export default function InformeLibroIvaPage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

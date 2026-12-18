@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
-import { Toast } from 'primereact/toast';
 import * as api from '../api/auth';
 import { setAuthHandlers } from '../api/client';
+import { useNotificar } from './NotificacionesContext';
 
 const AuthContext = createContext(null);
 
@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
   // Sobrevive a un 401 (para volver a la misma pantalla si reingresa el mismo
   // usuario) pero no a un logout explícito.
   const [ultimoUsuarioId, setUltimoUsuarioId] = useState(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
   const ultimoAviso = useRef(0);
 
   const aplicarSesion = useCallback(resultado => {
@@ -80,7 +80,6 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{ usuario, ultimoUsuarioId, permisos, loading, login, logout, hasPermiso }}>
-      <Toast ref={toast} />
       {children}
     </AuthContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -6,14 +6,14 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { createCatalogoApi } from '../../../api/catalogo';
 import * as empleadosApi from '../../../api/empleados';
 import * as api from '../../../api/novedades';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const tiposApi = createCatalogoApi('/tipos-novedad');
 const EMPTY_FORM = { tipo_novedad: null, fecha: null, empleado: null, value: '' };
@@ -27,7 +27,7 @@ export default function NovedadesSecuencialesPage() {
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa)
@@ -221,8 +221,6 @@ export default function NovedadesSecuencialesPage() {
 
   return (
     <div className="page-novedades">
-      <Toast ref={toast} />
-      <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

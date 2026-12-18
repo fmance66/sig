@@ -5,7 +5,7 @@ import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { toIsoDate } from '../../utils/dates';
 import * as api from '../../api/conceptos';
 
@@ -161,8 +161,6 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
 
   return (
     <div className="sub-tab">
-      <ConfirmDialog />
-
       <div className="form-section-title">Conceptos Grupales</div>
       <DataTable
         value={grupales}

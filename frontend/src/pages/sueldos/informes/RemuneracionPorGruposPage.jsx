@@ -1,14 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Dropdown } from 'primereact/dropdown';
-import { Toast } from 'primereact/toast';
 import InformeFiltro, { FILTRO_VACIO } from './InformeFiltro';
 import { AGRUPADO_POR_OPTIONS } from './dimensiones';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -23,7 +23,7 @@ export default function RemuneracionPorGruposPage() {
   const [totales, setTotales] = useState(null);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     setGrupos([]);
@@ -70,7 +70,6 @@ export default function RemuneracionPorGruposPage() {
 
   return (
     <div className="page-informes">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPersonas';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import PersonaDialog from './PersonaDialog';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 // Compartido por "Proveedor"/"Listado de Proveedores" (modulo COMPRA) y
 // "Cliente"/"Listado de Clientes" (modulo VENTA) — mismo componente, textos
@@ -26,7 +26,7 @@ export default function ListadoPersonasPage({ modulo }) {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -118,9 +118,6 @@ export default function ListadoPersonasPage({ modulo }) {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

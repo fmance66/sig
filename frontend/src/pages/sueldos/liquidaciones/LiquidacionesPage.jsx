@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -7,14 +7,14 @@ import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import * as api from '../../../api/liquidaciones';
 import { toDate, toIsoDate } from '../../../utils/dates';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const TIPO_OPTIONS = [
   'MENSUAL',
@@ -88,7 +88,7 @@ export default function LiquidacionesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -265,9 +265,6 @@ export default function LiquidacionesPage() {
 
   return (
     <div className="page-liquidaciones">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

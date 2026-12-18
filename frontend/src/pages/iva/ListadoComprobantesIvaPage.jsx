@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
-import { Toast } from 'primereact/toast';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaComprobantes';
 import * as periodosApi from '../../api/ivaPeriodos';
@@ -14,6 +13,7 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import ComprobanteDialog from './ComprobanteDialog';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -38,7 +38,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
   const [visibleCount, setVisibleCount] = useState(0);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [comprobanteRef, setComprobanteRef] = useState(null);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -131,8 +131,6 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

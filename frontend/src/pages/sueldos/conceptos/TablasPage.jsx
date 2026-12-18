@@ -1,16 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { toIsoDate } from '../../../utils/dates';
 import * as api from '../../../api/tiposTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const N_COLUMNAS = 9;
 
@@ -42,7 +42,7 @@ export default function TablasPage() {
   const [showForm, setShowForm] = useState(false);
   const [valores, setValores] = useState({});
   const [saving, setSaving] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   const tablaSeleccionada = tablas.find(t => t.id === tablaId) ?? null;
   const columnas = columnasDefinidas(tablaSeleccionada);
@@ -138,9 +138,6 @@ export default function TablasPage() {
 
   return (
     <div className="page-conceptos">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -6,7 +6,6 @@ import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { Toast } from 'primereact/toast';
 import * as api from '../../../api/liquidaciones';
 import { getConceptos } from '../../../api/conceptos';
 import FiltroTexto from './FiltroTexto';
@@ -14,6 +13,7 @@ import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -28,7 +28,7 @@ export default function RecibosRecalculadosPage() {
   const [recibos, setRecibos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [recalculando, setRecalculando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   const [conceptosCatalogo, setConceptosCatalogo] = useState([]);
   const [conceptoForm, setConceptoForm] = useState({ concepto: null, unidad_manual: '', importe_manual: '' });
@@ -184,7 +184,6 @@ export default function RecibosRecalculadosPage() {
 
   return (
     <div className="page-liquidaciones page-recibos-recalculados">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Calendar } from 'primereact/calendar';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/historialEmpleado';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const EMPTY_FILTRO = { empleado: '', campo: '' };
 
@@ -20,7 +20,7 @@ export default function EliminarHistorialesEmpleadoPage() {
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
   const [eliminando, setEliminando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     setRegistros([]);
@@ -94,8 +94,6 @@ export default function EliminarHistorialesEmpleadoPage() {
 
   return (
     <div className="page-novedades">
-      <Toast ref={toast} />
-      <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { informesPersonalizados, ejecutarInformePersonalizado } from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './informes.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 export default function InformesPersonalizadosPage() {
   const { empresa } = useEmpresa();
@@ -19,7 +19,7 @@ export default function InformesPersonalizadosPage() {
   const [periodo, setPeriodo] = useState('');
   const [resultado, setResultado] = useState({ columnas: [], filas: [] });
   const [loading, setLoading] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     informesPersonalizados
@@ -53,7 +53,6 @@ export default function InformesPersonalizadosPage() {
 
   return (
     <div className="page-informes">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

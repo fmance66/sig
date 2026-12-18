@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -9,8 +9,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
 import { getConceptos } from '../../../api/conceptos';
 import { getEmpleados } from '../../../api/empleados';
@@ -20,6 +19,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -235,7 +235,7 @@ export default function ReciboEmpleadoPage() {
   const [nuevoEmpleado, setNuevoEmpleado] = useState(null);
   const [creando, setCreando] = useState(false);
 
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   const load = useCallback(async () => {
     if (isNew) return;
@@ -342,7 +342,6 @@ export default function ReciboEmpleadoPage() {
   if (isNew) {
     return (
       <div className="page-liquidaciones">
-        <Toast ref={toast} />
         <div className="page-header-row">
           <BotonVolver />
           <h2 className="page-title">
@@ -392,7 +391,6 @@ export default function ReciboEmpleadoPage() {
   if (loadError && !bundle) {
     return (
       <div className="page-liquidaciones">
-        <Toast ref={toast} />
         <p>No se pudo cargar el recibo.</p>
       </div>
     );
@@ -405,7 +403,6 @@ export default function ReciboEmpleadoPage() {
   if (!bundle) {
     return (
       <div className="page-liquidaciones">
-        <Toast ref={toast} />
         <p>Cargando recibo...</p>
       </div>
     );
@@ -417,9 +414,6 @@ export default function ReciboEmpleadoPage() {
 
   return (
     <div className="page-liquidaciones">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

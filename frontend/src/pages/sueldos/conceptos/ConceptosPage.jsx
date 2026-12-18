@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,8 +7,7 @@ import { InputText } from 'primereact/inputtext';
 import { InputTextarea } from 'primereact/inputtextarea';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import * as api from '../../../api/conceptos';
@@ -16,6 +15,7 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 import ConceptoClasesTab from './ConceptoClasesTab';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const COLUMNA_OPTIONS = [
   { label: 'Remunerativo', value: 'REMUNERATIVO' },
@@ -118,7 +118,7 @@ export default function ConceptosPage() {
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -346,9 +346,6 @@ export default function ConceptosPage() {
 
   return (
     <div className="page-conceptos">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

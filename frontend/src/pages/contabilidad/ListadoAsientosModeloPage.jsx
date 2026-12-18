@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/asientoModelo';
 import * as cuentasApi from '../../api/cuentas';
@@ -11,6 +10,7 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import AsientoModeloDialog from './AsientoModeloDialog';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 export default function ListadoAsientosModeloPage() {
   const { empresa } = useEmpresa();
@@ -21,7 +21,7 @@ export default function ListadoAsientosModeloPage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [modeloEditando, setModeloEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -116,9 +116,6 @@ export default function ListadoAsientosModeloPage() {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

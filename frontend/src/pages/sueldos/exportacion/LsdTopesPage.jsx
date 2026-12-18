@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Calendar } from 'primereact/calendar';
 import { InputNumber } from 'primereact/inputnumber';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
-import { Toast } from 'primereact/toast';
 import * as api from '../../../api/lsd';
 import BotonVolver from '../../../components/BotonVolver';
 import './LsdTopesPage.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 function pad(n) {
   return String(n).padStart(2, '0');
@@ -30,7 +30,7 @@ export default function LsdTopesPage() {
   const [editado, setEditado] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [guardando, setGuardando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   const periodo = periodoDe(fecha);
 
@@ -102,7 +102,6 @@ export default function LsdTopesPage() {
 
   return (
     <div className="page-lsd-topes">
-      <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

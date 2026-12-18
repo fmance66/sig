@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,7 +7,6 @@ import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
 import { MultiSelect } from 'primereact/multiselect';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { Toast } from 'primereact/toast';
 import * as ejerciciosApi from '../../api/ejercicios';
 import * as cuentasApi from '../../api/cuentas';
 import { previewAjusteInflacion, generarAjusteInflacion } from '../../api/ajusteInflacion';
@@ -15,6 +14,7 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -52,7 +52,7 @@ export default function AjusteInflacionPage() {
   const [resultado, setResultado] = useState(null);
   const [calculando, setCalculando] = useState(false);
   const [generando, setGenerando] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -172,8 +172,6 @@ export default function AjusteInflacionPage() {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

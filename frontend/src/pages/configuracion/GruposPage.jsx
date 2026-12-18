@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,12 +7,12 @@ import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Checkbox } from 'primereact/checkbox';
 import { TabView, TabPanel } from 'primereact/tabview';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/grupos';
 import BotonVolver from '../../components/BotonVolver';
 import './GruposPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const EMPTY_FORM = { id: null, nombre: '', descripcion: '', orden: null };
 
@@ -29,7 +29,7 @@ export default function GruposPage() {
   const [usuariosGrupo, setUsuariosGrupo] = useState([]);
   const [loadingUsuarios, setLoadingUsuarios] = useState(false);
   const [savingUsuarios, setSavingUsuarios] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -195,9 +195,6 @@ export default function GruposPage() {
 
   return (
     <div className="page-grupos">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { Toast } from 'primereact/toast';
 import * as api from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const CATEGORIAS = [
   { clave: 'conceptos', label: 'Conceptos (fórmulas, aportes y asignaciones automáticas)' },
@@ -30,7 +30,7 @@ export default function CopiarConfiguracionPage() {
   const [checking, setChecking] = useState(false);
   const [copiando, setCopiando] = useState(false);
   const [modoDialogVisible, setModoDialogVisible] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     api
@@ -102,8 +102,6 @@ export default function CopiarConfiguracionPage() {
 
   return (
     <div className="page-empresas">
-      <Toast ref={toast} />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

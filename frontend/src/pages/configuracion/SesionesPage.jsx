@@ -1,20 +1,20 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/sesiones';
 import BotonVolver from '../../components/BotonVolver';
 import './SesionesPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const fechaTemplate = v => (v ? new Date(v).toLocaleString('es-AR') : '—');
 
 export default function SesionesPage() {
   const [sesiones, setSesiones] = useState([]);
   const [loading, setLoading] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -74,9 +74,6 @@ export default function SesionesPage() {
 
   return (
     <div className="page-sesiones">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

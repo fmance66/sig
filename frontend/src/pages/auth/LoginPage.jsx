@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
-import { Toast } from 'primereact/toast';
 import { useAuth } from '../../context/AuthContext';
 import mainItLogo from '../../assets/mainit-logo.svg';
 import './LoginPage.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 export default function LoginPage() {
   const [usuario, setUsuario] = useState('');
@@ -15,7 +15,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -34,7 +34,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-screen">
-      <Toast ref={toast} />
       <form className="login-card" onSubmit={handleSubmit}>
         <img src={mainItLogo} alt="MAIN IT" className="login-logo" />
         <h1 className="login-title">Sistema Integrado de Gestión</h1>

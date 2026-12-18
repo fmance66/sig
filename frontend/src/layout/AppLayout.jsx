@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { Menubar } from 'primereact/menubar';
 import { MODULES, ADMIN_MODULES } from './modules';
@@ -108,7 +108,17 @@ export default function AppLayout() {
           )}
 
           <main className="app-content">
-            <Outlet />
+            {/* Las páginas se cargan bajo demanda (React.lazy en App.jsx): el layout queda visible mientras llega cada una. */}
+            <Suspense
+              fallback={
+                <div className="page-loading">
+                  <i className="fa-solid fa-spinner fa-spin" />
+                  <span>Cargando...</span>
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

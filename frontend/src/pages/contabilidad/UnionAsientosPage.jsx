@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -6,14 +6,14 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
 import * as ejerciciosApi from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const money = v =>
   v === null || v === undefined
@@ -32,7 +32,7 @@ export default function UnionAsientosPage() {
   const [accion, setAccion] = useState(EMPTY_ACCION);
   const [loading, setLoading] = useState(false);
   const [uniendo, setUniendo] = useState(false);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
@@ -118,9 +118,6 @@ export default function UnionAsientosPage() {
 
   return (
     <div className="page-contabilidad">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

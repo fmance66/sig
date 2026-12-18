@@ -1,16 +1,16 @@
-import { Fragment, useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import * as api from '../../../api/tiposTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
+import { useNotificar } from '../../../context/NotificacionesContext';
 
 const TIPO_OPTIONS = [
   { label: 'Texto', value: 'TEXT' },
@@ -61,7 +61,7 @@ export default function TiposTablaPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     load();
@@ -203,9 +203,6 @@ export default function TiposTablaPage() {
 
   return (
     <div className="page-conceptos">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

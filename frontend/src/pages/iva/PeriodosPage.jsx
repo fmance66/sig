@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -7,14 +7,14 @@ import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
 import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
-import { Toast } from 'primereact/toast';
+import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
+import { useNotificar } from '../../context/NotificacionesContext';
 
 const ESTADO_OPTIONS = [
   { label: 'Abierta', value: 'ABIERTA' },
@@ -47,7 +47,7 @@ export default function PeriodosPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const [procesando, setProcesando] = useState(null); // periodo en curso (contabilizar/recalcular)
   const [resultado, setResultado] = useState(null); // { titulo, data } del último Contabilizar/Recalcular
-  const toast = useRef(null);
+  const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
@@ -263,9 +263,6 @@ export default function PeriodosPage() {
 
   return (
     <div className="page-iva">
-      <Toast ref={toast} />
-      <ConfirmDialog />
-
       <div className="page-header-row">
         <BotonVolver />
         <h2 className="page-title">

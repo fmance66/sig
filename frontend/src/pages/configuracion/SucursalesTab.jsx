@@ -3,7 +3,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
-import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import { confirmDialog } from 'primereact/confirmdialog';
 import { Checkbox } from 'primereact/checkbox';
 import * as api from '../../api/sucursales';
 
@@ -150,8 +150,6 @@ export default function SucursalesTab({ empresaId, toast }) {
 
   return (
     <div className="sucursales-tab">
-      <ConfirmDialog />
-
       {showForm && (
         <div className="sucursal-form">
           <div className="form-grid">
