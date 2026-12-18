@@ -75,7 +75,7 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 
 ### Fase 4 — Aspecto visual
 
-> **Avance:** tokens (`src/styles/tokens.css`) y modo oscuro por usuario hechos: columna `sys_usuario.tema`, `PUT /api/auth/tema`, tema Lara claro/oscuro cambiado en vivo desde `public/temas`. Los gráficos toman colores de `useColoresGrafico()` porque Chart.js no resuelve `var(--...)`. Falta Tailwind, navegación, skeletons y estilos en línea.
+> **Avance:** tokens (`src/styles/tokens.css`) y modo oscuro por usuario hechos: columna `sys_usuario.tema`, `PUT /api/auth/tema`, tema Lara claro/oscuro cambiado en vivo desde `public/temas`. Los gráficos toman colores de `useColoresGrafico()` porque Chart.js no resuelve `var(--...)`. PrimeFlex ya no está: solo se usaban 5 utilidades (`mt-2`, `my-2`, `mt-3`, `ml-auto`, `pt-1`), que Tailwind 4 genera igual; va sin preflight (`src/styles/tailwind.css`). Falta navegación, skeletons y estilos en línea.
 
 - **Tokens de diseño** en variables CSS (colores, espacios, radios, sombras, tipografía) y reemplazo progresivo de los 780 estilos en línea.
 - **Tema:** pasar a un tema actual de PrimeReact con **modo oscuro** opcional, guardado como preferencia del usuario en la base (ver Decisiones tomadas).

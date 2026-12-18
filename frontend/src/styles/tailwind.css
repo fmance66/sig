@@ -1,0 +1,5 @@
+/* Sin preflight: el reset de Tailwind pisa estilos de PrimeReact (botones,
+   encabezados, listas). Las utilidades van sin capa, igual que iba PrimeFlex,
+   para que no pierdan contra el CSS propio que también está fuera de capas. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css';

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 const TEMAS = ['lara-light-blue', 'lara-dark-blue'];
 
@@ -23,7 +24,7 @@ function copiarTemas() {
 }
 
 export default defineConfig({
-  plugins: [copiarTemas(), react()],
+  plugins: [copiarTemas(), react(), tailwindcss()],
   server: {
     port: 3000,
     open: !process.env.E2E,
