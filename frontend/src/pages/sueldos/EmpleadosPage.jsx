@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -14,6 +14,7 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empleados';
+import { useEmpleados, useEliminarEmpleado, useInvalidarEmpleados } from '../../api/empleados';
 import { toDate, toIsoDate } from '../../utils/dates';
 import FamiliaresTab from './FamiliaresTab';
 import NovedadesTab from './NovedadesTab';
@@ -22,6 +23,8 @@ import ConceptosTab from './ConceptosTab';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpleadosPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+
+const SIN_EMPLEADOS = [];
 
 const ESTADO_OPTIONS = [
   { label: 'Activo', value: 'activo' },
@@ -133,8 +136,12 @@ export default function EmpleadosPage() {
   const { empresa } = useEmpresa();
   const [searchParams] = useSearchParams();
   const mostrarInactivos = searchParams.get('estado') === 'inactivo';
-  const [empleados, setEmpleados] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: empleados = SIN_EMPLEADOS, isLoading } = useEmpleados(
+    empresa?.id,
+    mostrarInactivos ? 'inactivo' : 'activo',
+  );
+  const eliminar = useEliminarEmpleado(empresa?.id);
+  const invalidarEmpleados = useInvalidarEmpleados();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -142,27 +149,9 @@ export default function EmpleadosPage() {
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(0);
+  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    if (empresa) load();
-  }, [empresa?.id, mostrarInactivos]);
-  useEffect(() => {
-    setVisibleCount(empleados.length);
-  }, [empleados]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getEmpleados(empresa.id, mostrarInactivos ? 'inactivo' : 'activo');
-      setEmpleados(res.data.resultado);
-    } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los empleados' });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm({ ...EMPTY_FORM, empresa: empresa?.id ?? '' });
@@ -298,7 +287,7 @@ export default function EmpleadosPage() {
         detail: editMode ? 'Empleado actualizado' : 'Empleado creado',
       });
       setDialogVisible(false);
-      load();
+      invalidarEmpleados(empresa.id);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -315,15 +304,12 @@ export default function EmpleadosPage() {
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       acceptClassName: 'p-button-danger',
-      accept: async () => {
-        try {
-          await api.deleteEmpleado(emp.id);
-          toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empleado eliminado' });
-          load();
-        } catch {
-          toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el empleado' });
-        }
-      },
+      accept: () =>
+        eliminar.mutate(emp.id, {
+          onSuccess: () => toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empleado eliminado' }),
+          onError: () =>
+            toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el empleado' }),
+        }),
     });
   }
 
@@ -363,7 +349,11 @@ export default function EmpleadosPage() {
   );
 
   const hasPaginator = empleados.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? empleados.length) : empleados.length} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && empleados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -392,14 +382,14 @@ export default function EmpleadosPage() {
 
       <DataTable
         value={empleados}
-        loading={loading}
+        loading={isLoading}
         paginator={hasPaginator}
         rows={10}
         rowsPerPageOptions={[10, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria']}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={mostrarInactivos ? 'No hay empleados inactivos' : 'No hay empleados registrados'}

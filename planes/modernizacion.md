@@ -53,6 +53,12 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 - Orden de migración: `CatalogoPage` (que cubre ~18 pantallas), luego las tablas maestras (empleados, conceptos, cuentas) y por último los informes.
 - Se mantiene `axios` y `api/*.js`; solo cambia cómo se consumen.
 - Context queda solo para el estado de UI y de sesión (Auth, Empresa). No se suma Zustand ni Redux.
+- **En curso.** Avance:
+  - Infraestructura: `QueryProvider` (dentro de `NotificacionesProvider`, en `App.jsx`). Los errores de carga se avisan con el Toast global a partir de `meta.errorMessage` de cada consulta. Hay un reintento solo para errores de red o del servidor (nunca 4xx). La caché se vacía cuando se pierde la sesión.
+  - Patrón por recurso en `api/<recurso>.js`: `use<Recurso>(empresa)` con clave `['<recurso>', empresa, ...]` y `enabled: !!empresa`, más `useInvalidar<Recurso>()` y `useEliminar<Recurso>()`. Al guardar se invalida `['<recurso>', empresa]`, que refresca todas las pantallas que usan ese recurso.
+  - Migradas: `CatalogoPage` (~18 pantallas), Listado de Cuentas, Plan de Cuentas y Empleados (activos e inactivos). Los formularios siguen igual hasta la Fase 3.
+  - El contador "Total: N registros" ya no se sincroniza con un `useEffect`: se calcula (sin filtro, todos; con filtro, lo que informa la tabla).
+  - Pendiente: Conceptos, los combos que piden cuentas o empleados en otras pantallas, y el resto (~90 archivos con funciones `load`/`cargar`/`buscar`).
 
 ### Fase 3 — Formularios
 - `react-hook-form` + `zod`, con `Controller` para los inputs de PrimeReact.
