@@ -8,7 +8,7 @@ test('lista los recibos de un período y abre uno', async ({ page }) => {
 
   await page.locator('.filtros-toolbar .p-dropdown').first().click();
   await page.locator('.periodo-select-panel .p-dropdown-item').first().click();
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
 
   const filas = page.locator('.p-datatable-tbody tr:not(.p-datatable-emptymessage)');
   await expect(filas.first()).toBeVisible();

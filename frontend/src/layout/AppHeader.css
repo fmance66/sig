@@ -229,3 +229,29 @@
   color: var(--sig-primario);
   font-size: 0.85rem;
 }
+
+.header-buscar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1rem;
+  padding: 0.3rem 0.6rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.header-buscar:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.header-buscar kbd {
+  font-family: inherit;
+  font-size: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  padding: 0 0.3rem;
+}

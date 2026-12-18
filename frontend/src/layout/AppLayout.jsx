@@ -1,8 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menubar } from 'primereact/menubar';
 import { MODULES, ADMIN_MODULES } from './modules';
 import AppHeader from './AppHeader';
+import BuscadorPantallas from './BuscadorPantallas';
+import { PANTALLAS_ADMIN, PANTALLAS_MODULOS, pantallaDeRuta } from './pantallas';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
 import './AppLayout.css';
@@ -18,6 +20,20 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const { empresa } = useEmpresa();
   const { hasPermiso } = useAuth();
+  const location = useLocation();
+  const [buscadorVisible, setBuscadorVisible] = useState(false);
+  const pantallaActual = pantallaDeRuta(location.pathname);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setBuscadorVisible(true);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const activeModule = ALL_MODULES.find(m => m.id === activeModuleId);
 
@@ -35,6 +51,17 @@ export default function AppLayout() {
     setActiveModuleId(null);
     navigate('/', { state: { moduleId: null } });
   }, [empresa?.id]);
+
+  const pantallasVisibles = [...(empresa ? PANTALLAS_MODULOS : []), ...PANTALLAS_ADMIN].filter(
+    p =>
+      (!PERMISO_MODULOS.includes(p.modulo) || hasPermiso(p.modulo, 'ver')) &&
+      (!p.permisoModulo || hasPermiso(p.permisoModulo, 'ver')),
+  );
+
+  function irAPantalla(p) {
+    setActiveModuleId(p.modulo);
+    navigate(p.path, { state: { moduleId: p.modulo } });
+  }
 
   function handleHomeClick() {
     setActiveModuleId(null);
@@ -74,7 +101,13 @@ export default function AppLayout() {
 
   return (
     <div className="app-root">
-      <AppHeader />
+      <AppHeader onBuscar={() => setBuscadorVisible(true)} />
+      <BuscadorPantallas
+        visible={buscadorVisible}
+        pantallas={pantallasVisibles}
+        onElegir={irAPantalla}
+        onCerrar={() => setBuscadorVisible(false)}
+      />
 
       <div className="app-body">
         <aside className="app-sidebar">
@@ -108,6 +141,14 @@ export default function AppLayout() {
           )}
 
           <main className="app-content">
+            {pantallaActual?.ruta.length > 0 && (
+              <nav className="app-migas" aria-label="Ubicación">
+                {pantallaActual.ruta.map(paso => (
+                  <span key={paso}>{paso} ›</span>
+                ))}
+                <span className="app-migas-actual">{pantallaActual.label}</span>
+              </nav>
+            )}
             {/* Las páginas se cargan bajo demanda (React.lazy en App.jsx): el layout queda visible mientras llega cada una. */}
             <Suspense
               fallback={

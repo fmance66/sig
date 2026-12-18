@@ -9,7 +9,7 @@ import './AppHeader.css';
 
 const SIN_EMPRESAS = [];
 
-export default function AppHeader() {
+export default function AppHeader({ onBuscar }) {
   const { empresa, setEmpresa } = useEmpresa();
   const { usuario, logout, cambiarTema } = useAuth();
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -79,6 +79,12 @@ export default function AppHeader() {
             />
           )}
         </div>
+
+        <button className="header-buscar" onClick={onBuscar} title="Buscar pantalla (Ctrl+K)">
+          <i className="fa-solid fa-magnifying-glass" />
+          <span>Buscar pantalla</span>
+          <kbd>Ctrl K</kbd>
+        </button>
 
         {/* Usuario logueado */}
         {usuario && (
