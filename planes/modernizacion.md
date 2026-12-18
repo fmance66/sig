@@ -1,0 +1,78 @@
+# Plan de modernización del frontend
+
+Rama: `modernizacion` · Fecha: 2026-12-18
+
+Alcance acordado: **aspecto visual y base técnica**, las dos cosas. Para manejar los datos del servidor se eligió **TanStack Query**.
+
+## Diagnóstico (estado al 2026-12-18)
+
+| Aspecto | Hoy | Problema |
+|---|---|---|
+| Carga | 121 rutas y 117 imports fijos en `App.jsx` | Todos los módulos se descargan en un solo paquete al abrir la app |
+| Datos del servidor | 182 funciones `load()` manuales con `useEffect` | No hay caché, y la carga y los errores se manejan distinto en cada pantalla |
+| Formularios | ~900 `useState`, validación a mano | Código repetido y validaciones que no son uniformes |
+| Avisos y confirmaciones | `Toast` propio en 92 páginas, `ConfirmDialog` propio en 57 | Lo mismo duplicado en cada página |
+| Estilos | 780 `style={{...}}` en línea, PrimeFlex 3, CSS por página | PrimeFlex ya no se mantiene; cambiar el aspecto obliga a tocar cientos de lugares |
+| Íconos | PrimeIcons + Font Awesome desde CDN | Sin internet la app se queda sin íconos; hay dos juegos de íconos mezclados |
+| Calidad | Sin ESLint ni tests | Nada que detecte errores durante el refactor |
+| Versiones | React 18, PrimeReact 10, tema `lara-light-blue` | Funcionan, pero están una generación atrás |
+
+**Se mantienen y se extienden:** `CatalogoPage` (pantalla genérica para unas 18 tablas), `createCatalogoApi`, `global-tables.css`, `BuscadorTabla` y las convenciones de tamaños compactos.
+
+## Principios
+
+- Cada fase deja la app funcionando y se commitea por separado.
+- Se migra por patrón, no pantalla por pantalla: primero lo genérico (`CatalogoPage`) y después las pantallas grandes.
+- Nada de features nuevas mezcladas con el refactor.
+- Si una pantalla cambia de aspecto, se verifica con Playwright.
+
+## Fases
+
+Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cosas: primero la red de seguridad, después la base técnica que simplifica las pantallas y recién entonces el rediseño, para no rediseñar código que se va a reescribir.
+
+### Fase 0 — Red de seguridad
+- ESLint (con `eslint-plugin-react-hooks`) y Prettier, más los scripts `lint` y `format`.
+- Pruebas de humo con Playwright: login, elegir empresa, ABM de un catálogo, liquidar y ver un recibo, alta de un comprobante IVA.
+- Se considera terminada cuando `npm run lint` corre sin errores nuevos y las pruebas de humo pasan.
+
+### Fase 1 — Mejoras rápidas transversales
+- Font Awesome instalado como paquete npm (`@fortawesome/fontawesome-free`) en lugar del CDN.
+- `React.lazy` + `Suspense` por módulo (Sueldos, IVA, Contabilidad, Configuración, Informes).
+- Un solo `Toast` y un solo `ConfirmDialog` globales, con los hooks `useNotificar()` y `useConfirmar()`, y quitar los locales a medida que se tocan las páginas.
+- Se considera terminada cuando la app funciona sin internet y el paquete inicial pesa bastante menos (medir con `vite build`, antes y después).
+
+### Fase 2 — Datos con TanStack Query
+- `QueryClientProvider` en `main.jsx`, con la empresa activa dentro de las query keys (`['convenios', empresaId]`) para respetar el filtro por empresa.
+- Hooks por recurso sobre la API axios existente: `useCatalogo(basePath)` y `useMutacionCatalogo(...)`, que invalidan la caché al guardar.
+- Orden de migración: `CatalogoPage` (que cubre ~18 pantallas), luego las tablas maestras (empleados, conceptos, cuentas) y por último los informes.
+- Se mantiene `axios` y `api/*.js`; solo cambia cómo se consumen.
+- Context queda solo para el estado de UI y de sesión (Auth, Empresa). No se suma Zustand ni Redux.
+
+### Fase 3 — Formularios
+- `react-hook-form` + `zod`, con `Controller` para los inputs de PrimeReact.
+- Primero `CatalogoPage`, después las pantallas grandes: `EmpleadosPage` (640 líneas), `ComprobanteDialog` (597), `DisenoFormularioPage` (593) y `ConceptosPage` (478).
+- Respetar el layout de modales que ya está convenido (`form-row-12`, `form-field--checkbox`, `form-field-label-row`).
+
+### Fase 4 — Aspecto visual
+- **Tokens de diseño** en variables CSS (colores, espacios, radios, sombras, tipografía) y reemplazo progresivo de los 780 estilos en línea.
+- **Tema:** pasar a un tema actual de PrimeReact con **modo oscuro** opcional, guardado como preferencia del usuario en la base (ver Decisiones tomadas).
+- **PrimeFlex → Tailwind** (opción soportada oficialmente por PrimeReact). Se migra en paralelo: las dos librerías conviven hasta que no quede PrimeFlex.
+- **Navegación:** menú lateral colapsable en lugar del Menubar (que dio varios bugs de alineación), migas de pan (breadcrumbs) y un buscador global de pantallas (Ctrl+K) a partir de `layout/modules.js`.
+- **Pantallas de inicio y dashboards:** unificar las tarjetas y los gráficos con los tokens.
+- **Estados vacíos y de carga:** skeletons en lugar de pantallas en blanco, gracias a `isLoading` de TanStack Query.
+- Se considera terminada cuando no queda PrimeFlex, el modo oscuro funciona en todas las pantallas y los estilos en línea se reducen al mínimo.
+
+### Fase 5 — Actualización de versiones
+- React 19 y la versión vigente de PrimeReact, con las pruebas de la Fase 0 como respaldo.
+- Revisar los workarounds conocidos (IconField con hijos condicionales, `activeIndex` controlado en TabView, `flex-shrink` de los íconos) para ver si siguen haciendo falta.
+
+## Fuera de alcance
+
+- **TypeScript:** se sigue con JavaScript. Para tipar alcanza con `zod` y JSDoc donde sume.
+- **Cambiar PrimeReact por otra librería:** implicaría reescribir ~140 pantallas.
+- **Cambios en el backend**, salvo la preferencia de modo oscuro por usuario.
+
+## Decisiones tomadas
+
+- **Estilos:** Tailwind (reemplaza a PrimeFlex).
+- **Modo oscuro:** es una preferencia de cada usuario guardada en la base. Requiere una columna en la tabla de usuarios, que el endpoint de sesión la devuelva y un endpoint para cambiarla. Ese es el único cambio de backend del plan.
