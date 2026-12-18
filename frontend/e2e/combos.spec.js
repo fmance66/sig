@@ -22,10 +22,7 @@ test('períodos de IVA muestran el total de registros', async ({ page }) => {
   await abrirConEmpresa(page);
   // El submenú y su único ítem se llaman igual: el ítem se busca dentro del desplegable.
   await irA(page, 'I.V.A.', 'Períodos');
-  await page
-    .locator('.app-menubar .p-submenu-list')
-    .getByRole('menuitem', { name: 'Períodos', exact: true })
-    .click();
+  await page.locator('.app-menubar .p-submenu-list').getByRole('menuitem', { name: 'Períodos', exact: true }).click();
 
   await expect(page.locator('.p-datatable-tbody tr:not(.p-datatable-emptymessage)').first()).toBeVisible();
   await expect(page.locator('.total-registros').first()).not.toHaveText('Total: 0 registros');

@@ -3,11 +3,13 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { InputText } from 'primereact/inputtext';
-import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
-import { ColorPicker } from 'primereact/colorpicker';
 import { confirmDialog } from 'primereact/confirmdialog';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { requerido } from '../../../utils/esquemas';
+import { CampoCheckbox, CampoColor, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
@@ -113,6 +115,13 @@ function composeFontString({ fontFamilia, fontPeso, fontTamano, fontColor }) {
 // parámetros con posición X/Y/Ancho/Alto y estilo). El PDF real interpreta
 // estas filas (ver backend/src/pdf/reciboInterprete.js, libroInterprete.js,
 // disenoComun.js) — no es solo metadato.
+const esquemaFormulario = z.looseObject({
+  nombre: requerido('El nombre es requerido'),
+  descripcion: requerido('La descripción es requerida'),
+});
+const esquemaParametro = z.looseObject({ parametro: requerido('El parámetro es requerido') });
+const CONDICION_OPTIONS = CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }));
+
 export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo = false }) {
   const { empresa } = useEmpresa();
   const [formularios, setFormularios] = useState([]);
@@ -122,14 +131,15 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaFormulario), defaultValues: EMPTY_FORM });
+  const modeloFijo = useWatch({ control: form.control, name: 'modelo_fijo' });
   const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
 
   const [parametros, setParametros] = useState([]);
   const [loadingParametros, setLoadingParametros] = useState(false);
   const [showParamForm, setShowParamForm] = useState(false);
-  const [paramForm, setParamForm] = useState(EMPTY_PARAM);
+  const paramForm = useForm({ resolver: zodResolver(esquemaParametro), defaultValues: EMPTY_PARAM });
   const [savingParam, setSavingParam] = useState(false);
   const [editParamMode, setEditParamMode] = useState(false);
   const [editParamKey, setEditParamKey] = useState(null);
@@ -180,7 +190,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   }
 
   function openNew() {
-    setForm(EMPTY_FORM);
+    form.reset(EMPTY_FORM);
     setEditMode(false);
     setEditId(null);
     setParametros([]);
@@ -189,7 +199,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   }
 
   function openEdit(row) {
-    setForm({
+    form.reset({
       nombre: row.nombre,
       descripcion: row.descripcion ?? '',
       orientacion: row.orientacion ?? 'VERTICAL',
@@ -213,27 +223,14 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     loadParametros(row.id);
   }
 
-  function handleChange(e) {
-    const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSave() {
-    if (!form.nombre.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El nombre es requerido' });
-      return;
-    }
-    if (!form.descripcion.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'La descripción es requerida' });
-      return;
-    }
+  const handleSave = form.handleSubmit(async valores => {
     setSaving(true);
     try {
       if (editMode) {
-        await api.update(editId, form);
+        await api.update(editId, valores);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Formulario actualizado' });
       } else {
-        const res = await api.create({ ...form, empresa: empresa.id });
+        const res = await api.create({ ...valores, empresa: empresa.id });
         setEditId(res.data.resultado.id);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Formulario creado' });
         setEditMode(true);
@@ -245,7 +242,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     } finally {
       setSaving(false);
     }
-  }
+  });
 
   function handleDelete(row) {
     confirmDialog({
@@ -267,27 +264,22 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     });
   }
 
-  function handleParamChange(e) {
-    const { name, value } = e.target;
-    setParamForm(prev => ({ ...prev, [name]: value }));
-  }
-
   function closeParamForm() {
     setShowParamForm(false);
-    setParamForm(EMPTY_PARAM);
+    paramForm.reset(EMPTY_PARAM);
     setEditParamMode(false);
     setEditParamKey(null);
   }
 
   function openNewParam() {
-    setParamForm(EMPTY_PARAM);
+    paramForm.reset(EMPTY_PARAM);
     setEditParamMode(false);
     setEditParamKey(null);
     setShowParamForm(true);
   }
 
   function openEditParam(row) {
-    setParamForm({
+    paramForm.reset({
       parametro: row.parametro,
       descripcion: row.descripcion ?? '',
       texto: row.texto ?? '',
@@ -309,27 +301,23 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     setShowParamForm(true);
   }
 
-  async function handleSaveParam() {
-    if (!paramForm.parametro.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El parámetro es requerido' });
-      return;
-    }
+  const handleSaveParam = paramForm.handleSubmit(async valores => {
     const payload = {
-      parametro: paramForm.parametro,
-      descripcion: paramForm.descripcion,
-      texto: paramForm.texto,
-      x: paramForm.x,
-      y: paramForm.y,
-      ancho: paramForm.ancho,
-      alto: paramForm.alto,
-      orden: paramForm.orden,
-      alignment: paramForm.alignment,
-      font: composeFontString(paramForm),
-      border_color: hexToRgb(paramForm.borderColor),
-      background_color: hexToRgb(paramForm.backgroundColor),
-      auto_height: paramForm.auto_height,
-      print: paramForm.print,
-      condicion: paramForm.condicion,
+      parametro: valores.parametro,
+      descripcion: valores.descripcion,
+      texto: valores.texto,
+      x: valores.x,
+      y: valores.y,
+      ancho: valores.ancho,
+      alto: valores.alto,
+      orden: valores.orden,
+      alignment: valores.alignment,
+      font: composeFontString(valores),
+      border_color: hexToRgb(valores.borderColor),
+      background_color: hexToRgb(valores.backgroundColor),
+      auto_height: valores.auto_height,
+      print: valores.print,
+      condicion: valores.condicion,
     };
     setSavingParam(true);
     try {
@@ -348,7 +336,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     } finally {
       setSavingParam(false);
     }
-  }
+  });
 
   async function handleActivar(row) {
     setActivando(row.id);
@@ -509,98 +497,35 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
         draggable={false}
         resizable={false}
       >
-        <div className="form-grid">
-          <div className="form-field">
-            <label>
-              Nombre <span className="required">*</span>
-            </label>
-            <InputText name="nombre" value={form.nombre} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>
-              Descripción <span className="required">*</span>
-            </label>
-            <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orientación</label>
-            <Dropdown
-              value={form.orientacion}
-              options={ORIENTACION_OPTIONS}
-              onChange={e => setForm(p => ({ ...p, orientacion: e.value }))}
-            />
-          </div>
-          <div className="form-field">
-            <label>Página</label>
-            <Dropdown
-              value={form.pagina}
-              options={PAGINA_OPTIONS}
-              onChange={e => setForm(p => ({ ...p, pagina: e.value }))}
-            />
-          </div>
-          <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Margen Superior</label>
-              <InputText name="margen_superior" value={form.margen_superior} onChange={handleChange} type="number" />
+        <FormProvider {...form}>
+          <form className="form-grid" onSubmit={handleSave}>
+            <CampoTexto name="nombre" label="Nombre" required />
+            <CampoTexto name="descripcion" label="Descripción" required />
+            <CampoSelect name="orientacion" label="Orientación" options={ORIENTACION_OPTIONS} placeholder={null} />
+            <CampoSelect name="pagina" label="Página" options={PAGINA_OPTIONS} placeholder={null} />
+            <div className="form-row-12">
+              <CampoTexto name="margen_superior" label="Margen Superior" type="number" span={3} />
+              <CampoTexto name="margen_inferior" label="Margen Inferior" type="number" span={3} />
+              <CampoTexto name="margen_izquierdo" label="Margen Izquierdo" type="number" span={3} />
+              <CampoTexto name="margen_derecho" label="Margen Derecho" type="number" span={3} />
             </div>
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Margen Inferior</label>
-              <InputText name="margen_inferior" value={form.margen_inferior} onChange={handleChange} type="number" />
+            <div className="form-row-12">
+              <CampoTexto name="columnas" label="Columnas" type="number" span={3} />
+              <CampoTexto name="filas" label="Filas" type="number" span={3} />
+              <CampoTexto name="copias" label="Copias" type="number" span={3} />
+              <CampoCheckbox name="etiquetas" label="Etiquetas" span={3} />
             </div>
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Margen Izquierdo</label>
-              <InputText name="margen_izquierdo" value={form.margen_izquierdo} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Margen Derecho</label>
-              <InputText name="margen_derecho" value={form.margen_derecho} onChange={handleChange} type="number" />
-            </div>
-          </div>
-          <div className="form-row-12">
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Columnas</label>
-              <InputText name="columnas" value={form.columnas} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Filas</label>
-              <InputText name="filas" value={form.filas} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field" style={{ gridColumn: 'span 3' }}>
-              <label>Copias</label>
-              <InputText name="copias" value={form.copias} onChange={handleChange} type="number" />
-            </div>
-            <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-              <Checkbox
-                inputId="etiquetas"
-                checked={form.etiquetas}
-                onChange={e => setForm(p => ({ ...p, etiquetas: e.checked }))}
-              />
-              <label htmlFor="etiquetas">Etiquetas</label>
-            </div>
-          </div>
-          <div className="form-field">
-            <label>Propiedad</label>
-            <InputText name="propiedad" value={form.propiedad} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Orden</label>
-            <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
-          </div>
-          {soportaActivo && (
-            <div className="form-field form-field--full">
-              <label>Modelo</label>
-              <Dropdown
-                value={form.modelo_fijo}
-                options={MODELO_FIJO_OPTIONS}
-                onChange={e => setForm(p => ({ ...p, modelo_fijo: e.value }))}
-              />
-            </div>
-          )}
-        </div>
+            <CampoTexto name="propiedad" label="Propiedad" />
+            <CampoTexto name="orden" label="Orden" type="number" />
+            {soportaActivo && (
+              <CampoSelect name="modelo_fijo" label="Modelo" full options={MODELO_FIJO_OPTIONS} placeholder={null} />
+            )}
+          </form>
+        </FormProvider>
 
         <div className="form-section-title">Parámetros del Formulario</div>
 
-        {form.modelo_fijo ? (
+        {modeloFijo ? (
           <div className="tab-empty-msg">
             <i className="fa-solid fa-circle-info" />
             <span>Este formato usa un diseño fijo — no se configura con parámetros de posición.</span>
@@ -614,127 +539,61 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
           <div className="sub-tab">
             {showParamForm && (
               <div className="sub-form" ref={paramFormRef}>
-                <div className="form-grid">
-                  <div className="form-field">
-                    <label>
-                      Parámetro <span className="required">*</span>
-                    </label>
-                    <InputText name="parametro" value={paramForm.parametro} onChange={handleParamChange} />
-                  </div>
-                  <div className="form-field">
-                    <label>Descripción</label>
-                    <InputText name="descripcion" value={paramForm.descripcion} onChange={handleParamChange} />
-                  </div>
-                  <div className="form-field form-field--full">
-                    <label>Texto fijo</label>
-                    <InputText name="texto" value={paramForm.texto} onChange={handleParamChange} />
-                  </div>
-                  <div className="form-row-12">
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>X</label>
-                      <InputText name="x" value={paramForm.x} onChange={handleParamChange} type="number" />
+                <FormProvider {...paramForm}>
+                  <form className="form-grid" onSubmit={handleSaveParam}>
+                    <CampoTexto name="parametro" label="Parámetro" required />
+                    <CampoTexto name="descripcion" label="Descripción" />
+                    <CampoTexto name="texto" label="Texto fijo" full />
+                    <div className="form-row-12">
+                      <CampoTexto name="x" label="X" type="number" span={3} />
+                      <CampoTexto name="y" label="Y" type="number" span={3} />
+                      <CampoTexto name="ancho" label="Ancho" type="number" span={3} />
+                      <CampoTexto name="alto" label="Alto" type="number" span={3} />
                     </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Y</label>
-                      <InputText name="y" value={paramForm.y} onChange={handleParamChange} type="number" />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Ancho</label>
-                      <InputText name="ancho" value={paramForm.ancho} onChange={handleParamChange} type="number" />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Alto</label>
-                      <InputText name="alto" value={paramForm.alto} onChange={handleParamChange} type="number" />
-                    </div>
-                  </div>
-                  <div className="form-row-12">
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Alineación</label>
-                      <Dropdown
-                        value={paramForm.alignment}
+                    <div className="form-row-12">
+                      <CampoSelect
+                        name="alignment"
+                        label="Alineación"
+                        span={3}
                         options={ALIGNMENT_OPTIONS}
-                        onChange={e => setParamForm(p => ({ ...p, alignment: e.value }))}
+                        placeholder={null}
                       />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Fuente</label>
-                      <Dropdown
-                        value={paramForm.fontFamilia}
+                      <CampoSelect
+                        name="fontFamilia"
+                        label="Fuente"
+                        span={3}
                         options={FONT_FAMILIA_OPTIONS}
-                        onChange={e => setParamForm(p => ({ ...p, fontFamilia: e.value }))}
+                        placeholder={null}
                       />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Peso</label>
-                      <Dropdown
-                        value={paramForm.fontPeso}
+                      <CampoSelect
+                        name="fontPeso"
+                        label="Peso"
+                        span={3}
                         options={FONT_PESO_OPTIONS}
-                        onChange={e => setParamForm(p => ({ ...p, fontPeso: e.value }))}
+                        placeholder={null}
                       />
+                      <CampoTexto name="fontTamano" label="Tamaño" type="number" span={3} />
                     </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Tamaño</label>
-                      <InputText
-                        name="fontTamano"
-                        value={paramForm.fontTamano}
-                        onChange={handleParamChange}
-                        type="number"
-                      />
-                    </div>
-                  </div>
-                  <div className="form-row-12">
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Color de texto</label>
-                      <ColorPicker
-                        value={paramForm.fontColor}
-                        onChange={e => setParamForm(p => ({ ...p, fontColor: e.value }))}
-                      />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Color de borde</label>
-                      <ColorPicker
-                        value={paramForm.borderColor}
-                        onChange={e => setParamForm(p => ({ ...p, borderColor: e.value }))}
-                      />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Color de fondo</label>
-                      <ColorPicker
-                        value={paramForm.backgroundColor}
-                        onChange={e => setParamForm(p => ({ ...p, backgroundColor: e.value }))}
-                      />
-                    </div>
-                    <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                      <label>Condición</label>
-                      <Dropdown
-                        value={paramForm.condicion}
-                        options={CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }))}
-                        onChange={e => setParamForm(p => ({ ...p, condicion: e.value }))}
+                    <div className="form-row-12">
+                      <CampoColor name="fontColor" label="Color de texto" span={3} />
+                      <CampoColor name="borderColor" label="Color de borde" span={3} />
+                      <CampoColor name="backgroundColor" label="Color de fondo" span={3} />
+                      <CampoSelect
+                        name="condicion"
+                        label="Condición"
+                        span={3}
+                        options={CONDICION_OPTIONS}
                         editable
                         showClear
                         placeholder="(siempre)"
                       />
                     </div>
-                  </div>
-                  <div className="form-row-12">
-                    <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-                      <Checkbox
-                        inputId="auto_height"
-                        checked={paramForm.auto_height}
-                        onChange={e => setParamForm(p => ({ ...p, auto_height: e.checked }))}
-                      />
-                      <label htmlFor="auto_height">Alto automático</label>
+                    <div className="form-row-12">
+                      <CampoCheckbox name="auto_height" label="Alto automático" span={3} />
+                      <CampoCheckbox name="print" label="Imprimir" span={3} />
                     </div>
-                    <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-                      <Checkbox
-                        inputId="print"
-                        checked={paramForm.print}
-                        onChange={e => setParamForm(p => ({ ...p, print: e.checked }))}
-                      />
-                      <label htmlFor="print">Imprimir</label>
-                    </div>
-                  </div>
-                </div>
+                  </form>
+                </FormProvider>
                 <div className="sub-form-actions">
                   <Button
                     label="Cancelar"

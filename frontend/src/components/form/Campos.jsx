@@ -5,6 +5,7 @@ import { InputNumber } from 'primereact/inputnumber';
 import { Dropdown } from 'primereact/dropdown';
 import { Calendar } from 'primereact/calendar';
 import { Checkbox } from 'primereact/checkbox';
+import { ColorPicker } from 'primereact/colorpicker';
 import './Campos.css';
 
 // Campos de PrimeReact conectados a react-hook-form. Van dentro de un
@@ -149,6 +150,15 @@ export function CampoFecha(props) {
         onChange={e => cambiar(e.value ?? null)}
         invalid={!!error}
       />
+    </Campo>
+  );
+}
+
+export function CampoColor(props) {
+  const { field, cambiar, inputProps, campo } = useCampo(props);
+  return (
+    <Campo {...campo}>
+      <ColorPicker {...inputProps} value={field.value ?? ''} onChange={e => cambiar(e.value)} />
     </Campo>
   );
 }
