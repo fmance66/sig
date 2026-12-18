@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
@@ -11,9 +11,11 @@ import { Checkbox } from 'primereact/checkbox';
 import { confirmDialog } from 'primereact/confirmdialog';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import BotonVolver from '../../components/BotonVolver';
-import { createCatalogoApi } from '../../api/catalogo';
+import { useCatalogo, useGuardarCatalogo, useEliminarCatalogo } from '../../api/catalogo';
 import './CatalogoPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+
+const SIN_REGISTROS = [];
 
 function emptyForm(fields) {
   const form = { id: '' };
@@ -68,40 +70,18 @@ export default function CatalogoPage({
   idSpan = null,
   deleteLabelField = 'descripcion',
 }) {
-  const api = useRef(createCatalogoApi(basePath)).current;
-
-  const [registros, setRegistros] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { data: registros = SIN_REGISTROS, isLoading } = useCatalogo(basePath, {
+    errorMessage: `No se pudo cargar el listado de ${entityLabel}`,
+  });
+  const guardar = useGuardarCatalogo(basePath);
+  const eliminar = useEliminarCatalogo(basePath);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState(() => emptyForm(fields));
-  const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
+  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
+  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
-
-  useEffect(() => {
-    load();
-  }, [basePath]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
-
-  async function load() {
-    setLoading(true);
-    try {
-      const res = await api.getAll();
-      setRegistros(res.data.resultado);
-    } catch {
-      toast.current.show({
-        severity: 'error',
-        summary: 'Error',
-        detail: `No se pudo cargar el listado de ${entityLabel}`,
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   function openNew() {
     setForm(emptyForm(fields));
@@ -129,7 +109,7 @@ export default function CatalogoPage({
     setForm(prev => ({ ...prev, [name]: value }));
   }
 
-  async function handleSave() {
+  function handleSave() {
     if (!editMode && !form.id.trim()) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'El código es requerido' });
       return;
@@ -139,24 +119,20 @@ export default function CatalogoPage({
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: `${missing.label} es requerido/a` });
       return;
     }
-    setSaving(true);
-    try {
-      const payload = serializeForm(form, fields);
-      if (editMode) {
-        await api.update(form.id, payload);
-        toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} actualizado/a` });
-      } else {
-        await api.create(payload);
-        toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} creado/a` });
-      }
-      setDialogVisible(false);
-      load();
-    } catch (err) {
-      const msg = err.response?.data?.mensaje || 'Error al guardar';
-      toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
-    } finally {
-      setSaving(false);
-    }
+    guardar.mutate(
+      { id: editMode ? form.id : null, data: serializeForm(form, fields) },
+      {
+        onSuccess: () => {
+          const accion = editMode ? 'actualizado/a' : 'creado/a';
+          toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} ${accion}` });
+          setDialogVisible(false);
+        },
+        onError: err => {
+          const msg = err.response?.data?.mensaje || 'Error al guardar';
+          toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
+        },
+      },
+    );
   }
 
   function handleDelete(row) {
@@ -167,15 +143,12 @@ export default function CatalogoPage({
       acceptLabel: 'Eliminar',
       rejectLabel: 'Cancelar',
       acceptClassName: 'p-button-danger',
-      accept: async () => {
-        try {
-          await api.remove(row.id);
-          toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} eliminado/a` });
-          load();
-        } catch {
-          toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' });
-        }
-      },
+      accept: () =>
+        eliminar.mutate(row.id, {
+          onSuccess: () =>
+            toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} eliminado/a` }),
+          onError: () => toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' }),
+        }),
     });
   }
 
@@ -187,7 +160,11 @@ export default function CatalogoPage({
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && registros.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -274,9 +251,9 @@ export default function CatalogoPage({
         icon="fa-solid fa-xmark"
         className="p-button-text"
         onClick={() => setDialogVisible(false)}
-        disabled={saving}
+        disabled={guardar.isPending}
       />
-      <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
+      <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={guardar.isPending} />
     </div>
   );
 
@@ -291,14 +268,14 @@ export default function CatalogoPage({
 
       <DataTable
         value={registros}
-        loading={loading}
+        loading={isLoading}
         paginator={hasPaginator}
         rows={10}
         rowsPerPageOptions={[10, 15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={filterFields}
-        onValueChange={data => setVisibleCount(data.length)}
+        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={`No hay registros de ${entityLabel}`}

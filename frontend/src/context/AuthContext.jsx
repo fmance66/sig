@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import * as api from '../api/auth';
 import { setAuthHandlers } from '../api/client';
 import { useNotificar } from './NotificacionesContext';
@@ -13,6 +14,7 @@ export function AuthProvider({ children }) {
   // usuario) pero no a un logout explícito.
   const [ultimoUsuarioId, setUltimoUsuarioId] = useState(null);
   const toast = useNotificar();
+  const queryClient = useQueryClient();
   const ultimoAviso = useRef(0);
 
   const aplicarSesion = useCallback(resultado => {
@@ -21,10 +23,12 @@ export function AuthProvider({ children }) {
     setUltimoUsuarioId(resultado.usuario.id);
   }, []);
 
+  // Sin sesión no debe quedar nada en caché que vea el próximo usuario.
   const limpiarSesion = useCallback(() => {
     setUsuario(null);
     setPermisos({});
-  }, []);
+    queryClient.clear();
+  }, [queryClient]);
 
   useEffect(() => {
     api
