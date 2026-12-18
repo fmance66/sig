@@ -7,6 +7,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { requerido } from '../../utils/esquemas';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import BotonVolver from '../../components/BotonVolver';
 import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } from '../../components/form/Campos';
@@ -51,12 +52,10 @@ function serializeForm(form, fields) {
   return out;
 }
 
-const noVacio = mensaje => z.any().refine(v => String(v ?? '').trim() !== '', mensaje);
-
 // El código puede venir numérico al editar: se valida como texto no vacío.
 function esquemaCatalogo(fields) {
-  const forma = { id: noVacio('El código es requerido') };
-  fields.filter(f => f.required).forEach(f => (forma[f.name] = noVacio(`${f.label} es requerido/a`)));
+  const forma = { id: requerido('El código es requerido') };
+  fields.filter(f => f.required).forEach(f => (forma[f.name] = requerido(`${f.label} es requerido/a`)));
   return z.looseObject(forma);
 }
 
@@ -179,7 +178,7 @@ export default function CatalogoPage({
 
   function renderField(f) {
     const comunes = { key: f.name, name: f.name, label: f.label, full: f.full, span: f.span };
-    if (f.type === 'checkbox') return <CampoCheckbox {...comunes} />;
+    if (f.type === 'checkbox') return <CampoCheckbox {...comunes} envuelto />;
     const props = { ...comunes, required: f.required };
     if (f.type === 'select') return <CampoSelect {...props} options={f.options} showClear />;
     if (f.type === 'date') return <CampoFecha {...props} />;
