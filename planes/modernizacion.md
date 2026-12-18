@@ -86,6 +86,9 @@ Como el objetivo incluye lo visual y lo técnico, el orden intercala las dos cos
 - Se considera terminada cuando no queda PrimeFlex, el modo oscuro funciona en todas las pantallas y los estilos en línea se reducen al mínimo.
 
 ### Fase 5 — Actualización de versiones
+
+> **Hecho:** React 19, PrimeReact 10.9.9, Vite 8 y menores; `e2e/recorrida.spec.js` abre todas las pantallas del menú y falla ante errores de consola. **No se hizo:** PrimeReact 11 (reescritura con temas en JS, sin los CSS de los que depende el modo oscuro; equivale a migrar de librería, queda como decisión aparte). Tampoco Font Awesome 7 ni PrimeIcons 8.
+
 - React 19 y la versión vigente de PrimeReact, con las pruebas de la Fase 0 como respaldo.
 - Revisar los workarounds conocidos (IconField con hijos condicionales, `activeIndex` controlado en TabView, `flex-shrink` de los íconos) para ver si siguen haciendo falta.
 
