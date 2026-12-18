@@ -10,7 +10,6 @@ import './LsdTopesPage.css';
 
 function pad(n) { return String(n).padStart(2, '0'); }
 function periodoDe(fecha) { return `${fecha.getFullYear()}${pad(fecha.getMonth() + 1)}`; }
-function fechaDe(periodo) { return new Date(Number(periodo.slice(0, 4)), Number(periodo.slice(4, 6)) - 1, 1); }
 
 // Tope previsional mensual (ANSES, art. 9° Ley 24.241) usado para topear las
 // bases imponibles de aportes del Libro de Sueldos Digital (Guía Nº 31 LSD de
@@ -31,7 +30,7 @@ export default function LsdTopesPage() {
 
   const periodo = periodoDe(fecha);
 
-  useEffect(() => { cargar(periodo); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [periodo]);
+  useEffect(() => { cargar(periodo); }, [periodo]);
 
   async function cargar(p) {
     setCargando(true);

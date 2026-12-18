@@ -51,8 +51,6 @@ export default function ListadoAsientosPage() {
 
   useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
 
-  const cuentaDescripcion = id => cuentas.find(c => c.id === id)?.descripcion ?? '';
-
   function handleFiltroChange(e) {
     const { name, value } = e.target;
     setFiltro(prev => ({ ...prev, [name]: value }));
