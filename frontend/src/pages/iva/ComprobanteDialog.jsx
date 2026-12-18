@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Dialog } from 'primereact/dialog';
 import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { InputNumber } from 'primereact/inputnumber';
-import { InputTextarea } from 'primereact/inputtextarea';
-import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
 import { Checkbox } from 'primereact/checkbox';
 import { TabView, TabPanel } from 'primereact/tabview';
@@ -21,6 +23,15 @@ import { useImpuestos } from '../../api/ivaImpuestos';
 import * as itemsApi from '../../api/ivaItems';
 import { useMonedas } from '../../api/monedas';
 import { toDate, toIsoDate } from '../../utils/dates';
+import { requerido } from '../../utils/esquemas';
+import {
+  CampoCheckbox,
+  CampoFecha,
+  CampoNumero,
+  CampoSelect,
+  CampoTextarea,
+  CampoTexto,
+} from '../../components/form/Campos';
 
 const CONCEPTO_OPTIONS = [
   { label: 'Producto', value: 'PRODUCTO' },
@@ -41,7 +52,7 @@ const EMPTY_IDENTITY = {
   letra: '',
   punto: null,
   comprobante: '',
-  fecha: new Date(),
+  fecha: null,
   periodo: null,
 };
 const EMPTY_FORM = {
@@ -90,13 +101,24 @@ const EMPTY_LINEA_ITEM = {
 // el formulario.
 const SIN_DATOS = [];
 
+// Cabecera = identidad + datos; las líneas de impuestos e ítems se cargan aparte.
+const esquemaCabecera = etiqueta =>
+  z.looseObject({
+    persona: requerido(`Elegí un ${etiqueta.toLowerCase()}`),
+    tipo: requerido('Elegí el tipo'),
+    comprobante: requerido('Ingresá el número'),
+    fecha: requerido('Ingresá la fecha'),
+  });
+
+const cabeceraVacia = () => ({ ...EMPTY_IDENTITY, fecha: new Date(), ...EMPTY_FORM });
+
 export default function ComprobanteDialog({ visible, onHide, empresa, modulo, comprobanteRef, toast }) {
   const etiqueta = modulo === 'VENTA' ? 'Cliente' : 'Proveedor';
   const editandoExistente = !!comprobanteRef;
 
   const [activeTab, setActiveTab] = useState(0);
-  const [identity, setIdentity] = useState(EMPTY_IDENTITY);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const form = useForm({ resolver: zodResolver(esquemaCabecera(etiqueta)), defaultValues: cabeceraVacia() });
+  const tipo = useWatch({ control: form.control, name: 'tipo' });
   const [creado, setCreado] = useState(null); // header completo devuelto por el backend, null hasta la primera creación
   const [saving, setSaving] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -104,7 +126,11 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
   const combo = { enabled: visible, errorMessage: null };
   const { data: personas = SIN_DATOS } = usePersonas(modulo, empresa, combo);
   const { data: tiposComprobante = SIN_DATOS } = useTiposComprobante(empresa, combo);
-  const [letrasDelTipo, setLetrasDelTipo] = useState([]);
+  const { data: letrasDelTipo = SIN_DATOS } = useQuery({
+    queryKey: ['letrasTipoComprobante', empresa, tipo],
+    queryFn: () => tiposComprobanteApi.getLetras(tipo, empresa).then(res => res.data.resultado),
+    enabled: visible && !!tipo && !!empresa,
+  });
   const { data: puntosVenta = SIN_DATOS } = usePuntosVenta(empresa, combo);
   const { data: periodos = SIN_DATOS } = usePeriodosIva(empresa, combo);
   const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa, combo);
@@ -125,8 +151,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     if (comprobanteRef) {
       loadExistente(comprobanteRef);
     } else {
-      setIdentity(EMPTY_IDENTITY);
-      setForm(EMPTY_FORM);
+      form.reset(cabeceraVacia());
       setCreado(null);
       setImpuestosList([]);
       setItemsList([]);
@@ -140,24 +165,13 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, comprobanteRef, empresa, modulo]);
 
-  useEffect(() => {
-    if (!identity.tipo || !empresa) {
-      setLetrasDelTipo([]);
-      return;
-    }
-    tiposComprobanteApi
-      .getLetras(identity.tipo, empresa)
-      .then(res => setLetrasDelTipo(res.data.resultado))
-      .catch(() => setLetrasDelTipo([]));
-  }, [identity.tipo, empresa]);
-
   async function loadExistente(ref) {
     setCargando(true);
     try {
       const res = await comprobantesApi.getComprobante(ref.modulo, ref.tipo, ref.comprobante, ref.persona, ref.empresa);
       const b = res.data.resultado;
       setCreado(b);
-      setIdentity({
+      form.reset({
         persona: b.persona,
         tipo: b.tipo,
         letra: b.letra ?? '',
@@ -165,8 +179,6 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
         comprobante: b.comprobante,
         fecha: toDate(b.fecha),
         periodo: b.periodo ?? null,
-      });
-      setForm({
         servicio_desde: toDate(b.servicio_desde),
         servicio_hasta: toDate(b.servicio_hasta),
         numero_hasta: b.numero_hasta ?? '',
@@ -198,95 +210,71 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     }
   }
 
+  // Al elegir la persona se completan con su ficha los campos que estén vacíos.
   function handlePersonaChange(personaId) {
     const p = personas.find(x => x.id === personaId);
-    setIdentity(prev => ({
-      ...prev,
-      persona: personaId,
-      tipo: prev.tipo ?? p?.tipo ?? null,
-      letra: prev.letra || p?.letra || '',
-      punto: prev.punto ?? p?.punto ?? null,
-    }));
-    if (p) {
-      setForm(prev => ({
-        ...prev,
-        razon_social: prev.razon_social || p.razon_social || '',
-        tipo_documento: prev.tipo_documento || p.tipo_documento || '',
-        numero_documento: prev.numero_documento || p.numero_documento || '',
-        condicion_iva: prev.condicion_iva || p.condicion_iva || '',
-        numero_ib: prev.numero_ib || p.numero_ib || '',
-        localidad: prev.localidad || p.localidad || '',
-        provincia: prev.provincia || p.provincia || '',
-        moneda: prev.moneda ?? p.moneda ?? null,
-        rubro: prev.rubro || p.rubro || '',
-        condicion_venta: prev.condicion_venta ?? p.condicion_venta ?? null,
-      }));
-    }
+    if (!p) return;
+    const v = form.getValues();
+    const completar = (campo, valor, vacio = !v[campo]) => {
+      if (vacio && valor != null && valor !== '') form.setValue(campo, valor);
+    };
+    completar('tipo', p.tipo, v.tipo == null);
+    completar('letra', p.letra);
+    completar('punto', p.punto, v.punto == null);
+    [
+      'razon_social',
+      'tipo_documento',
+      'numero_documento',
+      'condicion_iva',
+      'numero_ib',
+      'localidad',
+      'provincia',
+      'rubro',
+    ].forEach(campo => completar(campo, p[campo]));
+    completar('moneda', p.moneda, v.moneda == null);
+    completar('condicion_venta', p.condicion_venta, v.condicion_venta == null);
   }
 
-  function handleFormChange(name, value) {
-    setForm(prev => ({ ...prev, [name]: value }));
-  }
-
-  async function handleGuardar() {
-    if (!identity.persona) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: `Elegí un ${etiqueta.toLowerCase()}` });
-      return;
-    }
-    if (!identity.tipo || !String(identity.comprobante).trim() || !identity.fecha) {
-      toast.current.show({
-        severity: 'warn',
-        summary: 'Atención',
-        detail: 'Completá Tipo, Número y Fecha del comprobante',
-      });
-      return;
-    }
+  const handleGuardar = form.handleSubmit(async v => {
     setSaving(true);
     try {
       const payload = {
-        fecha: toIsoDate(identity.fecha),
-        periodo: identity.periodo,
-        letra: identity.letra || null,
-        punto: identity.punto,
-        servicio_desde: toIsoDate(form.servicio_desde),
-        servicio_hasta: toIsoDate(form.servicio_hasta),
-        numero_hasta: form.numero_hasta,
-        numero_aux: form.numero_aux,
-        moneda: form.moneda,
-        cotizacion: form.cotizacion,
-        concepto: form.concepto,
-        rubro: form.rubro,
-        provincia: form.provincia,
-        condicion_venta: form.condicion_venta,
-        prorrateo: form.prorrateo,
-        razon_social: form.razon_social,
-        tipo_documento: form.tipo_documento,
-        numero_documento: form.numero_documento,
-        condicion_iva: form.condicion_iva,
-        numero_ib: form.numero_ib,
-        localidad: form.localidad,
-        observaciones: form.observaciones,
-        anulado: form.anulado,
-        empresa_lote: form.empresa_lote,
-        orden: form.orden,
+        fecha: toIsoDate(v.fecha),
+        periodo: v.periodo,
+        letra: v.letra || null,
+        punto: v.punto,
+        servicio_desde: toIsoDate(v.servicio_desde),
+        servicio_hasta: toIsoDate(v.servicio_hasta),
+        numero_hasta: v.numero_hasta,
+        numero_aux: v.numero_aux,
+        moneda: v.moneda,
+        cotizacion: v.cotizacion,
+        concepto: v.concepto,
+        rubro: v.rubro,
+        provincia: v.provincia,
+        condicion_venta: v.condicion_venta,
+        prorrateo: v.prorrateo,
+        razon_social: v.razon_social,
+        tipo_documento: v.tipo_documento,
+        numero_documento: v.numero_documento,
+        condicion_iva: v.condicion_iva,
+        numero_ib: v.numero_ib,
+        localidad: v.localidad,
+        observaciones: v.observaciones,
+        anulado: v.anulado,
+        empresa_lote: v.empresa_lote,
+        orden: v.orden,
       };
       if (creado) {
-        const res = await comprobantesApi.updateComprobante(
-          modulo,
-          identity.tipo,
-          identity.comprobante,
-          identity.persona,
-          empresa,
-          payload,
-        );
+        const res = await comprobantesApi.updateComprobante(modulo, v.tipo, v.comprobante, v.persona, empresa, payload);
         setCreado(prev => ({ ...prev, ...(res.data.resultado || payload) }));
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Comprobante actualizado' });
       } else {
         const res = await comprobantesApi.createComprobante({
           modulo,
-          tipo: identity.tipo,
-          comprobante: identity.comprobante,
-          persona: identity.persona,
+          tipo: v.tipo,
+          comprobante: v.comprobante,
+          persona: v.persona,
           empresa,
           ...payload,
         });
@@ -305,7 +293,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     } finally {
       setSaving(false);
     }
-  }
+  });
 
   function handleImpuestoSeleccionado(id) {
     const imp = impuestosCatalogo.find(i => i.id === id);
@@ -322,9 +310,9 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     try {
       const res = await comprobantesApi.setImpuestosComprobante(
         modulo,
-        identity.tipo,
-        identity.comprobante,
-        identity.persona,
+        form.getValues('tipo'),
+        form.getValues('comprobante'),
+        form.getValues('persona'),
         empresa,
         nuevaLista.map(l => ({
           impuesto: l.impuesto,
@@ -362,9 +350,9 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     try {
       await comprobantesApi.setItemsComprobante(
         modulo,
-        identity.tipo,
-        identity.comprobante,
-        identity.persona,
+        form.getValues('tipo'),
+        form.getValues('comprobante'),
+        form.getValues('persona'),
         empresa,
         nuevaLista.map(l => ({
           item: l.item,
@@ -436,82 +424,57 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       {cargando ? (
         <p>Cargando comprobante...</p>
       ) : (
-        <>
-          <div className="comprobante-persona-row form-grid">
-            <div className="form-field form-field--full">
-              <label>
-                {etiqueta} <span className="required">*</span>
-              </label>
-              <Dropdown
-                value={identity.persona}
-                options={personaOptions}
-                onChange={e => handlePersonaChange(e.value)}
+        <FormProvider {...form}>
+          <form className="comprobante-persona-row form-grid" onSubmit={handleGuardar}>
+            <CampoSelect
+              name="persona"
+              label={etiqueta}
+              required
+              full
+              options={personaOptions}
+              filter
+              showClear
+              placeholder={`Seleccionar ${etiqueta.toLowerCase()}`}
+              disabled={identityLocked}
+              alCambiar={handlePersonaChange}
+            />
+            <div className="form-row-12 comprobante-id-row">
+              <CampoSelect
+                name="tipo"
+                label="Tipo"
+                required
+                span={3}
+                options={tipoOptions}
                 filter
                 showClear
-                placeholder={`Seleccionar ${etiqueta.toLowerCase()}`}
+                placeholder={null}
+                disabled={identityLocked}
+                alCambiar={() => form.setValue('letra', '')}
+              />
+              <CampoSelect
+                name="letra"
+                label="Letra"
+                span={2}
+                options={letraOptions}
+                showClear
+                placeholder={null}
                 disabled={identityLocked}
               />
+              <CampoSelect
+                name="punto"
+                label="Punto"
+                span={2}
+                options={puntoOptions}
+                filter
+                showClear
+                placeholder={null}
+                disabled={identityLocked}
+              />
+              <CampoTexto name="comprobante" label="Número" required span={2} disabled={identityLocked} />
+              <CampoFecha name="fecha" label="Fecha" required span={2} showButtonBar={false} />
+              <CampoSelect name="periodo" label="Período" span={1} options={periodoOptions} placeholder={null} />
             </div>
-            <div className="form-row-12 comprobante-id-row">
-              <div className="form-field" style={{ gridColumn: 'span 3' }}>
-                <label>Tipo</label>
-                <Dropdown
-                  value={identity.tipo}
-                  options={tipoOptions}
-                  filter
-                  showClear
-                  disabled={identityLocked}
-                  onChange={e => setIdentity(prev => ({ ...prev, tipo: e.value, letra: '' }))}
-                />
-              </div>
-              <div className="form-field" style={{ gridColumn: 'span 2' }}>
-                <label>Letra</label>
-                <Dropdown
-                  value={identity.letra || null}
-                  options={letraOptions}
-                  showClear
-                  disabled={identityLocked}
-                  onChange={e => setIdentity(prev => ({ ...prev, letra: e.value || '' }))}
-                />
-              </div>
-              <div className="form-field" style={{ gridColumn: 'span 2' }}>
-                <label>Punto</label>
-                <Dropdown
-                  value={identity.punto}
-                  options={puntoOptions}
-                  filter
-                  showClear
-                  disabled={identityLocked}
-                  onChange={e => setIdentity(prev => ({ ...prev, punto: e.value }))}
-                />
-              </div>
-              <div className="form-field" style={{ gridColumn: 'span 2' }}>
-                <label>Número</label>
-                <InputText
-                  value={identity.comprobante}
-                  disabled={identityLocked}
-                  onChange={e => setIdentity(prev => ({ ...prev, comprobante: e.target.value }))}
-                />
-              </div>
-              <div className="form-field" style={{ gridColumn: 'span 2' }}>
-                <label>Fecha</label>
-                <Calendar
-                  value={identity.fecha}
-                  onChange={e => setIdentity(prev => ({ ...prev, fecha: e.value }))}
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                />
-              </div>
-              <div className="form-field" style={{ gridColumn: 'span 1' }}>
-                <label>Período</label>
-                <Dropdown
-                  value={identity.periodo}
-                  options={periodoOptions}
-                  onChange={e => setIdentity(prev => ({ ...prev, periodo: e.value }))}
-                />
-              </div>
-            </div>
-          </div>
+          </form>
 
           <TabView className="iva-tabs" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
             <TabPanel header="Importes">
@@ -623,98 +586,31 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
 
             <TabPanel header="Datos">
               <div className="form-grid">
-                <div className="form-field">
-                  <label>Servicio Desde</label>
-                  <Calendar
-                    value={form.servicio_desde}
-                    onChange={e => handleFormChange('servicio_desde', e.value)}
-                    dateFormat="dd/mm/yy"
-                    showIcon
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Servicio Hasta</label>
-                  <Calendar
-                    value={form.servicio_hasta}
-                    onChange={e => handleFormChange('servicio_hasta', e.value)}
-                    dateFormat="dd/mm/yy"
-                    showIcon
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Número Hasta</label>
-                  <InputText
-                    value={form.numero_hasta}
-                    onChange={e => handleFormChange('numero_hasta', e.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Número Aux.</label>
-                  <InputText value={form.numero_aux} onChange={e => handleFormChange('numero_aux', e.target.value)} />
-                </div>
-                <div className="form-field">
-                  <label>Moneda</label>
-                  <Dropdown
-                    value={form.moneda}
-                    options={monedaOptions}
-                    onChange={e => handleFormChange('moneda', e.value)}
-                    filter
-                    showClear
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Cotización</label>
-                  <InputNumber
-                    value={form.cotizacion}
-                    onValueChange={e => handleFormChange('cotizacion', e.value)}
-                    minFractionDigits={2}
-                    maxFractionDigits={4}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Concepto</label>
-                  <Dropdown
-                    value={form.concepto}
-                    options={CONCEPTO_OPTIONS}
-                    onChange={e => handleFormChange('concepto', e.value)}
-                    showClear
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Rubro</label>
-                  <InputText value={form.rubro} onChange={e => handleFormChange('rubro', e.target.value)} />
-                </div>
-                <div className="form-field">
-                  <label>Provincia</label>
-                  <InputText value={form.provincia} onChange={e => handleFormChange('provincia', e.target.value)} />
-                </div>
-                <div className="form-field">
-                  <label>Condición de Venta</label>
-                  <Dropdown
-                    value={form.condicion_venta}
-                    options={condicionVentaOptions}
-                    onChange={e => handleFormChange('condicion_venta', e.value)}
-                    filter
-                    showClear
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Prorrateo</label>
-                  <InputNumber
-                    value={form.prorrateo}
-                    suffix="%"
-                    minFractionDigits={0}
-                    maxFractionDigits={2}
-                    onValueChange={e => handleFormChange('prorrateo', e.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Empresa Lote</label>
-                  <InputText
-                    value={form.empresa_lote}
-                    onChange={e => handleFormChange('empresa_lote', e.target.value)}
-                  />
-                </div>
+                <CampoFecha name="servicio_desde" label="Servicio Desde" showButtonBar={false} />
+                <CampoFecha name="servicio_hasta" label="Servicio Hasta" showButtonBar={false} />
+                <CampoTexto name="numero_hasta" label="Número Hasta" />
+                <CampoTexto name="numero_aux" label="Número Aux." />
+                <CampoSelect name="moneda" label="Moneda" options={monedaOptions} filter showClear placeholder={null} />
+                <CampoNumero name="cotizacion" label="Cotización" minFractionDigits={2} maxFractionDigits={4} />
+                <CampoSelect name="concepto" label="Concepto" options={CONCEPTO_OPTIONS} showClear placeholder={null} />
+                <CampoTexto name="rubro" label="Rubro" />
+                <CampoTexto name="provincia" label="Provincia" />
+                <CampoSelect
+                  name="condicion_venta"
+                  label="Condición de Venta"
+                  options={condicionVentaOptions}
+                  filter
+                  showClear
+                  placeholder={null}
+                />
+                <CampoNumero
+                  name="prorrateo"
+                  label="Prorrateo"
+                  suffix="%"
+                  minFractionDigits={0}
+                  maxFractionDigits={2}
+                />
+                <CampoTexto name="empresa_lote" label="Empresa Lote" />
                 <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
                   <label
                     style={{
@@ -728,59 +624,15 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
                     Datos de {etiqueta.toLowerCase()} (pueden diferir del maestro para este comprobante)
                   </label>
                 </div>
-                <div className="form-field form-field--full">
-                  <label>Razón Social</label>
-                  <InputText
-                    value={form.razon_social}
-                    onChange={e => handleFormChange('razon_social', e.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Tipo Documento</label>
-                  <InputText
-                    value={form.tipo_documento}
-                    onChange={e => handleFormChange('tipo_documento', e.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Número Documento</label>
-                  <InputText
-                    value={form.numero_documento}
-                    onChange={e => handleFormChange('numero_documento', e.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Condición IVA</label>
-                  <InputText
-                    value={form.condicion_iva}
-                    onChange={e => handleFormChange('condicion_iva', e.target.value)}
-                  />
-                </div>
-                <div className="form-field">
-                  <label>Número IB</label>
-                  <InputText value={form.numero_ib} onChange={e => handleFormChange('numero_ib', e.target.value)} />
-                </div>
-                <div className="form-field form-field--full">
-                  <label>Localidad</label>
-                  <InputText value={form.localidad} onChange={e => handleFormChange('localidad', e.target.value)} />
-                </div>
+                <CampoTexto name="razon_social" label="Razón Social" full />
+                <CampoTexto name="tipo_documento" label="Tipo Documento" />
+                <CampoTexto name="numero_documento" label="Número Documento" />
+                <CampoTexto name="condicion_iva" label="Condición IVA" />
+                <CampoTexto name="numero_ib" label="Número IB" />
+                <CampoTexto name="localidad" label="Localidad" full />
                 <div className="form-row-12">
-                  <div className="form-field" style={{ gridColumn: 'span 8' }}>
-                    <label>Orden</label>
-                    <InputText
-                      value={form.orden}
-                      type="number"
-                      onChange={e => handleFormChange('orden', e.target.value)}
-                    />
-                  </div>
-                  <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 4' }}>
-                    <Checkbox
-                      inputId="anulado"
-                      checked={!!form.anulado}
-                      onChange={e => handleFormChange('anulado', e.checked)}
-                    />
-                    <label htmlFor="anulado">Anulado</label>
-                  </div>
+                  <CampoTexto name="orden" label="Orden" type="number" span={8} />
+                  <CampoCheckbox name="anulado" label="Anulado" span={4} />
                 </div>
               </div>
             </TabPanel>
@@ -900,18 +752,11 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
 
             <TabPanel header="Observaciones">
               <div className="form-grid">
-                <div className="form-field form-field--full">
-                  <InputTextarea
-                    value={form.observaciones}
-                    onChange={e => handleFormChange('observaciones', e.target.value)}
-                    rows={10}
-                    autoResize={false}
-                  />
-                </div>
+                <CampoTextarea name="observaciones" full rows={10} autoResize={false} />
               </div>
             </TabPanel>
           </TabView>
-        </>
+        </FormProvider>
       )}
     </Dialog>
   );

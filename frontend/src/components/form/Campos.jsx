@@ -11,7 +11,8 @@ import './Campos.css';
 // <FormProvider>: toman el formulario por contexto y muestran el error de zod
 // debajo del input. Props del contenedor: `full` ocupa las dos columnas del
 // form-grid; `span`, N de 12 columnas dentro de un form-row-12; `acciones`,
-// botones en línea con el label (form-field-label-row). El resto va al input.
+// botones en línea con el label (form-field-label-row); `alCambiar(valor)`, un
+// efecto después de actualizar el campo. El resto va al input.
 
 function clasesCampo({ full, checkbox, className }) {
   return ['form-field', full && 'form-field--full', checkbox && 'form-field--checkbox', className]
@@ -46,16 +47,21 @@ export function Campo({ label, required, error, full, span, className, style, ac
 }
 
 // Separa las props del contenedor (Campo) de las del input y conecta el campo.
-function useCampo({ name, label, required, full, span, className, style, acciones, ...inputProps }) {
+function useCampo({ name, label, required, full, span, className, style, acciones, alCambiar, ...inputProps }) {
   const { control } = useFormContext();
   const {
     field: { ref, ...field },
     fieldState,
   } = useController({ name, control });
   const error = fieldState.error?.message;
+  const cambiar = valor => {
+    field.onChange(valor);
+    alCambiar?.(valor);
+  };
   // La ref va aparte: si queda dentro de `field`, el linter de React trata todo el objeto como ref.
   return {
     field,
+    cambiar,
     inputRef: ref,
     error,
     inputProps,
@@ -64,14 +70,14 @@ function useCampo({ name, label, required, full, span, className, style, accione
 }
 
 export function CampoTexto(props) {
-  const { field, inputRef, error, inputProps, campo } = useCampo(props);
+  const { field, cambiar, inputRef, error, inputProps, campo } = useCampo(props);
   return (
     <Campo {...campo}>
       <InputText
         {...inputProps}
         name={field.name}
         value={field.value ?? ''}
-        onChange={e => field.onChange(e.target.value)}
+        onChange={e => cambiar(e.target.value)}
         onBlur={field.onBlur}
         ref={inputRef}
         invalid={!!error}
@@ -81,7 +87,7 @@ export function CampoTexto(props) {
 }
 
 export function CampoTextarea({ rows = 3, ...props }) {
-  const { field, error, inputProps, campo } = useCampo(props);
+  const { field, cambiar, error, inputProps, campo } = useCampo(props);
   return (
     <Campo {...campo}>
       <InputTextarea
@@ -90,7 +96,7 @@ export function CampoTextarea({ rows = 3, ...props }) {
         rows={rows}
         name={field.name}
         value={field.value ?? ''}
-        onChange={e => field.onChange(e.target.value)}
+        onChange={e => cambiar(e.target.value)}
         onBlur={field.onBlur}
         invalid={!!error}
       />
@@ -99,14 +105,14 @@ export function CampoTextarea({ rows = 3, ...props }) {
 }
 
 export function CampoNumero(props) {
-  const { field, inputRef, error, inputProps, campo } = useCampo(props);
+  const { field, cambiar, inputRef, error, inputProps, campo } = useCampo(props);
   return (
     <Campo {...campo}>
       <InputNumber
         {...inputProps}
         inputRef={inputRef}
         value={field.value ?? null}
-        onValueChange={e => field.onChange(e.value)}
+        onValueChange={e => cambiar(e.value)}
         onBlur={field.onBlur}
         invalid={!!error}
       />
@@ -115,14 +121,14 @@ export function CampoNumero(props) {
 }
 
 export function CampoSelect(props) {
-  const { field, error, inputProps, campo } = useCampo(props);
+  const { field, cambiar, error, inputProps, campo } = useCampo(props);
   return (
     <Campo {...campo}>
       <Dropdown
         placeholder="Seleccionar..."
         {...inputProps}
         value={field.value ?? null}
-        onChange={e => field.onChange(e.value ?? null)}
+        onChange={e => cambiar(e.value ?? null)}
         onBlur={field.onBlur}
         invalid={!!error}
       />
@@ -131,7 +137,7 @@ export function CampoSelect(props) {
 }
 
 export function CampoFecha(props) {
-  const { field, error, inputProps, campo } = useCampo(props);
+  const { field, cambiar, error, inputProps, campo } = useCampo(props);
   return (
     <Campo {...campo}>
       <Calendar
@@ -140,7 +146,7 @@ export function CampoFecha(props) {
         showButtonBar
         {...inputProps}
         value={field.value ?? null}
-        onChange={e => field.onChange(e.value ?? null)}
+        onChange={e => cambiar(e.value ?? null)}
         invalid={!!error}
       />
     </Campo>
@@ -150,11 +156,9 @@ export function CampoFecha(props) {
 // Convención del proyecto: casilla y label hermanos dentro de form-field--checkbox.
 // `envuelto` pone la casilla dentro del label (como en CatalogoPage).
 export function CampoCheckbox({ envuelto, ...props }) {
-  const { field, inputProps, campo } = useCampo(props);
+  const { field, cambiar, inputProps, campo } = useCampo(props);
   const id = inputProps.inputId ?? `campo-${field.name}`;
-  const casilla = (
-    <Checkbox {...inputProps} inputId={id} checked={!!field.value} onChange={e => field.onChange(e.checked)} />
-  );
+  const casilla = <Checkbox {...inputProps} inputId={id} checked={!!field.value} onChange={e => cambiar(e.checked)} />;
   return (
     <div
       className={clasesCampo({ full: campo.full, checkbox: true, className: campo.className })}
