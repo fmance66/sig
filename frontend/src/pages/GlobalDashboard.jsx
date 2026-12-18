@@ -4,6 +4,7 @@ import { getDashboardGlobal } from '../api/dashboard';
 import { formatMonto } from './dashboardUtils';
 import './DashboardShared.css';
 import { useColoresGrafico } from '../utils/tema';
+import { EsqueletoDashboard } from '../components/esqueletos/Esqueletos';
 
 const COLOR_ACTIVOS = '#2a78d6';
 const COLOR_INACTIVOS = '#c3c2b7';
@@ -25,14 +26,7 @@ export default function GlobalDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <div className="dashboard-status">
-        <i className="fa-solid fa-spinner fa-spin" />
-        <p>Cargando estadísticas...</p>
-      </div>
-    );
-  }
+  if (loading) return <EsqueletoDashboard />;
 
   if (error || !data) {
     return (

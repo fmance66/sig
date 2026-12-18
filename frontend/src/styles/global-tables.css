@@ -412,3 +412,33 @@
   font-size: 0.78rem;
   padding: 0.35rem 0.6rem;
 }
+
+/* Esqueleto de carga: una tabla que todavía no tiene filas muestra filas
+   fantasma en lugar del spinner sobre "sin registros". Con filas ya cargadas
+   (recarga, paginado) queda el overlay normal de PrimeReact. */
+.p-datatable:has(.p-datatable-loading-overlay) .p-datatable-emptymessage td,
+.p-treetable:has(.p-treetable-loading) .p-treetable-emptymessage td {
+  height: 16rem;
+  color: transparent;
+  background-image: linear-gradient(var(--sig-borde) 1.6rem, transparent 1.6rem);
+  background-size: 100% 2.2rem;
+  background-position: 0 0.6rem;
+  background-clip: content-box;
+  animation: esqueleto-pulso 1.2s ease-in-out infinite;
+}
+
+.p-datatable:has(.p-datatable-emptymessage) .p-datatable-loading-overlay,
+.p-treetable:has(.p-treetable-emptymessage) .p-treetable-loading-overlay {
+  background: transparent;
+}
+
+.p-datatable:has(.p-datatable-emptymessage) .p-datatable-loading-icon,
+.p-treetable:has(.p-treetable-emptymessage) .p-treetable-loading-icon {
+  display: none;
+}
+
+@keyframes esqueleto-pulso {
+  50% {
+    opacity: 0.45;
+  }
+}

@@ -3,6 +3,7 @@ import { Chart } from 'primereact/chart';
 import { getDashboardContabilidad } from '../api/dashboard';
 import './DashboardShared.css';
 import { useColoresGrafico } from '../utils/tema';
+import { EsqueletoDashboard } from '../components/esqueletos/Esqueletos';
 
 const COLOR_PATRIMONIAL = '#2a78d6';
 const COLOR_RESULTADO = '#eb6834';
@@ -24,14 +25,7 @@ export default function ContabilidadDashboard({ empresa }) {
       .finally(() => setLoading(false));
   }, [empresa?.id]);
 
-  if (loading) {
-    return (
-      <div className="dashboard-status">
-        <i className="fa-solid fa-spinner fa-spin" />
-        <p>Cargando estadísticas...</p>
-      </div>
-    );
-  }
+  if (loading) return <EsqueletoDashboard />;
 
   if (error || !data) {
     return (

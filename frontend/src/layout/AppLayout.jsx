@@ -4,6 +4,7 @@ import { MODULES, ADMIN_MODULES } from './modules';
 import AppHeader from './AppHeader';
 import BuscadorPantallas from './BuscadorPantallas';
 import MenuLateral from './MenuLateral';
+import { EsqueletoPagina } from '../components/esqueletos/Esqueletos';
 import { PANTALLAS_ADMIN, PANTALLAS_MODULOS, pantallaDeRuta } from './pantallas';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
@@ -103,14 +104,7 @@ export default function AppLayout() {
               </nav>
             )}
             {/* Las páginas se cargan bajo demanda (React.lazy en App.jsx): el layout queda visible mientras llega cada una. */}
-            <Suspense
-              fallback={
-                <div className="page-loading">
-                  <i className="fa-solid fa-spinner fa-spin" />
-                  <span>Cargando...</span>
-                </div>
-              }
-            >
+            <Suspense fallback={<EsqueletoPagina />}>
               <Outlet />
             </Suspense>
           </main>

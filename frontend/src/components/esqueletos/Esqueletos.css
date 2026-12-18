@@ -1,0 +1,38 @@
+.esq-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.esq-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.esq-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.esq-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.esq-pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 1.25rem;
+}
+
+.esq-toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+}
