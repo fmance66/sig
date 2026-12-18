@@ -11,27 +11,26 @@ import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 
-const SI_NO = (v) => v ? 'Sí' : 'No';
+const SI_NO = v => (v ? 'Sí' : 'No');
 
 export default function PlanDeCuentasPage() {
   const { empresa } = useEmpresa();
-  const [arbol, setArbol]       = useState([]);
-  const [cuentas, setCuentas]   = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [arbol, setArbol] = useState([]);
+  const [cuentas, setCuentas] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
 
   async function load() {
     setLoading(true);
     try {
-      const [arbolRes, cuentasRes] = await Promise.all([
-        api.getArbolCuentas(empresa.id),
-        api.getCuentas(empresa.id),
-      ]);
+      const [arbolRes, cuentasRes] = await Promise.all([api.getArbolCuentas(empresa.id), api.getCuentas(empresa.id)]);
       setArbol(arbolRes.data.resultado);
       setCuentas(cuentasRes.data.resultado);
     } catch {
@@ -77,10 +76,22 @@ export default function PlanDeCuentasPage() {
     });
   }
 
-  const accionesTemplate = (node) => (
+  const accionesTemplate = node => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(node.data)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(node.data)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(node.data)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(node.data)}
+      />
     </div>
   );
 
@@ -98,7 +109,9 @@ export default function PlanDeCuentasPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-sitemap" /> Plan de Cuentas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-sitemap" /> Plan de Cuentas
+        </h2>
       </div>
 
       <TreeTable
@@ -117,7 +130,12 @@ export default function PlanDeCuentasPage() {
         <Column header="Saldo" style={{ width: '90px' }} body={node => node.data.saldo} />
         <Column header="Naturaleza" style={{ width: '120px' }} body={node => node.data.naturaleza} />
         <Column header="Imputable" style={{ width: '100px' }} body={node => SI_NO(node.data.imputable)} />
-        <Column header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} body={accionesTemplate} />
+        <Column
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+          body={accionesTemplate}
+        />
       </TreeTable>
 
       <CuentaDialog

@@ -7,7 +7,10 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as api from '../../api/asientoModelo';
 
-const SALDO_OPTIONS = [{ label: 'Debe', value: 'DEBE' }, { label: 'Haber', value: 'HABER' }];
+const SALDO_OPTIONS = [
+  { label: 'Debe', value: 'DEBE' },
+  { label: 'Haber', value: 'HABER' },
+];
 const EMPTY_FORM = { id: '', descripcion: '', leyenda: '' };
 const EMPTY_LINEA = { cuenta: null, saldo: null, leyenda: '' };
 
@@ -86,7 +89,11 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
         await api.createModelo({ id, empresa, ...payload });
       }
       await api.setLineasModelo(id, empresa, lineas);
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Asiento modelo actualizado' : 'Asiento modelo creado' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Asiento modelo actualizado' : 'Asiento modelo creado',
+      });
       onSaved();
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
@@ -122,12 +129,16 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
       <div className="form-grid">
         {!editMode && (
           <div className="form-field">
-            <label>Modelo <span className="required">*</span></label>
+            <label>
+              Modelo <span className="required">*</span>
+            </label>
             <InputText name="id" value={form.id} onChange={handleChange} />
           </div>
         )}
         <div className="form-field form-field--full">
-          <label>Descripción <span className="required">*</span></label>
+          <label>
+            Descripción <span className="required">*</span>
+          </label>
           <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
         </div>
         <div className="form-field form-field--full">
@@ -141,32 +152,59 @@ export default function AsientoModeloDialog({ visible, onHide, onSaved, empresa,
           <div className="form-grid">
             <div className="form-field">
               <label>Cuenta</label>
-              <Dropdown value={lineaForm.cuenta} options={cuentaOptions} filter showClear
-                onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))} />
+              <Dropdown
+                value={lineaForm.cuenta}
+                options={cuentaOptions}
+                filter
+                showClear
+                onChange={e => setLineaForm(prev => ({ ...prev, cuenta: e.value }))}
+              />
             </div>
             <div className="form-field">
               <label>Saldo</label>
-              <Dropdown value={lineaForm.saldo} options={SALDO_OPTIONS} onChange={e => setLineaForm(prev => ({ ...prev, saldo: e.value }))} />
+              <Dropdown
+                value={lineaForm.saldo}
+                options={SALDO_OPTIONS}
+                onChange={e => setLineaForm(prev => ({ ...prev, saldo: e.value }))}
+              />
             </div>
             <div className="form-field form-field--full">
               <label>Leyenda de la línea</label>
-              <InputText value={lineaForm.leyenda} onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))} />
+              <InputText
+                value={lineaForm.leyenda}
+                onChange={e => setLineaForm(prev => ({ ...prev, leyenda: e.target.value }))}
+              />
             </div>
           </div>
           <div className="sub-form-actions">
             <Button label="Agregar línea" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
           </div>
         </div>
-        <DataTable value={lineas} loading={loadingLineas} size="small" stripedRows emptyMessage="Este modelo todavía no tiene líneas cargadas">
+        <DataTable
+          value={lineas}
+          loading={loadingLineas}
+          size="small"
+          stripedRows
+          emptyMessage="Este modelo todavía no tiene líneas cargadas"
+        >
           <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
           <Column body={l => cuentaDescripcion(l.cuenta)} header="Descripción" />
           <Column field="saldo" header="Saldo" style={{ width: '100px' }} />
           <Column field="leyenda" header="Leyenda" />
-          <Column body={(row, { rowIndex }) => (
-            <div className="acciones-col">
-              <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeLinea(rowIndex)} />
-            </div>
-          )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+          <Column
+            body={(row, { rowIndex }) => (
+              <div className="acciones-col">
+                <Button
+                  icon="fa-solid fa-trash"
+                  className="p-button-text p-button-sm p-button-danger"
+                  onClick={() => removeLinea(rowIndex)}
+                />
+              </div>
+            )}
+            header="Acciones"
+            alignHeader="center"
+            style={{ width: '80px', textAlign: 'center' }}
+          />
         </DataTable>
       </div>
     </Dialog>

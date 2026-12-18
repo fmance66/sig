@@ -12,8 +12,14 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const ORDEN_OPTIONS = [{ label: 'Fecha', value: 'fecha' }, { label: 'Número actual', value: 'numero' }];
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ORDEN_OPTIONS = [
+  { label: 'Fecha', value: 'fecha' },
+  { label: 'Número actual', value: 'numero' },
+];
 
 export default function RenumeracionAsientosPage() {
   const { empresa } = useEmpresa();
@@ -29,19 +35,27 @@ export default function RenumeracionAsientosPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio]);
 
   async function buscar() {
-    if (!ejercicio) { setAsientos([]); return; }
+    if (!ejercicio) {
+      setAsientos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getAsientos({ empresa: empresa.id, ejercicio });
@@ -75,7 +89,7 @@ export default function RenumeracionAsientosPage() {
     });
   }
 
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
   const ejercicioOptions = [...ejercicios]
     .sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))
     .map(e => ({ label: `${e.id} - ${e.descripcion ?? ''}`, value: e.id }));
@@ -87,27 +101,55 @@ export default function RenumeracionAsientosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-arrow-down-1-9" /> Renumeración de Asientos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-arrow-down-1-9" /> Renumeración de Asientos
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Número inicial</label>
-          <InputNumber value={numeroInicial} onValueChange={e => setNumeroInicial(e.value ?? 1)} min={1} showButtons buttonLayout="horizontal" style={{ width: '140px' }} />
+          <InputNumber
+            value={numeroInicial}
+            onValueChange={e => setNumeroInicial(e.value ?? 1)}
+            min={1}
+            showButtons
+            buttonLayout="horizontal"
+            style={{ width: '140px' }}
+          />
         </div>
         <div className="form-field">
           <label>Incremento</label>
-          <InputNumber value={incremento} onValueChange={e => setIncremento(e.value ?? 1)} min={1} showButtons buttonLayout="horizontal" style={{ width: '140px' }} />
+          <InputNumber
+            value={incremento}
+            onValueChange={e => setIncremento(e.value ?? 1)}
+            min={1}
+            showButtons
+            buttonLayout="horizontal"
+            style={{ width: '140px' }}
+          />
         </div>
         <div className="form-field">
           <label>Ordenamiento</label>
           <Dropdown value={orden} options={ORDEN_OPTIONS} onChange={e => setOrden(e.value)} />
         </div>
-        <Button label="Renumerar" icon="fa-solid fa-arrow-down-1-9" size="small" onClick={handleRenumerar} loading={renumerando} disabled={!ejercicio || !asientos.length} />
+        <Button
+          label="Renumerar"
+          icon="fa-solid fa-arrow-down-1-9"
+          size="small"
+          onClick={handleRenumerar}
+          loading={renumerando}
+          disabled={!ejercicio || !asientos.length}
+        />
       </div>
 
       <DataTable

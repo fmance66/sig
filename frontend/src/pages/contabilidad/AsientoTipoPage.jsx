@@ -13,7 +13,10 @@ import BotonVolver from '../../components/BotonVolver';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Base compartida por Asiento de Apertura y Asiento de Cierre (menú
 // Ejercicios): son el mismo Listado de Asientos, pero acotado a un `tipo`
@@ -34,20 +37,31 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
 
   useEffect(() => {
     if (!empresa) return;
-    cuentasApi.getCuentas(empresa.id).then(res => setCuentas(res.data.resultado)).catch(() => setCuentas([]));
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    cuentasApi
+      .getCuentas(empresa.id)
+      .then(res => setCuentas(res.data.resultado))
+      .catch(() => setCuentas([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio]);
 
   async function buscar() {
-    if (!ejercicio) { setAsientos([]); return; }
+    if (!ejercicio) {
+      setAsientos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getAsientos({ empresa: empresa.id, ejercicio, tipo });
@@ -55,7 +69,11 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
       setExpandedRows(null);
       setMovimientosPorAsiento({});
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: `No se pudo obtener el ${titulo.toLowerCase()}` });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: `No se pudo obtener el ${titulo.toLowerCase()}`,
+      });
     } finally {
       setLoading(false);
     }
@@ -125,12 +143,24 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
     );
   }
 
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -145,16 +175,30 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className={icono} /> {titulo}</h2>
+        <h2 className="page-title">
+          <i className={icono} /> {titulo}
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
-        <Button label="Agregar" icon="fa-solid fa-plus" size="small" className="ml-auto" onClick={openNew} disabled={!ejercicio} />
+        <Button
+          label="Agregar"
+          icon="fa-solid fa-plus"
+          size="small"
+          className="ml-auto"
+          onClick={openNew}
+          disabled={!ejercicio}
+        />
       </div>
 
       <DataTable
@@ -162,7 +206,9 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
         loading={loading}
         size="small"
         stripedRows
-        emptyMessage={ejercicio ? `No hay asientos de este tipo para el ejercicio elegido` : 'Elegí un ejercicio para buscar'}
+        emptyMessage={
+          ejercicio ? `No hay asientos de este tipo para el ejercicio elegido` : 'Elegí un ejercicio para buscar'
+        }
         expandedRows={expandedRows}
         onRowToggle={onRowToggle}
         rowExpansionTemplate={rowExpansionTemplate}
@@ -173,7 +219,12 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
         <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
         <Column field="leyenda" header="Leyenda" />
         <Column body={r => money(r.saldo)} header="Saldo" style={{ width: '130px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <AsientoDialog

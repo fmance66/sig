@@ -9,7 +9,10 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function RemuneracionPorConceptosPage() {
   const { empresa } = useEmpresa();
@@ -18,7 +21,9 @@ export default function RemuneracionPorConceptosPage() {
   const [loading, setLoading] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setEmpleados([]); }, [empresa?.id]);
+  useEffect(() => {
+    setEmpleados([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -42,20 +47,33 @@ export default function RemuneracionPorConceptosPage() {
 
   const hasPaginator = empleados.length > 20;
   const totalRegistros = <span className="total-registros">Total: {empleados.length} registros</span>;
-  const tableFooter = !hasPaginator && empleados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
+  const tableFooter =
+    !hasPaginator && empleados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   return (
     <div className="page-informes">
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-sack-dollar" /> Remuneración por Conceptos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-sack-dollar" /> Remuneración por Conceptos
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading}>
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      >
         <div className="form-field informe-toolbar-extra">
           <label>Concepto</label>
-          <FiltroTexto name="concepto" value={filtro.concepto} onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))} />
+          <FiltroTexto
+            name="concepto"
+            value={filtro.concepto}
+            onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))}
+          />
         </div>
       </InformeFiltro>
 

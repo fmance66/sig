@@ -22,10 +22,15 @@ export default function InformesPersonalizadosPage() {
   const toast = useRef(null);
 
   useEffect(() => {
-    informesPersonalizados.getAll().then(res => setInformes(res.data.resultado)).catch(() => {});
+    informesPersonalizados
+      .getAll()
+      .then(res => setInformes(res.data.resultado))
+      .catch(() => {});
   }, []);
 
-  useEffect(() => { setResultado({ columnas: [], filas: [] }); }, [empresa?.id]);
+  useEffect(() => {
+    setResultado({ columnas: [], filas: [] });
+  }, [empresa?.id]);
 
   async function ejecutar() {
     if (!informeId) {
@@ -51,13 +56,23 @@ export default function InformesPersonalizadosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-table-list" /> Informes Personalizados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-table-list" /> Informes Personalizados
+        </h2>
       </div>
 
       <div className="informe-filtro">
         <div className="form-field informe-toolbar-extra">
           <label>Informe</label>
-          <Dropdown value={informeId} options={informeOptions} onChange={e => setInformeId(e.value)} placeholder="Seleccionar informe" filter showClear style={{ width: '280px' }} />
+          <Dropdown
+            value={informeId}
+            options={informeOptions}
+            onChange={e => setInformeId(e.value)}
+            placeholder="Seleccionar informe"
+            filter
+            showClear
+            style={{ width: '280px' }}
+          />
         </div>
         <div className="form-field">
           <label>Legajo</label>
@@ -65,7 +80,13 @@ export default function InformesPersonalizadosPage() {
         </div>
         <div className="form-field">
           <label>Período</label>
-          <PeriodoSelect value={periodo} onChange={e => setPeriodo(e.value || '')} empresa={empresa?.id} placeholder="" style={{ width: '220px' }} />
+          <PeriodoSelect
+            value={periodo}
+            onChange={e => setPeriodo(e.value || '')}
+            empresa={empresa?.id}
+            placeholder=""
+            style={{ width: '220px' }}
+          />
         </div>
         <Button label="Ejecutar" icon="fa-solid fa-play" size="small" onClick={ejecutar} loading={loading} />
       </div>

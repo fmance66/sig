@@ -6,7 +6,12 @@ export default function MailTab({ form, onChange }) {
     <div className="form-grid">
       <div className="form-field form-field--full">
         <label>Dirección de Email</label>
-        <InputText name="mail_address" value={form.mail_address ?? ''} onChange={onChange} placeholder="info@empresa.com" />
+        <InputText
+          name="mail_address"
+          value={form.mail_address ?? ''}
+          onChange={onChange}
+          placeholder="info@empresa.com"
+        />
       </div>
       <div className="form-field">
         <label>Nombre de Cuenta</label>

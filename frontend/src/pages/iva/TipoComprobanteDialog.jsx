@@ -30,9 +30,18 @@ const CONCEPTO_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  id: '', descripcion: '', documento: null, saldo: null, moneda: null,
-  concepto_cmp: null, concepto_vta: null, save_tipo: false, save_punto: false,
-  campo_hasta: false, color: '', orden: '',
+  id: '',
+  descripcion: '',
+  documento: null,
+  saldo: null,
+  moneda: null,
+  concepto_cmp: null,
+  concepto_vta: null,
+  save_tipo: false,
+  save_punto: false,
+  campo_hasta: false,
+  color: '',
+  orden: '',
 };
 const EMPTY_LETRA = { letra: '', punto: '', tipo_afip: null };
 
@@ -75,8 +84,14 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
       setForm(EMPTY_FORM);
       setLetras([]);
     }
-    monedasApi.getMonedas().then(res => setMonedas(res.data.resultado)).catch(() => setMonedas([]));
-    tiposApi.getTiposAfip().then(res => setTiposAfip(res.data.resultado)).catch(() => setTiposAfip([]));
+    monedasApi
+      .getMonedas()
+      .then(res => setMonedas(res.data.resultado))
+      .catch(() => setMonedas([]));
+    tiposApi
+      .getTiposAfip()
+      .then(res => setTiposAfip(res.data.resultado))
+      .catch(() => setTiposAfip([]));
   }, [visible, tipo]);
 
   async function loadLetras(id) {
@@ -132,10 +147,20 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
       } else {
         await tiposApi.createTipoComprobante({ id, empresa, ...payload });
       }
-      await tiposApi.setLetras(id, empresa, letras.map(l => ({
-        letra: l.letra, punto: l.punto || null, tipo_afip: l.tipo_afip,
-      })));
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Tipo de comprobante actualizado' : 'Tipo de comprobante creado' });
+      await tiposApi.setLetras(
+        id,
+        empresa,
+        letras.map(l => ({
+          letra: l.letra,
+          punto: l.punto || null,
+          tipo_afip: l.tipo_afip,
+        })),
+      );
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Tipo de comprobante actualizado' : 'Tipo de comprobante creado',
+      });
       onSaved();
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
@@ -172,33 +197,63 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
           <div className="form-grid">
             {!editMode && (
               <div className="form-field">
-                <label>Código <span className="required">*</span></label>
+                <label>
+                  Código <span className="required">*</span>
+                </label>
                 <InputText name="id" value={form.id} onChange={handleChange} />
               </div>
             )}
             <div className="form-field form-field--full">
-              <label>Descripción <span className="required">*</span></label>
+              <label>
+                Descripción <span className="required">*</span>
+              </label>
               <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
             </div>
             <div className="form-field">
               <label>Documento</label>
-              <Dropdown value={form.documento} options={DOCUMENTO_OPTIONS} onChange={e => handleFieldChange('documento', e.value)} showClear />
+              <Dropdown
+                value={form.documento}
+                options={DOCUMENTO_OPTIONS}
+                onChange={e => handleFieldChange('documento', e.value)}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Saldo</label>
-              <Dropdown value={form.saldo} options={SALDO_OPTIONS} onChange={e => handleFieldChange('saldo', e.value)} showClear />
+              <Dropdown
+                value={form.saldo}
+                options={SALDO_OPTIONS}
+                onChange={e => handleFieldChange('saldo', e.value)}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Concepto Compra</label>
-              <Dropdown value={form.concepto_cmp} options={CONCEPTO_OPTIONS} onChange={e => handleFieldChange('concepto_cmp', e.value)} showClear />
+              <Dropdown
+                value={form.concepto_cmp}
+                options={CONCEPTO_OPTIONS}
+                onChange={e => handleFieldChange('concepto_cmp', e.value)}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Concepto Venta</label>
-              <Dropdown value={form.concepto_vta} options={CONCEPTO_OPTIONS} onChange={e => handleFieldChange('concepto_vta', e.value)} showClear />
+              <Dropdown
+                value={form.concepto_vta}
+                options={CONCEPTO_OPTIONS}
+                onChange={e => handleFieldChange('concepto_vta', e.value)}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Moneda</label>
-              <Dropdown value={form.moneda} options={monedaOptions} onChange={e => handleFieldChange('moneda', e.value)} filter showClear />
+              <Dropdown
+                value={form.moneda}
+                options={monedaOptions}
+                onChange={e => handleFieldChange('moneda', e.value)}
+                filter
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Color</label>
@@ -210,15 +265,27 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
                 <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
               </div>
               <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                <Checkbox inputId="campo_hasta" checked={!!form.campo_hasta} onChange={e => handleFieldChange('campo_hasta', e.checked)} />
+                <Checkbox
+                  inputId="campo_hasta"
+                  checked={!!form.campo_hasta}
+                  onChange={e => handleFieldChange('campo_hasta', e.checked)}
+                />
                 <label htmlFor="campo_hasta">Campo Hasta</label>
               </div>
               <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                <Checkbox inputId="save_tipo" checked={!!form.save_tipo} onChange={e => handleFieldChange('save_tipo', e.checked)} />
+                <Checkbox
+                  inputId="save_tipo"
+                  checked={!!form.save_tipo}
+                  onChange={e => handleFieldChange('save_tipo', e.checked)}
+                />
                 <label htmlFor="save_tipo">Guardar Tipo</label>
               </div>
               <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                <Checkbox inputId="save_punto" checked={!!form.save_punto} onChange={e => handleFieldChange('save_punto', e.checked)} />
+                <Checkbox
+                  inputId="save_punto"
+                  checked={!!form.save_punto}
+                  onChange={e => handleFieldChange('save_punto', e.checked)}
+                />
                 <label htmlFor="save_punto">Guardar Punto</label>
               </div>
             </div>
@@ -236,33 +303,59 @@ export default function TipoComprobanteDialog({ visible, onHide, onSaved, empres
                 <div className="form-grid">
                   <div className="form-field">
                     <label>Letra</label>
-                    <InputText value={letraForm.letra} maxLength={1}
-                      onChange={e => setLetraForm(prev => ({ ...prev, letra: e.target.value.toUpperCase() }))} />
+                    <InputText
+                      value={letraForm.letra}
+                      maxLength={1}
+                      onChange={e => setLetraForm(prev => ({ ...prev, letra: e.target.value.toUpperCase() }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Punto</label>
-                    <InputText value={letraForm.punto} type="number"
-                      onChange={e => setLetraForm(prev => ({ ...prev, punto: e.target.value }))} />
+                    <InputText
+                      value={letraForm.punto}
+                      type="number"
+                      onChange={e => setLetraForm(prev => ({ ...prev, punto: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field form-field--full">
                     <label>Tipo AFIP</label>
-                    <Dropdown value={letraForm.tipo_afip} options={tipoAfipOptions} filter showClear
-                      onChange={e => setLetraForm(prev => ({ ...prev, tipo_afip: e.value }))} />
+                    <Dropdown
+                      value={letraForm.tipo_afip}
+                      options={tipoAfipOptions}
+                      filter
+                      showClear
+                      onChange={e => setLetraForm(prev => ({ ...prev, tipo_afip: e.value }))}
+                    />
                   </div>
                 </div>
                 <div className="sub-form-actions">
                   <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addLetra} />
                 </div>
               </div>
-              <DataTable value={letras} loading={loadingLetras} size="small" stripedRows emptyMessage="Este tipo de comprobante no tiene letras asignadas">
+              <DataTable
+                value={letras}
+                loading={loadingLetras}
+                size="small"
+                stripedRows
+                emptyMessage="Este tipo de comprobante no tiene letras asignadas"
+              >
                 <Column field="letra" header="Letra" style={{ width: '80px' }} />
                 <Column field="punto" header="Punto" style={{ width: '100px' }} body={l => l.punto || '—'} />
                 <Column body={l => tipoAfipDescripcion(l.tipo_afip) || l.tipo_afip || '—'} header="Tipo AFIP" />
-                <Column body={(row, { rowIndex }) => (
-                  <div className="acciones-col">
-                    <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeLetra(rowIndex)} />
-                  </div>
-                )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+                <Column
+                  body={(row, { rowIndex }) => (
+                    <div className="acciones-col">
+                      <Button
+                        icon="fa-solid fa-trash"
+                        className="p-button-text p-button-sm p-button-danger"
+                        onClick={() => removeLetra(rowIndex)}
+                      />
+                    </div>
+                  )}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '80px', textAlign: 'center' }}
+                />
               </DataTable>
             </div>
           )}

@@ -44,26 +44,43 @@ const APLICACION_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  id: '', nombre: '', tipo: null, alicuota: null, importe: null,
-  formula_alicuota: '', formula_importe: '', calculo: null, alias: '',
-  color: '', columna: '', shortcut: '', orden: '', grupo: '', provincia: '',
-  ddjj_iva: false, aplicacion: null,
+  id: '',
+  nombre: '',
+  tipo: null,
+  alicuota: null,
+  importe: null,
+  formula_alicuota: '',
+  formula_importe: '',
+  calculo: null,
+  alias: '',
+  color: '',
+  columna: '',
+  shortcut: '',
+  orden: '',
+  grupo: '',
+  provincia: '',
+  ddjj_iva: false,
+  aplicacion: null,
 };
 
 export default function ImpuestosPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -168,15 +185,37 @@ export default function ImpuestosPage() {
 
   const colorTemplate = row => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-      {row.color && <span style={{ width: '0.85rem', height: '0.85rem', borderRadius: '3px', background: row.color, border: '1px solid #d1d5db' }} />}
+      {row.color && (
+        <span
+          style={{
+            width: '0.85rem',
+            height: '0.85rem',
+            borderRadius: '3px',
+            background: row.color,
+            border: '1px solid #d1d5db',
+          }}
+        />
+      )}
       {row.color || '—'}
     </div>
   );
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -192,7 +231,13 @@ export default function ImpuestosPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -204,7 +249,9 @@ export default function ImpuestosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-percent" /> Impuestos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-percent" /> Impuestos
+        </h2>
       </div>
 
       <DataTable
@@ -216,7 +263,7 @@ export default function ImpuestosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'nombre', 'alias']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay impuestos registrados"
         size="small"
@@ -226,10 +273,19 @@ export default function ImpuestosPage() {
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="nombre" header="Nombre" sortable />
         <Column field="tipo" header="Tipo" sortable style={{ width: '130px' }} />
-        <Column body={r => r.alicuota != null ? `${r.alicuota}%` : '—'} header="Alícuota" style={{ width: '100px' }} />
+        <Column
+          body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')}
+          header="Alícuota"
+          style={{ width: '100px' }}
+        />
         <Column body={colorTemplate} header="Color" style={{ width: '110px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -245,35 +301,65 @@ export default function ImpuestosPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Código <span className="required">*</span></label>
+              <label>
+                Código <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
           <div className="form-field form-field--full">
-            <label>Nombre <span className="required">*</span></label>
+            <label>
+              Nombre <span className="required">*</span>
+            </label>
             <InputText name="nombre" value={form.nombre} onChange={handleChange} />
           </div>
           <div className="form-field">
             <label>Tipo</label>
-            <Dropdown value={form.tipo} options={TIPO_OPTIONS} onChange={e => handleFieldChange('tipo', e.value)} showClear filter />
+            <Dropdown
+              value={form.tipo}
+              options={TIPO_OPTIONS}
+              onChange={e => handleFieldChange('tipo', e.value)}
+              showClear
+              filter
+            />
           </div>
           <div className="form-field">
             <label>Cálculo</label>
-            <Dropdown value={form.calculo} options={CALCULO_OPTIONS} onChange={e => handleFieldChange('calculo', e.value)} showClear />
+            <Dropdown
+              value={form.calculo}
+              options={CALCULO_OPTIONS}
+              onChange={e => handleFieldChange('calculo', e.value)}
+              showClear
+            />
           </div>
           <div className="form-field">
             <label>Aplicación</label>
-            <Dropdown value={form.aplicacion} options={APLICACION_OPTIONS} onChange={e => handleFieldChange('aplicacion', e.value)} showClear />
+            <Dropdown
+              value={form.aplicacion}
+              options={APLICACION_OPTIONS}
+              onChange={e => handleFieldChange('aplicacion', e.value)}
+              showClear
+            />
           </div>
           <div className="form-field">
             <label>Alícuota</label>
-            <InputNumber value={form.alicuota} suffix="%" minFractionDigits={0} maxFractionDigits={2}
-              onValueChange={e => handleFieldChange('alicuota', e.value)} />
+            <InputNumber
+              value={form.alicuota}
+              suffix="%"
+              minFractionDigits={0}
+              maxFractionDigits={2}
+              onValueChange={e => handleFieldChange('alicuota', e.value)}
+            />
           </div>
           <div className="form-field">
             <label>Importe</label>
-            <InputNumber value={form.importe} mode="decimal" minFractionDigits={2} maxFractionDigits={2}
-              onValueChange={e => handleFieldChange('importe', e.value)} />
+            <InputNumber
+              value={form.importe}
+              mode="decimal"
+              minFractionDigits={2}
+              maxFractionDigits={2}
+              onValueChange={e => handleFieldChange('importe', e.value)}
+            />
           </div>
           <div className="form-field">
             <label>Alias</label>
@@ -315,7 +401,11 @@ export default function ImpuestosPage() {
               <InputText name="color" value={form.color} onChange={handleChange} placeholder="#RRGGBB" />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="ddjj_iva" checked={!!form.ddjj_iva} onChange={e => handleFieldChange('ddjj_iva', e.checked)} />
+              <Checkbox
+                inputId="ddjj_iva"
+                checked={!!form.ddjj_iva}
+                onChange={e => handleFieldChange('ddjj_iva', e.checked)}
+              />
               <label htmlFor="ddjj_iva">DDJJ IVA</label>
             </div>
           </div>

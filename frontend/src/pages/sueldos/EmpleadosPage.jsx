@@ -36,9 +36,10 @@ const SEXO_OPTIONS = [
   { label: 'Otro', value: 'X' },
 ];
 
-const ESTADO_CIVIL_OPTIONS = [
-  'SOLTERO', 'CASADO', 'CONCUBINATO', 'DIVORCIADO', 'SEPARADO', 'VIUDO',
-].map(v => ({ label: v.charAt(0) + v.slice(1).toLowerCase(), value: v }));
+const ESTADO_CIVIL_OPTIONS = ['SOLTERO', 'CASADO', 'CONCUBINATO', 'DIVORCIADO', 'SEPARADO', 'VIUDO'].map(v => ({
+  label: v.charAt(0) + v.slice(1).toLowerCase(),
+  value: v,
+}));
 
 const JORNADA_OPTIONS = [
   { label: 'Completa', value: 'COMPLETA' },
@@ -52,24 +53,80 @@ const LIQUIDACION_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  legajo: '', apellido: '', nombre: '', cuil: '', grupo: '', estado: null, tarea: '',
-  fecha_ingreso: null, fecha_egreso: null, fecha_antiguedad: null, antiguedad: '',
-  sexo: null, fecha_nacimiento: null, nacionalidad: '', estado_civil: null,
-  tipo_documento: '', numero_documento: '', direccion: '', localidad: '', provincia: '', cpa: '',
-  telefono: '', email: '', orden: '',
-  convenio: '', categoria: '', sueldo: '', adicional: '', auxiliar: '',
-  dias: '', horas: '', porcentaje: '', jornada: null, proporcional: false, liquidacion: null, moneda: '',
-  vacaciones: '', obra_social: '', sindicato: '', proyecto: '', empresa: '', lugar_trabajo: '',
-  banco: '', cuenta: '', cbu: '', grupo_de_conceptos: '', observaciones: '',
-  situacion: '', condicion: '', actividad: '', modalidad: '', incapacidad: '', codigo_zona: '',
-  situacion_revista_1: '', dia_inicio_1: '', situacion_revista_2: '', dia_inicio_2: '',
-  situacion_revista_3: '', dia_inicio_3: '',
+  legajo: '',
+  apellido: '',
+  nombre: '',
+  cuil: '',
+  grupo: '',
+  estado: null,
+  tarea: '',
+  fecha_ingreso: null,
+  fecha_egreso: null,
+  fecha_antiguedad: null,
+  antiguedad: '',
+  sexo: null,
+  fecha_nacimiento: null,
+  nacionalidad: '',
+  estado_civil: null,
+  tipo_documento: '',
+  numero_documento: '',
+  direccion: '',
+  localidad: '',
+  provincia: '',
+  cpa: '',
+  telefono: '',
+  email: '',
+  orden: '',
+  convenio: '',
+  categoria: '',
+  sueldo: '',
+  adicional: '',
+  auxiliar: '',
+  dias: '',
+  horas: '',
+  porcentaje: '',
+  jornada: null,
+  proporcional: false,
+  liquidacion: null,
+  moneda: '',
+  vacaciones: '',
+  obra_social: '',
+  sindicato: '',
+  proyecto: '',
+  empresa: '',
+  lugar_trabajo: '',
+  banco: '',
+  cuenta: '',
+  cbu: '',
+  grupo_de_conceptos: '',
+  observaciones: '',
+  situacion: '',
+  condicion: '',
+  actividad: '',
+  modalidad: '',
+  incapacidad: '',
+  codigo_zona: '',
+  situacion_revista_1: '',
+  dia_inicio_1: '',
+  situacion_revista_2: '',
+  dia_inicio_2: '',
+  situacion_revista_3: '',
+  dia_inicio_3: '',
 };
 
 const LSD_FIELDS = [
-  'situacion', 'condicion', 'actividad', 'modalidad', 'incapacidad', 'codigo_zona',
-  'situacion_revista_1', 'dia_inicio_1', 'situacion_revista_2', 'dia_inicio_2',
-  'situacion_revista_3', 'dia_inicio_3',
+  'situacion',
+  'condicion',
+  'actividad',
+  'modalidad',
+  'incapacidad',
+  'codigo_zona',
+  'situacion_revista_1',
+  'dia_inicio_1',
+  'situacion_revista_2',
+  'dia_inicio_2',
+  'situacion_revista_3',
+  'dia_inicio_3',
 ];
 
 export default function EmpleadosPage() {
@@ -77,19 +134,23 @@ export default function EmpleadosPage() {
   const [searchParams] = useSearchParams();
   const mostrarInactivos = searchParams.get('estado') === 'inactivo';
   const [empleados, setEmpleados] = useState([]);
-  const [loading, setLoading]     = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [editMode, setEditMode]   = useState(false);
-  const [form, setForm]           = useState(EMPTY_FORM);
-  const [saving, setSaving]       = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id, mostrarInactivos]);
-  useEffect(() => { setVisibleCount(empleados.length); }, [empleados]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id, mostrarInactivos]);
+  useEffect(() => {
+    setVisibleCount(empleados.length);
+  }, [empleados]);
 
   async function load() {
     setLoading(true);
@@ -116,37 +177,70 @@ export default function EmpleadosPage() {
     setDialogVisible(true);
     setLoadingForm(true);
     try {
-      const [empRes, lsdRes] = await Promise.all([
-        api.getEmpleado(row.id),
-        api.getEmpleadoLsd(row.id),
-      ]);
+      const [empRes, lsdRes] = await Promise.all([api.getEmpleado(row.id), api.getEmpleadoLsd(row.id)]);
       const emp = empRes.data.resultado;
       const lsd = lsdRes.data.resultado ?? {};
       setForm({
         id: emp.id ?? '',
         legajo: emp.legajo ?? '',
-        apellido: emp.apellido ?? '', nombre: emp.nombre ?? '', cuil: emp.cuil ?? '',
-        grupo: emp.grupo ?? '', estado: emp.estado ?? null, tarea: emp.tarea ?? '',
-        fecha_ingreso: toDate(emp.fecha_ingreso), fecha_egreso: toDate(emp.fecha_egreso),
-        fecha_antiguedad: toDate(emp.fecha_antiguedad), antiguedad: emp.antiguedad ?? '',
-        sexo: emp.sexo ?? null, fecha_nacimiento: toDate(emp.fecha_nacimiento),
-        nacionalidad: emp.nacionalidad ?? '', estado_civil: emp.estado_civil ?? null,
-        tipo_documento: emp.tipo_documento ?? '', numero_documento: emp.numero_documento ?? '',
-        direccion: emp.direccion ?? '', localidad: emp.localidad ?? '', provincia: emp.provincia ?? '',
-        cpa: emp.cpa ?? '', telefono: emp.telefono ?? '', email: emp.email ?? '', orden: emp.orden ?? '',
-        convenio: emp.convenio ?? '', categoria: emp.categoria ?? '', sueldo: emp.sueldo ?? '',
-        adicional: emp.adicional ?? '', auxiliar: emp.auxiliar ?? '', dias: emp.dias ?? '',
-        horas: emp.horas ?? '', porcentaje: emp.porcentaje ?? '', jornada: emp.jornada ?? null,
-        proporcional: emp.proporcional ?? false, liquidacion: emp.liquidacion ?? null, moneda: emp.moneda ?? '',
-        vacaciones: emp.vacaciones ?? '', obra_social: emp.obra_social ?? '', sindicato: emp.sindicato ?? '',
-        proyecto: emp.proyecto ?? '', empresa: emp.empresa ?? '', lugar_trabajo: emp.lugar_trabajo ?? '',
-        banco: emp.banco ?? '', cuenta: emp.cuenta ?? '', cbu: emp.cbu ?? '',
-        grupo_de_conceptos: emp.grupo_de_conceptos ?? '', observaciones: emp.observaciones ?? '',
-        situacion: lsd.situacion ?? '', condicion: lsd.condicion ?? '', actividad: lsd.actividad ?? '',
-        modalidad: lsd.modalidad ?? '', incapacidad: lsd.incapacidad ?? '', codigo_zona: lsd.codigo_zona ?? '',
-        situacion_revista_1: lsd.situacion_revista_1 ?? '', dia_inicio_1: lsd.dia_inicio_1 ?? '',
-        situacion_revista_2: lsd.situacion_revista_2 ?? '', dia_inicio_2: lsd.dia_inicio_2 ?? '',
-        situacion_revista_3: lsd.situacion_revista_3 ?? '', dia_inicio_3: lsd.dia_inicio_3 ?? '',
+        apellido: emp.apellido ?? '',
+        nombre: emp.nombre ?? '',
+        cuil: emp.cuil ?? '',
+        grupo: emp.grupo ?? '',
+        estado: emp.estado ?? null,
+        tarea: emp.tarea ?? '',
+        fecha_ingreso: toDate(emp.fecha_ingreso),
+        fecha_egreso: toDate(emp.fecha_egreso),
+        fecha_antiguedad: toDate(emp.fecha_antiguedad),
+        antiguedad: emp.antiguedad ?? '',
+        sexo: emp.sexo ?? null,
+        fecha_nacimiento: toDate(emp.fecha_nacimiento),
+        nacionalidad: emp.nacionalidad ?? '',
+        estado_civil: emp.estado_civil ?? null,
+        tipo_documento: emp.tipo_documento ?? '',
+        numero_documento: emp.numero_documento ?? '',
+        direccion: emp.direccion ?? '',
+        localidad: emp.localidad ?? '',
+        provincia: emp.provincia ?? '',
+        cpa: emp.cpa ?? '',
+        telefono: emp.telefono ?? '',
+        email: emp.email ?? '',
+        orden: emp.orden ?? '',
+        convenio: emp.convenio ?? '',
+        categoria: emp.categoria ?? '',
+        sueldo: emp.sueldo ?? '',
+        adicional: emp.adicional ?? '',
+        auxiliar: emp.auxiliar ?? '',
+        dias: emp.dias ?? '',
+        horas: emp.horas ?? '',
+        porcentaje: emp.porcentaje ?? '',
+        jornada: emp.jornada ?? null,
+        proporcional: emp.proporcional ?? false,
+        liquidacion: emp.liquidacion ?? null,
+        moneda: emp.moneda ?? '',
+        vacaciones: emp.vacaciones ?? '',
+        obra_social: emp.obra_social ?? '',
+        sindicato: emp.sindicato ?? '',
+        proyecto: emp.proyecto ?? '',
+        empresa: emp.empresa ?? '',
+        lugar_trabajo: emp.lugar_trabajo ?? '',
+        banco: emp.banco ?? '',
+        cuenta: emp.cuenta ?? '',
+        cbu: emp.cbu ?? '',
+        grupo_de_conceptos: emp.grupo_de_conceptos ?? '',
+        observaciones: emp.observaciones ?? '',
+        situacion: lsd.situacion ?? '',
+        condicion: lsd.condicion ?? '',
+        actividad: lsd.actividad ?? '',
+        modalidad: lsd.modalidad ?? '',
+        incapacidad: lsd.incapacidad ?? '',
+        codigo_zona: lsd.codigo_zona ?? '',
+        situacion_revista_1: lsd.situacion_revista_1 ?? '',
+        dia_inicio_1: lsd.dia_inicio_1 ?? '',
+        situacion_revista_2: lsd.situacion_revista_2 ?? '',
+        dia_inicio_2: lsd.dia_inicio_2 ?? '',
+        situacion_revista_3: lsd.situacion_revista_3 ?? '',
+        dia_inicio_3: lsd.dia_inicio_3 ?? '',
       });
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el empleado' });
@@ -179,8 +273,8 @@ export default function EmpleadosPage() {
       const payload = { ...form };
       delete payload.id;
       LSD_FIELDS.forEach(f => delete payload[f]);
-      payload.fecha_ingreso    = toIsoDate(form.fecha_ingreso);
-      payload.fecha_egreso     = toIsoDate(form.fecha_egreso);
+      payload.fecha_ingreso = toIsoDate(form.fecha_ingreso);
+      payload.fecha_egreso = toIsoDate(form.fecha_egreso);
       payload.fecha_antiguedad = toIsoDate(form.fecha_antiguedad);
       payload.fecha_nacimiento = toIsoDate(form.fecha_nacimiento);
 
@@ -193,10 +287,16 @@ export default function EmpleadosPage() {
       }
 
       const lsdPayload = {};
-      LSD_FIELDS.forEach(f => { lsdPayload[f] = form[f] === '' ? null : form[f]; });
+      LSD_FIELDS.forEach(f => {
+        lsdPayload[f] = form[f] === '' ? null : form[f];
+      });
       await api.updateEmpleadoLsd(empleadoId, lsdPayload);
 
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Empleado actualizado' : 'Empleado creado' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Empleado actualizado' : 'Empleado creado',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -236,7 +336,7 @@ export default function EmpleadosPage() {
     return new Date(row.fecha_ingreso).toLocaleDateString('es-AR');
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
       <Button
         icon="fa-solid fa-pen"
@@ -258,17 +358,14 @@ export default function EmpleadosPage() {
   const tableHeader = (
     <div className="table-toolbar my-2">
       <BuscadorTabla value={globalFilter} onChange={setGlobalFilter} />
-      {!mostrarInactivos && (
-        <Button label="Agregar empleado" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-      )}
+      {!mostrarInactivos && <Button label="Agregar empleado" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
     </div>
   );
 
   const hasPaginator = empleados.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && empleados.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && empleados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -279,13 +376,7 @@ export default function EmpleadosPage() {
         onClick={() => setDialogVisible(false)}
         disabled={saving}
       />
-      <Button
-        label="Aceptar"
-        icon="fa-solid fa-check"
-        onClick={handleSave}
-        loading={saving}
-        disabled={loadingForm}
-      />
+      <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} disabled={loadingForm} />
     </div>
   );
 
@@ -311,7 +402,7 @@ export default function EmpleadosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={mostrarInactivos ? 'No hay empleados inactivos' : 'No hay empleados registrados'}
@@ -319,13 +410,18 @@ export default function EmpleadosPage() {
         stripedRows
         removableSort
       >
-        <Column field="legajo"   header="Legajo"           sortable style={{ width: '80px' }} />
-        <Column body={nombreTemplate}  header="Apellido y Nombre" sortField="apellido" sortable />
-        <Column field="cuil"     header="CUIL"             sortable style={{ width: '140px' }} />
-        <Column body={fechaTemplate}   header="Ingreso"    sortField="fecha_ingreso" sortable style={{ width: '100px' }} />
-        <Column field="convenio" header="Convenio"         sortable style={{ width: '130px' }} />
-        <Column field="categoria" header="Categoría"       sortable style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column field="legajo" header="Legajo" sortable style={{ width: '80px' }} />
+        <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
+        <Column field="cuil" header="CUIL" sortable style={{ width: '140px' }} />
+        <Column body={fechaTemplate} header="Ingreso" sortField="fecha_ingreso" sortable style={{ width: '100px' }} />
+        <Column field="convenio" header="Convenio" sortable style={{ width: '130px' }} />
+        <Column field="categoria" header="Categoría" sortable style={{ width: '100px' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -341,15 +437,18 @@ export default function EmpleadosPage() {
         resizable={false}
       >
         <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empleado-tabs">
-
           <TabPanel header="Empleado">
             <div className="form-grid">
               <div className="form-field">
-                <label>Legajo <span className="required">*</span></label>
+                <label>
+                  Legajo <span className="required">*</span>
+                </label>
                 <InputText name="legajo" value={form.legajo} onChange={handleChange} />
               </div>
               <div className="form-field">
-                <label>Apellido <span className="required">*</span></label>
+                <label>
+                  Apellido <span className="required">*</span>
+                </label>
                 <InputText name="apellido" value={form.apellido} onChange={handleChange} />
               </div>
               <div className="form-field">
@@ -366,8 +465,14 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Estado</label>
-                <Dropdown name="estado" value={form.estado} options={ESTADO_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="estado"
+                  value={form.estado}
+                  options={ESTADO_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field form-field--full">
                 <label>Tarea</label>
@@ -375,18 +480,30 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Fecha de Ingreso</label>
-                <Calendar value={form.fecha_ingreso} onChange={e => handleDateChange('fecha_ingreso', e.value)}
-                  dateFormat="dd/mm/yy" showIcon />
+                <Calendar
+                  value={form.fecha_ingreso}
+                  onChange={e => handleDateChange('fecha_ingreso', e.value)}
+                  dateFormat="dd/mm/yy"
+                  showIcon
+                />
               </div>
               <div className="form-field">
                 <label>Fecha de Egreso</label>
-                <Calendar value={form.fecha_egreso} onChange={e => handleDateChange('fecha_egreso', e.value)}
-                  dateFormat="dd/mm/yy" showIcon />
+                <Calendar
+                  value={form.fecha_egreso}
+                  onChange={e => handleDateChange('fecha_egreso', e.value)}
+                  dateFormat="dd/mm/yy"
+                  showIcon
+                />
               </div>
               <div className="form-field">
                 <label>Fecha de Antigüedad</label>
-                <Calendar value={form.fecha_antiguedad} onChange={e => handleDateChange('fecha_antiguedad', e.value)}
-                  dateFormat="dd/mm/yy" showIcon />
+                <Calendar
+                  value={form.fecha_antiguedad}
+                  onChange={e => handleDateChange('fecha_antiguedad', e.value)}
+                  dateFormat="dd/mm/yy"
+                  showIcon
+                />
               </div>
               <div className="form-field">
                 <label>Antigüedad</label>
@@ -394,8 +511,12 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Fecha de Nacimiento</label>
-                <Calendar value={form.fecha_nacimiento} onChange={e => handleDateChange('fecha_nacimiento', e.value)}
-                  dateFormat="dd/mm/yy" showIcon />
+                <Calendar
+                  value={form.fecha_nacimiento}
+                  onChange={e => handleDateChange('fecha_nacimiento', e.value)}
+                  dateFormat="dd/mm/yy"
+                  showIcon
+                />
               </div>
               <div className="form-field">
                 <label>Nacionalidad</label>
@@ -403,17 +524,34 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Sexo</label>
-                <Dropdown name="sexo" value={form.sexo} options={SEXO_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="sexo"
+                  value={form.sexo}
+                  options={SEXO_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field">
                 <label>Estado Civil</label>
-                <Dropdown name="estado_civil" value={form.estado_civil} options={ESTADO_CIVIL_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="estado_civil"
+                  value={form.estado_civil}
+                  options={ESTADO_CIVIL_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field">
                 <label>Tipo Documento</label>
-                <InputText name="tipo_documento" value={form.tipo_documento} onChange={handleChange} placeholder="DNI" />
+                <InputText
+                  name="tipo_documento"
+                  value={form.tipo_documento}
+                  onChange={handleChange}
+                  placeholder="DNI"
+                />
               </div>
               <div className="form-field">
                 <label>Número Documento</label>
@@ -465,8 +603,14 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Jornada</label>
-                <Dropdown name="jornada" value={form.jornada} options={JORNADA_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="jornada"
+                  value={form.jornada}
+                  options={JORNADA_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field">
                 <label>Horas</label>
@@ -478,8 +622,14 @@ export default function EmpleadosPage() {
               </div>
               <div className="form-field">
                 <label>Liquidación</label>
-                <Dropdown name="liquidacion" value={form.liquidacion} options={LIQUIDACION_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="liquidacion"
+                  value={form.liquidacion}
+                  options={LIQUIDACION_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field">
                 <label>Días</label>
@@ -507,8 +657,11 @@ export default function EmpleadosPage() {
                   <InputText name="auxiliar" value={form.auxiliar} onChange={handleChange} type="number" />
                 </div>
                 <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                  <Checkbox inputId="proporcional" checked={form.proporcional}
-                    onChange={e => setForm(prev => ({ ...prev, proporcional: e.checked }))} />
+                  <Checkbox
+                    inputId="proporcional"
+                    checked={form.proporcional}
+                    onChange={e => setForm(prev => ({ ...prev, proporcional: e.checked }))}
+                  />
                   <label htmlFor="proporcional">Proporcional</label>
                 </div>
               </div>
@@ -627,12 +780,16 @@ export default function EmpleadosPage() {
           <TabPanel header="Observaciones">
             <div className="form-grid">
               <div className="form-field form-field--full">
-                <InputTextarea name="observaciones" value={form.observaciones} onChange={handleChange}
-                  rows={12} autoResize={false} />
+                <InputTextarea
+                  name="observaciones"
+                  value={form.observaciones}
+                  onChange={handleChange}
+                  rows={12}
+                  autoResize={false}
+                />
               </div>
             </div>
           </TabPanel>
-
         </TabView>
       </Dialog>
     </div>

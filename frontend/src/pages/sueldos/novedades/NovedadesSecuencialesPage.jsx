@@ -29,9 +29,23 @@ export default function NovedadesSecuencialesPage() {
   const [saving, setSaving] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) empleadosApi.getEmpleados(empresa.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {}); }, [empresa?.id]);
-  useEffect(() => { tiposApi.getAll().then(res => setTipos(res.data.resultado)).catch(() => {}); }, []);
-  useEffect(() => { setForm(EMPTY_FORM); setFilas([]); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa)
+      empleadosApi
+        .getEmpleados(empresa.id, 'activo')
+        .then(res => setEmpleados(res.data.resultado))
+        .catch(() => {});
+  }, [empresa?.id]);
+  useEffect(() => {
+    tiposApi
+      .getAll()
+      .then(res => setTipos(res.data.resultado))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    setForm(EMPTY_FORM);
+    setFilas([]);
+  }, [empresa?.id]);
 
   function handleTabChange(e) {
     setActiveTab(e.index);
@@ -106,11 +120,17 @@ export default function NovedadesSecuencialesPage() {
   const tipoOptions = tipos.map(t => ({ label: `${t.id} - ${t.descripcion ?? ''}`, value: t.id }));
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -118,24 +138,56 @@ export default function NovedadesSecuencialesPage() {
     return (
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Novedad <span className="required">*</span></label>
-          <Dropdown name="tipo_novedad" value={form.tipo_novedad} options={tipoOptions}
-            onChange={handleChange} placeholder="Seleccionar" filter showClear style={{ width: '220px' }} />
+          <label>
+            Novedad <span className="required">*</span>
+          </label>
+          <Dropdown
+            name="tipo_novedad"
+            value={form.tipo_novedad}
+            options={tipoOptions}
+            onChange={handleChange}
+            placeholder="Seleccionar"
+            filter
+            showClear
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
-          <label>Fecha <span className="required">*</span></label>
-          <Calendar value={form.fecha} onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-            dateFormat="dd/mm/yy" showIcon />
+          <label>
+            Fecha <span className="required">*</span>
+          </label>
+          <Calendar
+            value={form.fecha}
+            onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+            dateFormat="dd/mm/yy"
+            showIcon
+          />
         </div>
         <div className="form-field">
-          <label>Empleado <span className="required">*</span></label>
-          <Dropdown name="empleado" value={form.empleado} options={empleadoOptions}
-            onChange={handleChange} placeholder="Seleccionar" filter showClear style={{ width: '260px' }} />
+          <label>
+            Empleado <span className="required">*</span>
+          </label>
+          <Dropdown
+            name="empleado"
+            value={form.empleado}
+            options={empleadoOptions}
+            onChange={handleChange}
+            placeholder="Seleccionar"
+            filter
+            showClear
+            style={{ width: '260px' }}
+          />
         </div>
         <div className="form-field">
           <label>Valor</label>
-          <InputText name="value" value={form.value} onChange={handleChange}
-            onKeyDown={e => { if (e.key === 'Enter') handleAgregar(); }} />
+          <InputText
+            name="value"
+            value={form.value}
+            onChange={handleChange}
+            onKeyDown={e => {
+              if (e.key === 'Enter') handleAgregar();
+            }}
+          />
         </div>
         <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={handleAgregar} loading={saving} />
       </div>
@@ -144,15 +196,25 @@ export default function NovedadesSecuencialesPage() {
 
   function renderGrid() {
     return (
-      <DataTable value={filas} loading={loading} size="small" stripedRows
-        emptyMessage="Completá los datos y agregá la primera novedad">
+      <DataTable
+        value={filas}
+        loading={loading}
+        size="small"
+        stripedRows
+        emptyMessage="Completá los datos y agregá la primera novedad"
+      >
         <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
         <Column field="tipo_novedad_desc" header="Descripción" />
         <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
         <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" />
         <Column field="value" header="Valor" style={{ width: '120px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '70px', textAlign: 'center' }}
+        />
       </DataTable>
     );
   }
@@ -163,7 +225,9 @@ export default function NovedadesSecuencialesPage() {
       <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-list-check" /> Novedades Secuenciales</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-list-check" /> Novedades Secuenciales
+        </h2>
       </div>
 
       <TabView activeIndex={activeTab} onTabChange={handleTabChange}>

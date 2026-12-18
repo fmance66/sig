@@ -9,7 +9,10 @@ import * as api from '../../../api/liquidaciones';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const CAMPOS_SUMA = ['remunerativo', 'no_remunerativo', 'descuento', 'sueldo_neto', 'sueldo_bruto'];
 
 function agruparPorPeriodo(recibos) {
@@ -33,7 +36,9 @@ export default function RecibosAgrupadosPeriodoPage() {
   const [expandedRows, setExpandedRows] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { setPeriodos([]); }, [empresa?.id]);
+  useEffect(() => {
+    setPeriodos([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -60,17 +65,29 @@ export default function RecibosAgrupadosPeriodoPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-calendar-days" /> Recibos Agrupados por Período</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-calendar-days" /> Recibos Agrupados por Período
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading} />
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      />
 
       <DataTable
         value={periodos}
         loading={loading}
         expandedRows={expandedRows}
         onRowToggle={e => setExpandedRows(e.data)}
-        rowExpansionTemplate={grupo => <div className="row-expansion"><RecibosConceptosTable recibos={grupo.items} /></div>}
+        rowExpansionTemplate={grupo => (
+          <div className="row-expansion">
+            <RecibosConceptosTable recibos={grupo.items} />
+          </div>
+        )}
         dataKey="id"
         size="small"
         stripedRows

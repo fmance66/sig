@@ -9,14 +9,16 @@ import * as api from '../../api/sesiones';
 import BotonVolver from '../../components/BotonVolver';
 import './SesionesPage.css';
 
-const fechaTemplate = v => v ? new Date(v).toLocaleString('es-AR') : '—';
+const fechaTemplate = v => (v ? new Date(v).toLocaleString('es-AR') : '—');
 
 export default function SesionesPage() {
   const [sesiones, setSesiones] = useState([]);
   const [loading, setLoading] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -77,7 +79,9 @@ export default function SesionesPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-clock-rotate-left" /> Sesiones activas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-clock-rotate-left" /> Sesiones activas
+        </h2>
       </div>
 
       <DataTable
@@ -90,7 +94,12 @@ export default function SesionesPage() {
       >
         <Column body={usuarioTemplate} header="Usuario" />
         <Column body={row => fechaTemplate(row.expire)} header="Expira" style={{ width: '200px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

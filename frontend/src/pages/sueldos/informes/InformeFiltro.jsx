@@ -9,7 +9,14 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 // (Agrupado por, Concepto, etc.) se pasa como children y se renderiza
 // antes de los botones.
 export default function InformeFiltro({
-  filtro, onChange, onBuscar, onLimpiar, loading, children, actions, ocultar = [],
+  filtro,
+  onChange,
+  onBuscar,
+  onLimpiar,
+  loading,
+  children,
+  actions,
+  ocultar = [],
 }) {
   const { empresa } = useEmpresa();
 
@@ -22,46 +29,52 @@ export default function InformeFiltro({
 
   return (
     <>
-    <div className="informe-filtro">
-      {!oculto('periodo') && (
+      <div className="informe-filtro">
+        {!oculto('periodo') && (
+          <div className="form-field">
+            <label>Período</label>
+            <PeriodoSelect
+              value={filtro.periodo}
+              onChange={e => onChange(prev => ({ ...prev, periodo: e.value || '' }))}
+              empresa={empresa?.id}
+              placeholder=""
+              style={{ width: '220px' }}
+            />
+          </div>
+        )}
         <div className="form-field">
-          <label>Período</label>
-          <PeriodoSelect
-            value={filtro.periodo}
-            onChange={e => onChange(prev => ({ ...prev, periodo: e.value || '' }))}
-            empresa={empresa?.id}
-            placeholder=""
-            style={{ width: '220px' }}
-          />
+          <label>Legajo</label>
+          <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleChange} />
         </div>
-      )}
-      <div className="form-field">
-        <label>Legajo</label>
-        <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleChange} />
-      </div>
-      <div className="form-field">
-        <label>Convenio</label>
-        <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleChange} />
-      </div>
-      <div className="form-field">
-        <label>Categoría</label>
-        <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleChange} />
-      </div>
-      <div className="form-field">
-        <label>Grupo</label>
-        <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleChange} />
-      </div>
-      {!oculto('estado') && (
         <div className="form-field">
-          <label>Estado</label>
-          <FiltroTexto name="estado" value={filtro.estado} onChange={handleChange} />
+          <label>Convenio</label>
+          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleChange} />
         </div>
-      )}
-      {children}
-      <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={onBuscar} loading={loading} />
-      <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={onLimpiar} />
-    </div>
-    {actions && <div className="informe-filtro-acciones">{actions}</div>}
+        <div className="form-field">
+          <label>Categoría</label>
+          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleChange} />
+        </div>
+        <div className="form-field">
+          <label>Grupo</label>
+          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleChange} />
+        </div>
+        {!oculto('estado') && (
+          <div className="form-field">
+            <label>Estado</label>
+            <FiltroTexto name="estado" value={filtro.estado} onChange={handleChange} />
+          </div>
+        )}
+        {children}
+        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={onBuscar} loading={loading} />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={onLimpiar}
+        />
+      </div>
+      {actions && <div className="informe-filtro-acciones">{actions}</div>}
     </>
   );
 }

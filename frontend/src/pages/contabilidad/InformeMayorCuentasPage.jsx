@@ -11,7 +11,10 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { cuenta: '', leyenda: '' };
 
 export default function InformeMayorCuentasPage() {
@@ -26,16 +29,21 @@ export default function InformeMayorCuentasPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio]);
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -43,7 +51,10 @@ export default function InformeMayorCuentasPage() {
   }
 
   async function buscar(f = filtro) {
-    if (!ejercicio) { setCuentas([]); return; }
+    if (!ejercicio) {
+      setCuentas([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getMayorCuentas({ empresa: empresa.id, ejercicio, cuenta: f.cuenta, leyenda: f.leyenda });
@@ -86,13 +97,20 @@ export default function InformeMayorCuentasPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-book" /> Mayor de Cuentas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-book" /> Mayor de Cuentas
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Cuenta</label>
@@ -102,8 +120,20 @@ export default function InformeMayorCuentasPage() {
           <label>Leyenda</label>
           <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => buscar()} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => buscar()}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <DataTable

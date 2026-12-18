@@ -14,15 +14,19 @@ import './iva.css';
 export default function TipoComprobantePage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -30,7 +34,11 @@ export default function TipoComprobantePage() {
       const res = await api.getTiposComprobante(empresa.id);
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de tipos de comprobante' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de tipos de comprobante',
+      });
     } finally {
       setLoading(false);
     }
@@ -72,10 +80,22 @@ export default function TipoComprobantePage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -96,7 +116,9 @@ export default function TipoComprobantePage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-invoice" /> Tipo de Comprobante</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-invoice" /> Tipo de Comprobante
+        </h2>
       </div>
 
       <DataTable
@@ -108,7 +130,7 @@ export default function TipoComprobantePage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay tipos de comprobante registrados"
         size="small"
@@ -120,7 +142,12 @@ export default function TipoComprobantePage() {
         <Column field="documento" header="Documento" style={{ width: '140px' }} />
         <Column field="saldo" header="Saldo" style={{ width: '110px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <TipoComprobanteDialog

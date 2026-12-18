@@ -13,8 +13,20 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
 const TABLA_OPTIONS = ['RECIBO', 'RECIBO_CONCEPTO', 'EMPLEADO', 'FAMILIAR'].map(v => ({ label: v, value: v }));
-const AGRUPACION_OPTIONS = ['EMPLEADO', 'GRUPO', 'CONVENIO', 'CATEGORIA', 'OBRA_SOCIAL', 'CENTRO_DE_COSTO', 'MODALIDAD', 'PERIODO'].map(v => ({ label: v, value: v }));
-const ORDENAMIENTO_OPTIONS = ['LEGAJO', 'APELLIDO', 'FECHA_ASC', 'FECHA_DES', 'CONCEPTO'].map(v => ({ label: v, value: v }));
+const AGRUPACION_OPTIONS = [
+  'EMPLEADO',
+  'GRUPO',
+  'CONVENIO',
+  'CATEGORIA',
+  'OBRA_SOCIAL',
+  'CENTRO_DE_COSTO',
+  'MODALIDAD',
+  'PERIODO',
+].map(v => ({ label: v, value: v }));
+const ORDENAMIENTO_OPTIONS = ['LEGAJO', 'APELLIDO', 'FECHA_ASC', 'FECHA_DES', 'CONCEPTO'].map(v => ({
+  label: v,
+  value: v,
+}));
 
 const EMPTY_FORM = { id: '', descripcion: '', tabla: null, agrupacion: null, ordenamiento: 'LEGAJO', orden: '' };
 const EMPTY_CAMPO = { campo_clave: null };
@@ -38,8 +50,12 @@ export default function DisenoInformesPersonalizadosPage() {
 
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
-  useEffect(() => { setVisibleCount(informes.length); }, [informes]);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    setVisibleCount(informes.length);
+  }, [informes]);
 
   async function load() {
     setLoading(true);
@@ -54,7 +70,10 @@ export default function DisenoInformesPersonalizadosPage() {
   }
 
   async function loadCampos(id) {
-    if (!id) { setCampos([]); return; }
+    if (!id) {
+      setCampos([]);
+      return;
+    }
     setLoadingCampos(true);
     try {
       const res = await informesPersonalizados.getCampos(id);
@@ -76,7 +95,14 @@ export default function DisenoInformesPersonalizadosPage() {
   }
 
   async function openEdit(row) {
-    setForm({ id: row.id, descripcion: row.descripcion ?? '', tabla: row.tabla, agrupacion: row.agrupacion, ordenamiento: row.ordenamiento ?? 'LEGAJO', orden: row.orden ?? '' });
+    setForm({
+      id: row.id,
+      descripcion: row.descripcion ?? '',
+      tabla: row.tabla,
+      agrupacion: row.agrupacion,
+      ordenamiento: row.ordenamiento ?? 'LEGAJO',
+      orden: row.orden ?? '',
+    });
     setEditMode(true);
     setShowCampoForm(false);
     setDialogVisible(true);
@@ -109,7 +135,13 @@ export default function DisenoInformesPersonalizadosPage() {
     }
     setSaving(true);
     try {
-      const payload = { descripcion: form.descripcion, tabla: form.tabla, agrupacion: form.agrupacion, ordenamiento: form.ordenamiento, orden: form.orden };
+      const payload = {
+        descripcion: form.descripcion,
+        tabla: form.tabla,
+        agrupacion: form.agrupacion,
+        ordenamiento: form.ordenamiento,
+        orden: form.orden,
+      };
       if (editMode) {
         await informesPersonalizados.update(form.id, payload);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Informe actualizado' });
@@ -187,16 +219,34 @@ export default function DisenoInformesPersonalizadosPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
-  const accionesCampoTemplate = (row) => (
+  const accionesCampoTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDeleteCampo(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDeleteCampo(row)}
+      />
     </div>
   );
 
@@ -212,7 +262,13 @@ export default function DisenoInformesPersonalizadosPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cerrar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cerrar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -228,7 +284,9 @@ export default function DisenoInformesPersonalizadosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-drafting-compass" /> Diseño de Informes Personalizados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-drafting-compass" /> Diseño de Informes Personalizados
+        </h2>
       </div>
 
       <DataTable
@@ -240,7 +298,7 @@ export default function DisenoInformesPersonalizadosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay informes personalizados registrados"
         size="small"
@@ -252,7 +310,12 @@ export default function DisenoInformesPersonalizadosPage() {
         <Column field="tabla" header="Tabla" style={{ width: '150px' }} />
         <Column field="agrupacion" header="Agrupación" style={{ width: '150px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -269,7 +332,9 @@ export default function DisenoInformesPersonalizadosPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Informe <span className="required">*</span></label>
+              <label>
+                Informe <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
@@ -278,16 +343,34 @@ export default function DisenoInformesPersonalizadosPage() {
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">
-            <label>Tabla <span className="required">*</span></label>
-            <Dropdown value={form.tabla} options={TABLA_OPTIONS} onChange={e => handleTablaChange(e.value)} placeholder="Seleccionar" disabled={editMode} />
+            <label>
+              Tabla <span className="required">*</span>
+            </label>
+            <Dropdown
+              value={form.tabla}
+              options={TABLA_OPTIONS}
+              onChange={e => handleTablaChange(e.value)}
+              placeholder="Seleccionar"
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
             <label>Agrupación</label>
-            <Dropdown value={form.agrupacion} options={AGRUPACION_OPTIONS} onChange={e => setForm(p => ({ ...p, agrupacion: e.value }))} placeholder="Sin agrupar" showClear />
+            <Dropdown
+              value={form.agrupacion}
+              options={AGRUPACION_OPTIONS}
+              onChange={e => setForm(p => ({ ...p, agrupacion: e.value }))}
+              placeholder="Sin agrupar"
+              showClear
+            />
           </div>
           <div className="form-field">
             <label>Ordenamiento</label>
-            <Dropdown value={form.ordenamiento} options={ORDENAMIENTO_OPTIONS} onChange={e => setForm(p => ({ ...p, ordenamiento: e.value }))} />
+            <Dropdown
+              value={form.ordenamiento}
+              options={ORDENAMIENTO_OPTIONS}
+              onChange={e => setForm(p => ({ ...p, ordenamiento: e.value }))}
+            />
           </div>
           <div className="form-field">
             <label>Orden</label>
@@ -308,28 +391,60 @@ export default function DisenoInformesPersonalizadosPage() {
               <div className="sub-form">
                 <div className="form-grid">
                   <div className="form-field form-field--full">
-                    <label>Campo <span className="required">*</span></label>
-                    <Dropdown value={campoForm.campo_clave} options={campoOptions}
-                      onChange={e => setCampoForm({ campo_clave: e.value })} placeholder="Seleccionar campo" filter />
+                    <label>
+                      Campo <span className="required">*</span>
+                    </label>
+                    <Dropdown
+                      value={campoForm.campo_clave}
+                      options={campoOptions}
+                      onChange={e => setCampoForm({ campo_clave: e.value })}
+                      placeholder="Seleccionar campo"
+                      filter
+                    />
                   </div>
                 </div>
                 <div className="sub-form-actions">
-                  <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => { setShowCampoForm(false); setCampoForm(EMPTY_CAMPO); }} disabled={savingCampo} />
+                  <Button
+                    label="Cancelar"
+                    icon="fa-solid fa-xmark"
+                    className="p-button-text"
+                    onClick={() => {
+                      setShowCampoForm(false);
+                      setCampoForm(EMPTY_CAMPO);
+                    }}
+                    disabled={savingCampo}
+                  />
                   <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSaveCampo} loading={savingCampo} />
                 </div>
               </div>
             )}
             <div className="sub-tab-header">
               {!showCampoForm && (
-                <Button label="Nuevo campo" icon="fa-solid fa-plus" size="small" onClick={() => setShowCampoForm(true)} />
+                <Button
+                  label="Nuevo campo"
+                  icon="fa-solid fa-plus"
+                  size="small"
+                  onClick={() => setShowCampoForm(true)}
+                />
               )}
             </div>
-            <DataTable value={campos} loading={loadingCampos} emptyMessage="Este informe no tiene campos" size="small" stripedRows>
+            <DataTable
+              value={campos}
+              loading={loadingCampos}
+              emptyMessage="Este informe no tiene campos"
+              size="small"
+              stripedRows
+            >
               <Column field="campo" header="#" style={{ width: '50px' }} />
               <Column field="descripcion" header="Descripción" />
               <Column field="campo_clave" header="Campo" style={{ width: '160px' }} />
               <Column field="data_type" header="Tipo de Dato" style={{ width: '120px' }} />
-              <Column body={accionesCampoTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+              <Column
+                body={accionesCampoTemplate}
+                header="Acciones"
+                alignHeader="center"
+                style={{ width: '70px', textAlign: 'center' }}
+              />
             </DataTable>
           </div>
         )}

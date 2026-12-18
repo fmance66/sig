@@ -15,8 +15,14 @@ const MODULO_OPTIONS = [
   { label: 'Venta', value: 'VENTA' },
 ];
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const cantidad = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cantidad = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 4 });
 
 export default function InformeItemsPorComprobantePage() {
   const { empresa } = useEmpresa();
@@ -29,30 +35,42 @@ export default function InformeItemsPorComprobantePage() {
 
   useEffect(() => {
     if (!empresa) return;
-    periodosApi.getPeriodos(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setPeriodos(lista);
-      const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
-      setPeriodo(activo ? activo.periodo : null);
-    }).catch(() => setPeriodos([]));
+    periodosApi
+      .getPeriodos(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setPeriodos(lista);
+        const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
+        setPeriodo(activo ? activo.periodo : null);
+      })
+      .catch(() => setPeriodos([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (periodo) buscar(); }, [periodo, modulo]);
+  useEffect(() => {
+    if (periodo) buscar();
+  }, [periodo, modulo]);
 
   async function buscar() {
-    if (!periodo) { setFilas([]); return; }
+    if (!periodo) {
+      setFilas([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getItemsPorComprobanteIva({ modulo, empresa: empresa.id, periodo });
       setFilas(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener el Informe de Ítems por Comprobante' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener el Informe de Ítems por Comprobante',
+      });
     } finally {
       setLoading(false);
     }
   }
 
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
   const periodoOptions = periodos.map(p => ({ label: p.periodo, value: p.periodo }));
 
   return (
@@ -61,17 +79,29 @@ export default function InformeItemsPorComprobantePage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-list-check" /> Informe de Ítems por Comprobante</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-list-check" /> Informe de Ítems por Comprobante
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Módulo</label>
-          <Dropdown value={modulo} options={MODULO_OPTIONS} onChange={e => setModulo(e.value)} style={{ width: '150px' }} />
+          <Dropdown
+            value={modulo}
+            options={MODULO_OPTIONS}
+            onChange={e => setModulo(e.value)}
+            style={{ width: '150px' }}
+          />
         </div>
         <div className="form-field">
           <label>Período</label>
-          <Dropdown value={periodo} options={periodoOptions} onChange={e => setPeriodo(e.value)} style={{ width: '150px' }} />
+          <Dropdown
+            value={periodo}
+            options={periodoOptions}
+            onChange={e => setPeriodo(e.value)}
+            style={{ width: '150px' }}
+          />
         </div>
         <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>
@@ -93,7 +123,7 @@ export default function InformeItemsPorComprobantePage() {
         <Column field="unidad" header="Unidad" style={{ width: '90px' }} />
         <Column body={r => cantidad(r.cantidad)} header="Cantidad" style={{ width: '100px' }} />
         <Column body={r => money(r.precio)} header="Precio" style={{ width: '110px' }} />
-        <Column body={r => r.alicuota != null ? `${r.alicuota}%` : '—'} header="Alícuota" style={{ width: '90px' }} />
+        <Column body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')} header="Alícuota" style={{ width: '90px' }} />
         <Column body={r => money(r.importe)} header="Importe" style={{ width: '120px' }} />
         <Column body={r => money(r.iva)} header="IVA" style={{ width: '110px' }} />
       </DataTable>

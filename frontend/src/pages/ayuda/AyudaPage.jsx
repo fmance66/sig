@@ -22,7 +22,9 @@ function ModuleCard({ icon, title, badge, items }) {
       </div>
       {items && (
         <ul className="modulo-card-list">
-          {items.map((item, i) => <li key={i}>{item}</li>)}
+          {items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
         </ul>
       )}
     </div>
@@ -41,28 +43,36 @@ export default function AyudaPage() {
       </header>
 
       <div className="ayuda-body">
-
         <Section icon="fa-solid fa-rocket" title="Primeros pasos">
           <ol className="ayuda-steps">
             <li>
               <span className="step-num">1</span>
               <div>
                 <strong>Seleccioná una empresa</strong>
-                <p>Hacé clic en el selector de empresa ubicado en la esquina superior derecha del encabezado. Se mostrará la lista de empresas disponibles.</p>
+                <p>
+                  Hacé clic en el selector de empresa ubicado en la esquina superior derecha del encabezado. Se mostrará
+                  la lista de empresas disponibles.
+                </p>
               </div>
             </li>
             <li>
               <span className="step-num">2</span>
               <div>
                 <strong>Elegí un módulo</strong>
-                <p>En el panel izquierdo aparecerán los módulos disponibles. Hacé clic en el módulo con el que querés trabajar.</p>
+                <p>
+                  En el panel izquierdo aparecerán los módulos disponibles. Hacé clic en el módulo con el que querés
+                  trabajar.
+                </p>
               </div>
             </li>
             <li>
               <span className="step-num">3</span>
               <div>
                 <strong>Navegá por el menú superior</strong>
-                <p>Al seleccionar un módulo se despliega una barra de menú en la parte superior con todas las secciones disponibles.</p>
+                <p>
+                  Al seleccionar un módulo se despliega una barra de menú en la parte superior con todas las secciones
+                  disponibles.
+                </p>
               </div>
             </li>
           </ol>
@@ -113,21 +123,30 @@ export default function AyudaPage() {
               <i className="fa-solid fa-building" />
               <div>
                 <strong>Empresas</strong>
-                <p>Accedé desde <em>Config. → Empresas → Administrar empresas</em>. Podés registrar los datos de cada empresa incluyendo CUIT, domicilio, condición IVA y configuración de correo saliente.</p>
+                <p>
+                  Accedé desde <em>Config. → Empresas → Administrar empresas</em>. Podés registrar los datos de cada
+                  empresa incluyendo CUIT, domicilio, condición IVA y configuración de correo saliente.
+                </p>
               </div>
             </div>
             <div className="ayuda-config-item">
               <i className="fa-solid fa-map-marker-alt" />
               <div>
                 <strong>Sucursales</strong>
-                <p>Dentro del formulario de cada empresa, en la pestaña <em>Sucursales</em>, podés registrar las distintas bocas de atención con su propia dirección y teléfono.</p>
+                <p>
+                  Dentro del formulario de cada empresa, en la pestaña <em>Sucursales</em>, podés registrar las
+                  distintas bocas de atención con su propia dirección y teléfono.
+                </p>
               </div>
             </div>
             <div className="ayuda-config-item">
               <i className="fa-solid fa-envelope" />
               <div>
                 <strong>Correo saliente</strong>
-                <p>Configurá el servidor SMTP de cada empresa en la pestaña <em>E-mail</em> del formulario de empresa para habilitar el envío de recibos por correo electrónico.</p>
+                <p>
+                  Configurá el servidor SMTP de cada empresa en la pestaña <em>E-mail</em> del formulario de empresa
+                  para habilitar el envío de recibos por correo electrónico.
+                </p>
               </div>
             </div>
           </div>
@@ -135,13 +154,24 @@ export default function AyudaPage() {
 
         <Section icon="fa-solid fa-lightbulb" title="Consejos">
           <ul className="ayuda-tips">
-            <li><i className="fa-solid fa-magnifying-glass" /> Usá el campo <strong>Buscar</strong> en las tablas para filtrar rápidamente por cualquier columna.</li>
-            <li><i className="fa-solid fa-sort" /> Hacé clic en el encabezado de una columna para ordenar la tabla. Un segundo clic invierte el orden.</li>
-            <li><i className="fa-solid fa-pen" /> El botón <strong>Modificar</strong> <em>(lápiz)</em> en la columna Acciones abre el formulario con los datos actuales de la fila.</li>
-            <li><i className="fa-solid fa-trash" /> El botón <strong>Eliminar</strong> <em>(papelera)</em> pide confirmación antes de borrar el registro.</li>
+            <li>
+              <i className="fa-solid fa-magnifying-glass" /> Usá el campo <strong>Buscar</strong> en las tablas para
+              filtrar rápidamente por cualquier columna.
+            </li>
+            <li>
+              <i className="fa-solid fa-sort" /> Hacé clic en el encabezado de una columna para ordenar la tabla. Un
+              segundo clic invierte el orden.
+            </li>
+            <li>
+              <i className="fa-solid fa-pen" /> El botón <strong>Modificar</strong> <em>(lápiz)</em> en la columna
+              Acciones abre el formulario con los datos actuales de la fila.
+            </li>
+            <li>
+              <i className="fa-solid fa-trash" /> El botón <strong>Eliminar</strong> <em>(papelera)</em> pide
+              confirmación antes de borrar el registro.
+            </li>
           </ul>
         </Section>
-
       </div>
     </div>
   );

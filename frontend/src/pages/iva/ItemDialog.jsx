@@ -7,8 +7,15 @@ import { Checkbox } from 'primereact/checkbox';
 import * as itemsApi from '../../api/ivaItems';
 
 const EMPTY_FORM = {
-  id: '', descripcion: '', grupo: '', unidad: '', ivainc: false,
-  alicuota: null, rubro: '', calcular: true, orden: '',
+  id: '',
+  descripcion: '',
+  grupo: '',
+  unidad: '',
+  ivainc: false,
+  alicuota: null,
+  rubro: '',
+  calcular: true,
+  orden: '',
 };
 
 // Modal compartido por Ítem de Compra (modulo COMPRA) y Ítem de Venta
@@ -97,12 +104,16 @@ export default function ItemDialog({ visible, onHide, onSaved, empresa, modulo, 
       <div className="form-grid">
         {!editMode && (
           <div className="form-field">
-            <label>Código <span className="required">*</span></label>
+            <label>
+              Código <span className="required">*</span>
+            </label>
             <InputText name="id" value={form.id} onChange={handleChange} />
           </div>
         )}
         <div className="form-field form-field--full">
-          <label>Descripción <span className="required">*</span></label>
+          <label>
+            Descripción <span className="required">*</span>
+          </label>
           <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
         </div>
         <div className="form-field">
@@ -120,15 +131,24 @@ export default function ItemDialog({ visible, onHide, onSaved, empresa, modulo, 
         <div className="form-row-12">
           <div className="form-field" style={{ gridColumn: 'span 6' }}>
             <label>Alícuota</label>
-            <InputNumber value={form.alicuota} suffix="%" minFractionDigits={0} maxFractionDigits={2}
-              onValueChange={e => handleFieldChange('alicuota', e.value)} />
+            <InputNumber
+              value={form.alicuota}
+              suffix="%"
+              minFractionDigits={0}
+              maxFractionDigits={2}
+              onValueChange={e => handleFieldChange('alicuota', e.value)}
+            />
           </div>
           <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
             <Checkbox inputId="ivainc" checked={!!form.ivainc} onChange={e => handleFieldChange('ivainc', e.checked)} />
             <label htmlFor="ivainc">IVA incluido</label>
           </div>
           <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-            <Checkbox inputId="calcular" checked={!!form.calcular} onChange={e => handleFieldChange('calcular', e.checked)} />
+            <Checkbox
+              inputId="calcular"
+              checked={!!form.calcular}
+              onChange={e => handleFieldChange('calcular', e.checked)}
+            />
             <label htmlFor="calcular">Calcular</label>
           </div>
         </div>

@@ -15,7 +15,10 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
 export default function RecibosRecalculadosPage() {
@@ -32,7 +35,9 @@ export default function RecibosRecalculadosPage() {
   const [aplicando, setAplicando] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
 
-  useEffect(() => { if (empresa) buscar(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) buscar();
+  }, [empresa?.id]);
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -40,7 +45,10 @@ export default function RecibosRecalculadosPage() {
   }
 
   async function buscar(f = filtro) {
-    if (!f.periodo) { setRecibos([]); return; }
+    if (!f.periodo) {
+      setRecibos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getRecibosRecalculados({ ...f, empresa: empresa?.id });
@@ -65,7 +73,11 @@ export default function RecibosRecalculadosPage() {
     setRecalculando(true);
     try {
       const res = await api.recalcularRecibosLote({ ...filtro, empresa: empresa?.id });
-      toast.current.show({ severity: 'success', summary: 'OK', detail: `${res.data.registros} recibo(s) recalculado(s)` });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: `${res.data.registros} recibo(s) recalculado(s)`,
+      });
       buscar();
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo recalcular' });
@@ -77,7 +89,9 @@ export default function RecibosRecalculadosPage() {
   function onTabChange(e) {
     setActiveTab(e.index);
     if (e.index === 1) {
-      getConceptos(empresa?.id).then(res => setConceptosCatalogo(res.data.resultado)).catch(() => {});
+      getConceptos(empresa?.id)
+        .then(res => setConceptosCatalogo(res.data.resultado))
+        .catch(() => {});
     }
   }
 
@@ -109,7 +123,13 @@ export default function RecibosRecalculadosPage() {
     <div className="filtros-toolbar">
       <div className="form-field">
         <label>Período</label>
-        <PeriodoSelect value={filtro.periodo} onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))} empresa={empresa?.id} placeholder="" style={{ width: '220px' }} />
+        <PeriodoSelect
+          value={filtro.periodo}
+          onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+          empresa={empresa?.id}
+          placeholder=""
+          style={{ width: '220px' }}
+        />
       </div>
       <div className="form-field">
         <label>Legajo</label>
@@ -127,17 +147,39 @@ export default function RecibosRecalculadosPage() {
         <label>Grupo</label>
         <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
       </div>
-      <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => {
-        if (!filtro.periodo) { toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' }); return; }
-        buscar();
-      }} loading={loading} />
-      <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+      <Button
+        label="Buscar"
+        icon="fa-solid fa-magnifying-glass"
+        size="small"
+        onClick={() => {
+          if (!filtro.periodo) {
+            toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
+            return;
+          }
+          buscar();
+        }}
+        loading={loading}
+      />
+      <Button
+        label="Limpiar"
+        icon="fa-solid fa-eraser"
+        size="small"
+        className="p-button-outlined"
+        onClick={limpiarFiltros}
+      />
     </div>
   );
 
-  const accionesTemplate = (row) => (
-    <Button icon="fa-solid fa-arrow-up-right-from-square" className="p-button-text p-button-sm" tooltip="Abrir recibo" tooltipOptions={{ position: 'top' }}
-      onClick={() => navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(row.periodo)}/${row.empleado}/${row.numero}`)} />
+  const accionesTemplate = row => (
+    <Button
+      icon="fa-solid fa-arrow-up-right-from-square"
+      className="p-button-text p-button-sm"
+      tooltip="Abrir recibo"
+      tooltipOptions={{ position: 'top' }}
+      onClick={() =>
+        navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(row.periodo)}/${row.empleado}/${row.numero}`)
+      }
+    />
   );
 
   return (
@@ -145,24 +187,61 @@ export default function RecibosRecalculadosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-rotate" /> Recibos Recalculados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-rotate" /> Recibos Recalculados
+        </h2>
       </div>
       <TabView className="conceptos-tabs" activeIndex={activeTab} onTabChange={onTabChange}>
         <TabPanel header="Filtros de Recibo">
           {filtrosForm}
           <div className="candidatos-actions" style={{ justifyContent: 'flex-end' }}>
-            <Button label="Recalcular" icon="fa-solid fa-rotate" size="small" onClick={handleRecalcularLote} loading={recalculando} disabled={!recibos.length} />
+            <Button
+              label="Recalcular"
+              icon="fa-solid fa-rotate"
+              size="small"
+              onClick={handleRecalcularLote}
+              loading={recalculando}
+              disabled={!recibos.length}
+            />
           </div>
-          <DataTable value={recibos} loading={loading} size="small" stripedRows paginator={recibos.length > 15} rows={15}
+          <DataTable
+            value={recibos}
+            loading={loading}
+            size="small"
+            stripedRows
+            paginator={recibos.length > 15}
+            rows={15}
             paginatorRight={<span className="total-registros">Total: {recibos.length} registros</span>}
-            footer={recibos.length > 0 && recibos.length <= 15
-              ? <div className="table-footer-right"><span className="total-registros">Total: {recibos.length} registros</span></div>
-              : null}
-            emptyMessage={filtro.periodo ? 'No hay recibos para los filtros seleccionados' : 'Elegí un período para buscar recibos'}>
+            footer={
+              recibos.length > 0 && recibos.length <= 15 ? (
+                <div className="table-footer-right">
+                  <span className="total-registros">Total: {recibos.length} registros</span>
+                </div>
+              ) : null
+            }
+            emptyMessage={
+              filtro.periodo ? 'No hay recibos para los filtros seleccionados' : 'Elegí un período para buscar recibos'
+            }
+          >
             <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-            <Column body={r => `${r.apellido ?? ''}${r.apellido && r.nombre ? ', ' : ''}${r.nombre ?? ''}`} header="Apellido y Nombre" />
+            <Column
+              body={r => `${r.apellido ?? ''}${r.apellido && r.nombre ? ', ' : ''}${r.nombre ?? ''}`}
+              header="Apellido y Nombre"
+            />
             <Column field="periodo" header="Período" style={{ width: '110px' }} />
-            <Column body={r => r.fecha_recibo ? new Date(r.fecha_recibo).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'} header="Fecha" style={{ width: '100px' }} />
+            <Column
+              body={r =>
+                r.fecha_recibo
+                  ? new Date(r.fecha_recibo).toLocaleDateString('es-AR', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
+                    })
+                  : '—'
+              }
+              header="Fecha"
+              style={{ width: '100px' }}
+            />
             <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
             <Column body={r => money(r.sueldo_bruto)} header="Sueldo Bruto" style={{ width: '120px' }} />
             <Column body={accionesTemplate} header="" style={{ width: '60px', textAlign: 'center' }} />
@@ -171,25 +250,47 @@ export default function RecibosRecalculadosPage() {
 
         <TabPanel header="Adicionar Concepto">
           {filtrosForm}
-          <p className="conceptos-subtitle">Se agrega (o actualiza) el concepto elegido en todos los recibos que matcheen el filtro de arriba, y se recalculan.</p>
+          <p className="conceptos-subtitle">
+            Se agrega (o actualiza) el concepto elegido en todos los recibos que matcheen el filtro de arriba, y se
+            recalculan.
+          </p>
           <div className="concepto-add-form">
             <div className="form-field">
               <label>Concepto</label>
-              <Dropdown value={conceptoForm.concepto} options={conceptoOptions} filter showClear
-                onChange={e => setConceptoForm(p => ({ ...p, concepto: e.value }))} placeholder="Seleccionar" style={{ width: '280px' }}
-                panelClassName="liquidaciones-dropdown-panel" />
+              <Dropdown
+                value={conceptoForm.concepto}
+                options={conceptoOptions}
+                filter
+                showClear
+                onChange={e => setConceptoForm(p => ({ ...p, concepto: e.value }))}
+                placeholder="Seleccionar"
+                style={{ width: '280px' }}
+                panelClassName="liquidaciones-dropdown-panel"
+              />
             </div>
             <div className="form-field">
               <label>Unidad</label>
-              <InputText value={conceptoForm.unidad_manual} type="number"
-                onChange={e => setConceptoForm(p => ({ ...p, unidad_manual: e.target.value }))} />
+              <InputText
+                value={conceptoForm.unidad_manual}
+                type="number"
+                onChange={e => setConceptoForm(p => ({ ...p, unidad_manual: e.target.value }))}
+              />
             </div>
             <div className="form-field">
               <label>Importe</label>
-              <InputText value={conceptoForm.importe_manual} type="number"
-                onChange={e => setConceptoForm(p => ({ ...p, importe_manual: e.target.value }))} />
+              <InputText
+                value={conceptoForm.importe_manual}
+                type="number"
+                onChange={e => setConceptoForm(p => ({ ...p, importe_manual: e.target.value }))}
+              />
             </div>
-            <Button label="Aplicar" icon="fa-solid fa-check" size="small" onClick={handleAplicarConcepto} loading={aplicando} />
+            <Button
+              label="Aplicar"
+              icon="fa-solid fa-check"
+              size="small"
+              onClick={handleAplicarConcepto}
+              loading={aplicando}
+            />
           </div>
         </TabPanel>
       </TabView>

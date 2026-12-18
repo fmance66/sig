@@ -11,7 +11,7 @@ import BotonVolver from '../../components/BotonVolver';
 import ItemDialog from './ItemDialog';
 import './iva.css';
 
-const SI_NO = v => v ? 'Sí' : 'No';
+const SI_NO = v => (v ? 'Sí' : 'No');
 
 // Compartido por "Ítem de Compra"/"Listado de Ítems de Compra" (modulo COMPRA)
 // e "Ítem de Venta"/"Listado de Ítems de Venta" (modulo VENTA). OJO: iva_item
@@ -22,15 +22,19 @@ export default function ListadoItemsPage({ modulo }) {
   const etiqueta = modulo === 'VENTA' ? 'ítem de venta' : 'ítem de compra';
   const etiquetaTitulo = modulo === 'VENTA' ? 'Ítems de Venta' : 'Ítems de Compra';
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id, modulo]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id, modulo]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -38,7 +42,11 @@ export default function ListadoItemsPage({ modulo }) {
       const res = await api.getItems(modulo, empresa.id);
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: `No se pudo cargar el listado de ${etiquetaTitulo.toLowerCase()}` });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: `No se pudo cargar el listado de ${etiquetaTitulo.toLowerCase()}`,
+      });
     } finally {
       setLoading(false);
     }
@@ -80,10 +88,22 @@ export default function ListadoItemsPage({ modulo }) {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -104,7 +124,9 @@ export default function ListadoItemsPage({ modulo }) {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-box" /> {etiquetaTitulo}</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-box" /> {etiquetaTitulo}
+        </h2>
       </div>
 
       <DataTable
@@ -116,7 +138,7 @@ export default function ListadoItemsPage({ modulo }) {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['descripcion', 'grupo']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaTitulo.toLowerCase()} registrados`}
         size="small"
@@ -127,9 +149,18 @@ export default function ListadoItemsPage({ modulo }) {
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="grupo" header="Grupo" style={{ width: '140px' }} />
         <Column field="unidad" header="Unidad" style={{ width: '100px' }} />
-        <Column body={r => r.alicuota != null ? `${r.alicuota}%` : '—'} header="Alícuota" style={{ width: '100px' }} />
+        <Column
+          body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')}
+          header="Alícuota"
+          style={{ width: '100px' }}
+        />
         <Column body={r => SI_NO(r.calcular)} header="Calcular" style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <ItemDialog

@@ -22,7 +22,9 @@ export default function EliminarNovedadesPage() {
   const [eliminando, setEliminando] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setRegistros([]); }, [empresa?.id]);
+  useEffect(() => {
+    setRegistros([]);
+  }, [empresa?.id]);
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -49,7 +51,11 @@ export default function EliminarNovedadesPage() {
 
   function handleEliminar() {
     if (!registros.length) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'No hay novedades para eliminar con este filtro' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'No hay novedades para eliminar con este filtro',
+      });
       return;
     }
     confirmDialog({
@@ -76,7 +82,7 @@ export default function EliminarNovedadesPage() {
   }
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
   return (
     <div className="page-novedades">
@@ -84,7 +90,9 @@ export default function EliminarNovedadesPage() {
       <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-trash" /> Eliminar Novedades</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-trash" /> Eliminar Novedades
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
@@ -100,19 +108,44 @@ export default function EliminarNovedadesPage() {
           <label>Fecha</label>
           <Calendar value={fecha} onChange={e => setFecha(e.value)} dateFormat="dd/mm/yy" showIcon showButtonBar />
         </div>
-        <Button label="Vista previa" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Vista previa"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={buscar}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <div className="candidatos-actions">
         <span className="total-registros">Total: {registros.length} registros</span>
-        <Button label="Eliminar" icon="fa-solid fa-trash" size="small" className="p-button-danger" onClick={handleEliminar} loading={eliminando} />
+        <Button
+          label="Eliminar"
+          icon="fa-solid fa-trash"
+          size="small"
+          className="p-button-danger"
+          onClick={handleEliminar}
+          loading={eliminando}
+        />
       </div>
 
-      <DataTable value={registros} loading={loading} size="small" stripedRows
-        paginator={registros.length > 15} rows={15}
+      <DataTable
+        value={registros}
+        loading={loading}
+        size="small"
+        stripedRows
+        paginator={registros.length > 15}
+        rows={15}
         paginatorRight={<span className="total-registros">Total: {registros.length} registros</span>}
-        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar">
+        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar"
+      >
         <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" />
         <Column field="tipo_novedad" header="Novedad" style={{ width: '160px' }} />

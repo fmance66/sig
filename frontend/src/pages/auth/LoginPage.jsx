@@ -47,12 +47,23 @@ export default function LoginPage() {
         <div className="login-field">
           <label htmlFor="password">Contraseña</label>
           <Password
-            id="password" value={password} onChange={e => setPassword(e.target.value)}
-            feedback={false} toggleMask required inputClassName="login-password-input"
+            id="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            feedback={false}
+            toggleMask
+            required
+            inputClassName="login-password-input"
           />
         </div>
 
-        <Button type="submit" label="Ingresar" icon="fa-solid fa-right-to-bracket" loading={loading} className="login-submit" />
+        <Button
+          type="submit"
+          label="Ingresar"
+          icon="fa-solid fa-right-to-bracket"
+          loading={loading}
+          className="login-submit"
+        />
       </form>
     </div>
   );

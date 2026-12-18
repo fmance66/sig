@@ -16,7 +16,10 @@ import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const TIPO_OPTIONS = [
   { label: 'Manual', value: 'MANUAL' },
@@ -53,14 +56,20 @@ export default function AjusteInflacionPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    cuentasApi.getCuentas(empresa.id).then(res => setCuentas(res.data.resultado)).catch(() => setCuentas([]));
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    cuentasApi
+      .getCuentas(empresa.id)
+      .then(res => setCuentas(res.data.resultado))
+      .catch(() => setCuentas([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
   useEffect(() => {
@@ -74,7 +83,9 @@ export default function AjusteInflacionPage() {
   }, [ejercicio]);
 
   const cuentasNoMonetarias = cuentas.filter(c => c.imputable && !c.monetaria);
-  const cuentaOptions = cuentas.filter(c => c.imputable).map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
+  const cuentaOptions = cuentas
+    .filter(c => c.imputable)
+    .map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
 
   function filtrosActuales() {
     return {
@@ -101,7 +112,11 @@ export default function AjusteInflacionPage() {
       const res = await previewAjusteInflacion({ empresa: empresa.id, ejercicio, ...filtrosActuales() });
       setResultado(res.data.resultado);
     } catch (err) {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: err.response?.data?.mensaje || 'No se pudo calcular el ajuste' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: err.response?.data?.mensaje || 'No se pudo calcular el ajuste',
+      });
     } finally {
       setCalculando(false);
     }
@@ -109,7 +124,11 @@ export default function AjusteInflacionPage() {
 
   async function generar() {
     if (!cuentaContrapartida) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí la cuenta de contrapartida (RECPAM)' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Elegí la cuenta de contrapartida (RECPAM)',
+      });
       return;
     }
     if (!fechaAsiento) {
@@ -119,13 +138,25 @@ export default function AjusteInflacionPage() {
     setGenerando(true);
     try {
       const res = await generarAjusteInflacion({
-        empresa: empresa.id, ejercicio, ...filtrosActuales(),
-        cuentaContrapartida, fecha: toIsoDate(fechaAsiento), leyenda,
+        empresa: empresa.id,
+        ejercicio,
+        ...filtrosActuales(),
+        cuentaContrapartida,
+        fecha: toIsoDate(fechaAsiento),
+        leyenda,
       });
-      toast.current.show({ severity: 'success', summary: 'OK', detail: `Asiento N° ${res.data.resultado.asiento.numero} generado` });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: `Asiento N° ${res.data.resultado.asiento.numero} generado`,
+      });
       setResultado(null);
     } catch (err) {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: err.response?.data?.mensaje || 'No se pudo generar el asiento' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: err.response?.data?.mensaje || 'No se pudo generar el asiento',
+      });
     } finally {
       setGenerando(false);
     }
@@ -145,18 +176,33 @@ export default function AjusteInflacionPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-arrow-trend-up" /> Ajuste por Inflación</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-arrow-trend-up" /> Ajuste por Inflación
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
-          <label>Fecha de Cierre <span className="required">*</span></label>
-          <Calendar value={fechaCierre} onChange={e => setFechaCierre(e.value)} dateFormat="dd/mm/yy"
-            minDate={toDate(ej?.fecha_desde)} maxDate={toDate(ej?.fecha_hasta)} showIcon />
+          <label>
+            Fecha de Cierre <span className="required">*</span>
+          </label>
+          <Calendar
+            value={fechaCierre}
+            onChange={e => setFechaCierre(e.value)}
+            dateFormat="dd/mm/yy"
+            minDate={toDate(ej?.fecha_desde)}
+            maxDate={toDate(ej?.fecha_hasta)}
+            showIcon
+          />
         </div>
       </div>
 
@@ -173,8 +219,13 @@ export default function AjusteInflacionPage() {
             </div>
             <div className="form-field form-field--full">
               <label>Excluir asientos de tipo</label>
-              <MultiSelect value={tiposExcluir} options={TIPO_OPTIONS} onChange={e => setTiposExcluir(e.value)}
-                display="chip" placeholder="Ninguno" />
+              <MultiSelect
+                value={tiposExcluir}
+                options={TIPO_OPTIONS}
+                onChange={e => setTiposExcluir(e.value)}
+                display="chip"
+                placeholder="Ninguno"
+              />
             </div>
           </div>
         </TabPanel>
@@ -182,9 +233,14 @@ export default function AjusteInflacionPage() {
           <div className="form-grid">
             <div className="form-field form-field--full">
               <label>Cuentas a reexpresar</label>
-              <MultiSelect value={cuentasSeleccionadas ?? cuentasNoMonetarias.map(c => c.id)} options={cuentaOptions}
-                onChange={e => setCuentasSeleccionadas(e.value)} filter display="chip"
-                placeholder="Por defecto: cuentas no monetarias imputables" />
+              <MultiSelect
+                value={cuentasSeleccionadas ?? cuentasNoMonetarias.map(c => c.id)}
+                options={cuentaOptions}
+                onChange={e => setCuentasSeleccionadas(e.value)}
+                filter
+                display="chip"
+                placeholder="Por defecto: cuentas no monetarias imputables"
+              />
             </div>
           </div>
           <p className="tab-empty-msg" style={{ textAlign: 'left' }}>
@@ -195,18 +251,30 @@ export default function AjusteInflacionPage() {
       </TabView>
 
       <div className="table-toolbar my-2">
-        <Button label="Calcular vista previa" icon="fa-solid fa-calculator" size="small" onClick={calcular} loading={calculando} disabled={!ejercicio} />
+        <Button
+          label="Calcular vista previa"
+          icon="fa-solid fa-calculator"
+          size="small"
+          onClick={calcular}
+          loading={calculando}
+          disabled={!ejercicio}
+        />
       </div>
 
       {resultado && (
         <>
           {hayFaltantes && (
             <p className="tab-empty-msg" style={{ color: '#dc2626', textAlign: 'left' }}>
-              <i className="fa-solid fa-triangle-exclamation" /> Faltan coeficientes cargados para los períodos: {resultado.periodosFaltantes.join(', ')}.
-              Cargalos en Coeficientes antes de generar el asiento.
+              <i className="fa-solid fa-triangle-exclamation" /> Faltan coeficientes cargados para los períodos:{' '}
+              {resultado.periodosFaltantes.join(', ')}. Cargalos en Coeficientes antes de generar el asiento.
             </p>
           )}
-          <DataTable value={resultado.filas} size="small" stripedRows emptyMessage="Ningún saldo cambia con los filtros elegidos">
+          <DataTable
+            value={resultado.filas}
+            size="small"
+            stripedRows
+            emptyMessage="Ningún saldo cambia con los filtros elegidos"
+          >
             <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
             <Column field="descripcion" header="Descripción" />
             <Column body={r => money(r.saldo_historico)} header="Saldo Histórico" style={{ width: '150px' }} />
@@ -217,14 +285,26 @@ export default function AjusteInflacionPage() {
             <span>Total ajuste (contrapartida RECPAM): {money(resultado.totalAjuste)}</span>
           </div>
 
-          <h3 className="page-title" style={{ fontSize: '1rem', marginTop: '1.5rem' }}>Generar Asiento de Ajuste</h3>
+          <h3 className="page-title" style={{ fontSize: '1rem', marginTop: '1.5rem' }}>
+            Generar Asiento de Ajuste
+          </h3>
           <div className="form-grid">
             <div className="form-field">
-              <label>Cuenta de Contrapartida (RECPAM) <span className="required">*</span></label>
-              <Dropdown value={cuentaContrapartida} options={cuentaOptions} onChange={e => setCuentaContrapartida(e.value)} filter showClear />
+              <label>
+                Cuenta de Contrapartida (RECPAM) <span className="required">*</span>
+              </label>
+              <Dropdown
+                value={cuentaContrapartida}
+                options={cuentaOptions}
+                onChange={e => setCuentaContrapartida(e.value)}
+                filter
+                showClear
+              />
             </div>
             <div className="form-field">
-              <label>Fecha del Asiento <span className="required">*</span></label>
+              <label>
+                Fecha del Asiento <span className="required">*</span>
+              </label>
               <Calendar value={fechaAsiento} onChange={e => setFechaAsiento(e.value)} dateFormat="dd/mm/yy" showIcon />
             </div>
             <div className="form-field form-field--full">
@@ -233,7 +313,13 @@ export default function AjusteInflacionPage() {
             </div>
           </div>
           <div className="dialog-footer-btns mt-2">
-            <Button label="Generar Asiento" icon="fa-solid fa-check" onClick={generar} loading={generando} disabled={!puedeGenerar} />
+            <Button
+              label="Generar Asiento"
+              icon="fa-solid fa-check"
+              onClick={generar}
+              loading={generando}
+              disabled={!puedeGenerar}
+            />
           </div>
         </>
       )}

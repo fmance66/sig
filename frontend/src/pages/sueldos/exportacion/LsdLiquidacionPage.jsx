@@ -42,15 +42,16 @@ export default function LsdLiquidacionPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-export" /> Libro de Sueldos Digital — Archivo de Liquidación</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-export" /> Libro de Sueldos Digital — Archivo de Liquidación
+        </h2>
       </div>
 
       <div className="lsd-card">
         <p className="lsd-card-desc">
-          Descarga el archivo .txt de ancho fijo ("Interfaz Usuario / Liquidación de SyJ - DJ F931")
-          con los registros '01' (cabecera), '02' (referencial por trabajador) y '03' (detalle de
-          conceptos liquidados) del período elegido. No incluye el registro '04' (bases imponibles
-          para la DJ F931) — está pendiente.
+          Descarga el archivo .txt de ancho fijo ("Interfaz Usuario / Liquidación de SyJ - DJ F931") con los registros
+          '01' (cabecera), '02' (referencial por trabajador) y '03' (detalle de conceptos liquidados) del período
+          elegido. No incluye el registro '04' (bases imponibles para la DJ F931) — está pendiente.
         </p>
 
         <div className="form-field" style={{ maxWidth: 280, marginBottom: '1rem' }}>

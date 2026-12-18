@@ -8,7 +8,10 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function ConceptosAcumuladosPage() {
   const { empresa } = useEmpresa();
@@ -18,7 +21,10 @@ export default function ConceptosAcumuladosPage() {
   const [loading, setLoading] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setConceptos([]); setTotales(null); }, [empresa?.id]);
+  useEffect(() => {
+    setConceptos([]);
+    setTotales(null);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -47,10 +53,18 @@ export default function ConceptosAcumuladosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-sitemap" /> Conceptos Acumulados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-sitemap" /> Conceptos Acumulados
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading} />
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      />
 
       <DataTable
         value={[...conceptos, ...filaTotal]}
@@ -58,7 +72,7 @@ export default function ConceptosAcumuladosPage() {
         size="small"
         stripedRows
         emptyMessage="Sin resultados para los filtros seleccionados"
-        rowClassName={row => row._total ? 'informe-fila-total' : ''}
+        rowClassName={row => (row._total ? 'informe-fila-total' : '')}
         footer={tableFooter}
       >
         <Column field="concepto" header="Concepto" style={{ width: '90px' }} />

@@ -14,7 +14,10 @@ import './liquidaciones.css';
 
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function RecibosPage() {
   const navigate = useNavigate();
@@ -27,12 +30,19 @@ export default function RecibosPage() {
   const [conceptosPorRecibo, setConceptosPorRecibo] = useState({});
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
 
-  function rowId(r) { return `${r.periodo}|${r.empleado}|${r.numero}`; }
+  function rowId(r) {
+    return `${r.periodo}|${r.empleado}|${r.numero}`;
+  }
 
   async function load(f = filtro) {
-    if (!f.periodo) { setRecibos([]); return; }
+    if (!f.periodo) {
+      setRecibos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getRecibos({ ...f, empresa: empresa?.id });
@@ -105,13 +115,29 @@ export default function RecibosPage() {
   }
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha_recibo ? new Date(row.fecha_recibo).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+  const fechaTemplate = row =>
+    row.fecha_recibo
+      ? new Date(row.fecha_recibo).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      : '—';
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-arrow-up-right-from-square" className="p-button-text p-button-sm" tooltip="Abrir recibo" tooltipOptions={{ position: 'top' }}
-        onClick={() => navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(row.periodo)}/${row.empleado}/${row.numero}`)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-arrow-up-right-from-square"
+        className="p-button-text p-button-sm"
+        tooltip="Abrir recibo"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() =>
+          navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(row.periodo)}/${row.empleado}/${row.numero}`)
+        }
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -119,7 +145,13 @@ export default function RecibosPage() {
     <div className="filtros-toolbar">
       <div className="form-field">
         <label>Período</label>
-        <PeriodoSelect value={filtro.periodo} onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))} empresa={empresa?.id} placeholder="" style={{ width: '220px' }} />
+        <PeriodoSelect
+          value={filtro.periodo}
+          onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+          empresa={empresa?.id}
+          placeholder=""
+          style={{ width: '220px' }}
+        />
       </div>
       <div className="form-field">
         <label>Legajo</label>
@@ -137,19 +169,32 @@ export default function RecibosPage() {
         <label>Grupo</label>
         <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
       </div>
-      <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => {
-        if (!filtro.periodo) { toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' }); return; }
-        load();
-      }} />
-      <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+      <Button
+        label="Buscar"
+        icon="fa-solid fa-magnifying-glass"
+        size="small"
+        onClick={() => {
+          if (!filtro.periodo) {
+            toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
+            return;
+          }
+          load();
+        }}
+      />
+      <Button
+        label="Limpiar"
+        icon="fa-solid fa-eraser"
+        size="small"
+        className="p-button-outlined"
+        onClick={limpiarFiltros}
+      />
     </div>
   );
 
   const hasPaginator = recibos.length > 15;
   const totalRegistros = <span className="total-registros">Total: {recibos.length} registros</span>;
-  const tableFooter = !hasPaginator && recibos.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && recibos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   return (
     <div className="page-liquidaciones">
@@ -158,7 +203,9 @@ export default function RecibosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-invoice-dollar" /> Listado de Recibos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-invoice-dollar" /> Listado de Recibos
+        </h2>
       </div>
 
       {tableHeader}
@@ -171,7 +218,9 @@ export default function RecibosPage() {
         rowsPerPageOptions={[15, 25, 50, 100]}
         paginatorRight={totalRegistros}
         footer={tableFooter}
-        emptyMessage={filtro.periodo ? 'No hay recibos para los filtros seleccionados' : 'Elegí un período para buscar recibos'}
+        emptyMessage={
+          filtro.periodo ? 'No hay recibos para los filtros seleccionados' : 'Elegí un período para buscar recibos'
+        }
         size="small"
         stripedRows
         removableSort
@@ -189,7 +238,12 @@ export default function RecibosPage() {
         <Column body={r => money(r.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
         <Column body={r => money(r.descuento)} header="Descuento" style={{ width: '110px' }} />
         <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

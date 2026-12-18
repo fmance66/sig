@@ -17,18 +17,22 @@ const EMPTY_FORM = { descripcion: '', orden: '' };
 export default function CondicionVentaPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [editId, setEditId]     = useState(null);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [editId, setEditId] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -36,7 +40,11 @@ export default function CondicionVentaPage() {
       const res = await api.getCondicionesVenta(empresa.id);
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de condiciones de venta' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de condiciones de venta',
+      });
     } finally {
       setLoading(false);
     }
@@ -105,10 +113,22 @@ export default function CondicionVentaPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -124,7 +144,13 @@ export default function CondicionVentaPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -136,7 +162,9 @@ export default function CondicionVentaPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-handshake" /> Condición de Venta</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-handshake" /> Condición de Venta
+        </h2>
       </div>
 
       <DataTable
@@ -148,7 +176,7 @@ export default function CondicionVentaPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay condiciones de venta registradas"
         size="small"
@@ -157,7 +185,12 @@ export default function CondicionVentaPage() {
       >
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -172,7 +205,9 @@ export default function CondicionVentaPage() {
       >
         <div className="form-grid">
           <div className="form-field form-field--full">
-            <label>Descripción <span className="required">*</span></label>
+            <label>
+              Descripción <span className="required">*</span>
+            </label>
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">

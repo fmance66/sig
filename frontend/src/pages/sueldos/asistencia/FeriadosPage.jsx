@@ -27,8 +27,12 @@ export default function FeriadosPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
-  useEffect(() => { setVisibleCount(feriados.length); }, [feriados]);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    setVisibleCount(feriados.length);
+  }, [feriados]);
 
   async function load() {
     setLoading(true);
@@ -104,12 +108,24 @@ export default function FeriadosPage() {
     });
   }
 
-  const fechaTemplate = row => row.id ? new Date(row.id).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.id ? new Date(row.id).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -122,13 +138,18 @@ export default function FeriadosPage() {
 
   const hasPaginator = feriados.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && feriados.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && feriados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -140,7 +161,9 @@ export default function FeriadosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-umbrella-beach" /> Feriados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-umbrella-beach" /> Feriados
+        </h2>
       </div>
 
       <DataTable
@@ -152,7 +175,7 @@ export default function FeriadosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay feriados registrados"
@@ -162,7 +185,12 @@ export default function FeriadosPage() {
       >
         <Column body={fechaTemplate} header="Feriado" sortField="id" sortable style={{ width: '140px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -177,9 +205,16 @@ export default function FeriadosPage() {
       >
         <div className="form-grid">
           <div className="form-field">
-            <label>Fecha <span className="required">*</span></label>
-            <Calendar value={form.fecha} onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-              dateFormat="dd/mm/yy" showIcon disabled={editMode} />
+            <label>
+              Fecha <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha}
+              onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+              disabled={editMode}
+            />
           </div>
           <div className="form-field form-field--full">
             <label>Descripción</label>

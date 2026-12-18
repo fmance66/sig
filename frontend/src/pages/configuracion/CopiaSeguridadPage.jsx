@@ -86,19 +86,26 @@ export default function CopiaSeguridadPage() {
       <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-database" /> Copia de Seguridad</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-database" /> Copia de Seguridad
+        </h2>
       </div>
 
       <div className="backup-card">
-        <h3 className="backup-card-title"><i className="fa-solid fa-download" /> Generar copia de seguridad</h3>
+        <h3 className="backup-card-title">
+          <i className="fa-solid fa-download" /> Generar copia de seguridad
+        </h3>
         <p className="backup-card-desc">Descarga un archivo .sql con el contenido completo de la base de datos.</p>
         <Button label="Generar y descargar" icon="fa-solid fa-download" onClick={handleGenerar} loading={generando} />
       </div>
 
       <div className="backup-card backup-card--danger">
-        <h3 className="backup-card-title"><i className="fa-solid fa-upload" /> Restaurar copia de seguridad</h3>
+        <h3 className="backup-card-title">
+          <i className="fa-solid fa-upload" /> Restaurar copia de seguridad
+        </h3>
         <p className="backup-card-desc">
-          <i className="fa-solid fa-triangle-exclamation warning-icon" /> Reemplaza todos los datos actuales de la base por los del archivo elegido. Esta acción no se puede deshacer.
+          <i className="fa-solid fa-triangle-exclamation warning-icon" /> Reemplaza todos los datos actuales de la base
+          por los del archivo elegido. Esta acción no se puede deshacer.
         </p>
 
         <div className="backup-restaurar-file">
@@ -117,7 +124,9 @@ export default function CopiaSeguridadPage() {
           <>
             <div className="form-field form-field--checkbox">
               <Checkbox inputId="confirmaRestauracion" checked={confirmado} onChange={e => setConfirmado(e.checked)} />
-              <label htmlFor="confirmaRestauracion">Entiendo que esta acción reemplaza todos los datos actuales de la base</label>
+              <label htmlFor="confirmaRestauracion">
+                Entiendo que esta acción reemplaza todos los datos actuales de la base
+              </label>
             </div>
             <Button
               label="Restaurar"
@@ -132,12 +141,18 @@ export default function CopiaSeguridadPage() {
       </div>
 
       <div className="backup-card backup-card--disabled">
-        <h3 className="backup-card-title"><i className="fa-solid fa-cloud-arrow-up" /> Copia de seguridad en la nube <span className="backup-badge">En desarrollo</span></h3>
+        <h3 className="backup-card-title">
+          <i className="fa-solid fa-cloud-arrow-up" /> Copia de seguridad en la nube{' '}
+          <span className="backup-badge">En desarrollo</span>
+        </h3>
         <p className="backup-card-desc">Copia automática a un almacenamiento externo. A definir el proveedor.</p>
       </div>
 
       <div className="backup-card backup-card--disabled">
-        <h3 className="backup-card-title"><i className="fa-solid fa-clock" /> Programar copia de seguridad <span className="backup-badge">En desarrollo</span></h3>
+        <h3 className="backup-card-title">
+          <i className="fa-solid fa-clock" /> Programar copia de seguridad{' '}
+          <span className="backup-badge">En desarrollo</span>
+        </h3>
         <p className="backup-card-desc">Copias periódicas automáticas (diarias/semanales) sin intervención manual.</p>
       </div>
     </div>

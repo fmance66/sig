@@ -28,10 +28,15 @@ export default function RecibosAutomaticosPage() {
   const [conceptosIndividuales, setConceptosIndividuales] = useState(true);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) buscar(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) buscar();
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
-    if (!periodo) { setEmpleados([]); return; }
+    if (!periodo) {
+      setEmpleados([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getEmpleadosCandidatos({ ...f, empresa: empresa?.id });
@@ -67,11 +72,16 @@ export default function RecibosAutomaticosPage() {
     setGenerando(true);
     try {
       const res = await api.generarRecibosAutomaticos({
-        periodo, empresa: empresa?.id, empleados: seleccionados.map(e => e.id), conceptosIndividuales, saldoCero,
+        periodo,
+        empresa: empresa?.id,
+        empleados: seleccionados.map(e => e.id),
+        conceptosIndividuales,
+        saldoCero,
       });
       const r = res.data.resultado;
       toast.current.show({
-        severity: 'success', summary: 'Recibos generados',
+        severity: 'success',
+        summary: 'Recibos generados',
         detail: `Creados: ${r.creados} · Actualizados: ${r.actualizados} · Omitidos: ${r.omitidos} · Errores: ${r.errores.length}`,
         life: 6000,
       });
@@ -89,13 +99,22 @@ export default function RecibosAutomaticosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-bolt" /> Crear Recibos de Forma Automática</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-bolt" /> Crear Recibos de Forma Automática
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Período <span className="required">*</span></label>
-          <PeriodoSelect value={periodo} onChange={e => setPeriodo(e.value)} empresa={empresa?.id} style={{ width: '280px' }} />
+          <label>
+            Período <span className="required">*</span>
+          </label>
+          <PeriodoSelect
+            value={periodo}
+            onChange={e => setPeriodo(e.value)}
+            empresa={empresa?.id}
+            style={{ width: '280px' }}
+          />
         </div>
         <div className="form-field">
           <label>Legajo</label>
@@ -117,11 +136,26 @@ export default function RecibosAutomaticosPage() {
           <label>Provincia</label>
           <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => {
-          if (!periodo) { toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' }); return; }
-          buscar();
-        }} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => {
+            if (!periodo) {
+              toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
+              return;
+            }
+            buscar();
+          }}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <div className="candidatos-actions">
@@ -135,7 +169,14 @@ export default function RecibosAutomaticosPage() {
             <label style={{ marginLeft: '0.4rem' }}>Conceptos Individuales</label>
           </div>
         </div>
-        <Button label={`Generar (${seleccionados.length})`} icon="fa-solid fa-bolt" size="small" onClick={handleGenerar} loading={generando} disabled={!seleccionados.length} />
+        <Button
+          label={`Generar (${seleccionados.length})`}
+          icon="fa-solid fa-bolt"
+          size="small"
+          onClick={handleGenerar}
+          loading={generando}
+          disabled={!seleccionados.length}
+        />
       </div>
 
       <DataTable
@@ -150,13 +191,22 @@ export default function RecibosAutomaticosPage() {
         paginator={empleados.length > 15}
         rows={15}
         paginatorRight={<span className="total-registros">Total: {empleados.length} registros</span>}
-        footer={empleados.length > 0 && empleados.length <= 15
-          ? <div className="table-footer-right"><span className="total-registros">Total: {empleados.length} registros</span></div>
-          : null}
+        footer={
+          empleados.length > 0 && empleados.length <= 15 ? (
+            <div className="table-footer-right">
+              <span className="total-registros">Total: {empleados.length} registros</span>
+            </div>
+          ) : null
+        }
       >
         <Column selectionMode="multiple" style={{ width: '3rem' }} />
         <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
-        <Column body={e => `${e.apellido ?? ''}${e.apellido && e.nombre ? ', ' : ''}${e.nombre ?? ''}`} header="Apellido y Nombre" sortable sortField="apellido" />
+        <Column
+          body={e => `${e.apellido ?? ''}${e.apellido && e.nombre ? ', ' : ''}${e.nombre ?? ''}`}
+          header="Apellido y Nombre"
+          sortable
+          sortField="apellido"
+        />
         <Column field="grupo" header="Grupo" style={{ width: '110px' }} />
         <Column field="tarea" header="Tarea" />
         <Column field="lugar_trabajo" header="Lugar" />

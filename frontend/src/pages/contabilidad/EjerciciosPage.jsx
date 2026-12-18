@@ -31,25 +31,36 @@ const ORDENAMIENTO_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  id: '', descripcion: '', fecha_desde: null, fecha_hasta: null,
-  estado: 'ABIERTO', codificacion: 'JERARQUIA', ordenamiento: 'MOVIMIENTO',
-  leyenda_asiento: true, leyenda_cuenta: false, secuencia: '',
+  id: '',
+  descripcion: '',
+  fecha_desde: null,
+  fecha_hasta: null,
+  estado: 'ABIERTO',
+  codificacion: 'JERARQUIA',
+  ordenamiento: 'MOVIMIENTO',
+  leyenda_asiento: true,
+  leyenda_cuenta: false,
+  secuencia: '',
 };
 
 export default function EjerciciosPage() {
   const { empresa } = useEmpresa();
   const [ejercicios, setEjercicios] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(ejercicios.length); }, [ejercicios]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(ejercicios.length);
+  }, [ejercicios]);
 
   async function load() {
     setLoading(true);
@@ -154,17 +165,34 @@ export default function EjerciciosPage() {
     });
   }
 
-  const estadoTemplate = (row) => {
+  const estadoTemplate = row => {
     const icon = row.estado === 'CERRADO' ? 'fa-lock' : 'fa-lock-open';
-    return <span><i className={`fa-solid ${icon}`} style={{ marginRight: '0.4rem' }} />{row.estado}</span>;
+    return (
+      <span>
+        <i className={`fa-solid ${icon}`} style={{ marginRight: '0.4rem' }} />
+        {row.estado}
+      </span>
+    );
   };
 
-  const fechaTemplate = (row, field) => row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = (row, field) => (row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -180,7 +208,13 @@ export default function EjerciciosPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -192,7 +226,9 @@ export default function EjerciciosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-table-cells" /> Ejercicios</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-table-cells" /> Ejercicios
+        </h2>
       </div>
 
       <DataTable
@@ -204,7 +240,7 @@ export default function EjerciciosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay ejercicios registrados"
         size="small"
@@ -213,10 +249,15 @@ export default function EjerciciosPage() {
       >
         <Column field="id" header="Ejercicio" sortable style={{ width: '120px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        <Column body={(row) => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
-        <Column body={(row) => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
+        <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
+        <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
         <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -232,7 +273,9 @@ export default function EjerciciosPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Ejercicio <span className="required">*</span></label>
+              <label>
+                Ejercicio <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
@@ -241,16 +284,34 @@ export default function EjerciciosPage() {
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">
-            <label>Fecha Desde <span className="required">*</span></label>
-            <Calendar value={form.fecha_desde} onChange={e => handleFieldChange('fecha_desde', e.value)} dateFormat="dd/mm/yy" showIcon />
+            <label>
+              Fecha Desde <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha_desde}
+              onChange={e => handleFieldChange('fecha_desde', e.value)}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
-            <label>Fecha Hasta <span className="required">*</span></label>
-            <Calendar value={form.fecha_hasta} onChange={e => handleFieldChange('fecha_hasta', e.value)} dateFormat="dd/mm/yy" showIcon />
+            <label>
+              Fecha Hasta <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha_hasta}
+              onChange={e => handleFieldChange('fecha_hasta', e.value)}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
             <label>Estado</label>
-            <Dropdown value={form.estado} options={ESTADO_OPTIONS} onChange={e => handleFieldChange('estado', e.value)} />
+            <Dropdown
+              value={form.estado}
+              options={ESTADO_OPTIONS}
+              onChange={e => handleFieldChange('estado', e.value)}
+            />
           </div>
           <div className="form-field">
             <label>Secuencia</label>
@@ -258,21 +319,35 @@ export default function EjerciciosPage() {
           </div>
           <div className="form-field">
             <label>Codificación</label>
-            <Dropdown value={form.codificacion} options={CODIFICACION_OPTIONS} onChange={e => handleFieldChange('codificacion', e.value)} />
+            <Dropdown
+              value={form.codificacion}
+              options={CODIFICACION_OPTIONS}
+              onChange={e => handleFieldChange('codificacion', e.value)}
+            />
           </div>
           <div className="form-field">
             <label>Ordenamiento</label>
-            <Dropdown value={form.ordenamiento} options={ORDENAMIENTO_OPTIONS} onChange={e => handleFieldChange('ordenamiento', e.value)} />
+            <Dropdown
+              value={form.ordenamiento}
+              options={ORDENAMIENTO_OPTIONS}
+              onChange={e => handleFieldChange('ordenamiento', e.value)}
+            />
           </div>
           <div className="form-field form-field--checkbox">
             <label className="checkbox-label">
-              <Checkbox checked={!!form.leyenda_asiento} onChange={e => handleFieldChange('leyenda_asiento', e.checked)} />
+              <Checkbox
+                checked={!!form.leyenda_asiento}
+                onChange={e => handleFieldChange('leyenda_asiento', e.checked)}
+              />
               Leyenda por asiento
             </label>
           </div>
           <div className="form-field form-field--checkbox">
             <label className="checkbox-label">
-              <Checkbox checked={!!form.leyenda_cuenta} onChange={e => handleFieldChange('leyenda_cuenta', e.checked)} />
+              <Checkbox
+                checked={!!form.leyenda_cuenta}
+                onChange={e => handleFieldChange('leyenda_cuenta', e.checked)}
+              />
               Leyenda por cuenta
             </label>
           </div>

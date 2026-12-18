@@ -8,18 +8,26 @@ import { Checkbox } from 'primereact/checkbox';
 import * as api from '../../api/sucursales';
 
 const EMPTY = {
-  sucursal: '', nombre_fantasia: '', direccion: '', localidad: '',
-  provincia: '', cpa: '', codigo_zona: '', telefono: '', email: '',
-  login: false, orden: '',
+  sucursal: '',
+  nombre_fantasia: '',
+  direccion: '',
+  localidad: '',
+  provincia: '',
+  cpa: '',
+  codigo_zona: '',
+  telefono: '',
+  email: '',
+  login: false,
+  orden: '',
 };
 
 export default function SucursalesTab({ empresaId, toast }) {
   const [sucursales, setSucursales] = useState([]);
-  const [loading, setLoading]       = useState(false);
-  const [showForm, setShowForm]     = useState(false);
-  const [editingId, setEditingId]   = useState(null);
-  const [form, setForm]             = useState(EMPTY);
-  const [saving, setSaving]         = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (empresaId) load();
@@ -45,17 +53,17 @@ export default function SucursalesTab({ empresaId, toast }) {
 
   function openEdit(row) {
     setForm({
-      sucursal:       row.sucursal       ?? '',
-      nombre_fantasia:row.nombre_fantasia?? '',
-      direccion:      row.direccion      ?? '',
-      localidad:      row.localidad      ?? '',
-      provincia:      row.provincia      ?? '',
-      cpa:            row.cpa            ?? '',
-      codigo_zona:    row.codigo_zona    ?? '',
-      telefono:       row.telefono       ?? '',
-      email:          row.email          ?? '',
-      login:          row.login          ?? false,
-      orden:          row.orden          ?? '',
+      sucursal: row.sucursal ?? '',
+      nombre_fantasia: row.nombre_fantasia ?? '',
+      direccion: row.direccion ?? '',
+      localidad: row.localidad ?? '',
+      provincia: row.provincia ?? '',
+      cpa: row.cpa ?? '',
+      codigo_zona: row.codigo_zona ?? '',
+      telefono: row.telefono ?? '',
+      email: row.email ?? '',
+      login: row.login ?? false,
+      orden: row.orden ?? '',
     });
     setEditingId(row.id);
     setShowForm(true);
@@ -121,10 +129,22 @@ export default function SucursalesTab({ empresaId, toast }) {
     );
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen"   className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -176,21 +196,34 @@ export default function SucursalesTab({ empresaId, toast }) {
               <InputText name="orden" value={form.orden} onChange={handleChange} type="number" />
             </div>
             <div className="form-field form-field--checkbox">
-              <Checkbox inputId="login" checked={form.login} onChange={e => setForm(prev => ({ ...prev, login: e.checked }))} />
+              <Checkbox
+                inputId="login"
+                checked={form.login}
+                onChange={e => setForm(prev => ({ ...prev, login: e.checked }))}
+              />
               <label htmlFor="login">Login</label>
             </div>
           </div>
           <div className="sucursal-form-actions">
-            <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
-            <Button label={editingId ? 'Guardar' : 'Agregar'} icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
+            <Button
+              label="Cancelar"
+              icon="fa-solid fa-xmark"
+              className="p-button-text"
+              onClick={cancelForm}
+              disabled={saving}
+            />
+            <Button
+              label={editingId ? 'Guardar' : 'Agregar'}
+              icon="fa-solid fa-check"
+              onClick={handleSave}
+              loading={saving}
+            />
           </div>
         </div>
       )}
 
       <div className="sucursales-table-header">
-        {!showForm && (
-          <Button label="Nueva sucursal" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-        )}
+        {!showForm && <Button label="Nueva sucursal" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
       </div>
 
       <DataTable
@@ -200,12 +233,17 @@ export default function SucursalesTab({ empresaId, toast }) {
         size="small"
         stripedRows
       >
-        <Column field="sucursal"        header="Sucursal"          sortable />
+        <Column field="sucursal" header="Sucursal" sortable />
         <Column field="nombre_fantasia" header="Nombre de Fantasía" sortable />
-        <Column field="localidad"       header="Localidad"          sortable style={{ width: '130px' }} />
-        <Column field="provincia"       header="Provincia"          sortable style={{ width: '120px' }} />
-        <Column field="telefono"        header="Teléfono"           style={{ width: '110px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column field="localidad" header="Localidad" sortable style={{ width: '130px' }} />
+        <Column field="provincia" header="Provincia" sortable style={{ width: '120px' }} />
+        <Column field="telefono" header="Teléfono" style={{ width: '110px' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

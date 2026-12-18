@@ -15,7 +15,10 @@ import BotonVolver from '../../components/BotonVolver';
 import ComprobanteDialog from './ComprobanteDialog';
 import './iva.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { periodo: null, persona: null, provincia: '', rubro: '', condicionVenta: null };
 
 // Compartido por "Comprobante de Compra" (modulo COMPRA) y
@@ -39,26 +42,46 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   useEffect(() => {
     if (!empresa) return;
-    periodosApi.getPeriodos(empresa.id).then(res => setPeriodos(res.data.resultado)).catch(() => setPeriodos([]));
-    personasApi.getPersonas(modulo, empresa.id).then(res => setPersonas(res.data.resultado)).catch(() => setPersonas([]));
-    condicionesVentaApi.getCondicionesVenta(empresa.id).then(res => setCondicionesVenta(res.data.resultado)).catch(() => setCondicionesVenta([]));
+    periodosApi
+      .getPeriodos(empresa.id)
+      .then(res => setPeriodos(res.data.resultado))
+      .catch(() => setPeriodos([]));
+    personasApi
+      .getPersonas(modulo, empresa.id)
+      .then(res => setPersonas(res.data.resultado))
+      .catch(() => setPersonas([]));
+    condicionesVentaApi
+      .getCondicionesVenta(empresa.id)
+      .then(res => setCondicionesVenta(res.data.resultado))
+      .catch(() => setCondicionesVenta([]));
     buscar(EMPTY_FILTRO);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empresa?.id, modulo]);
 
-  useEffect(() => { setVisibleCount(comprobantes.length); }, [comprobantes]);
+  useEffect(() => {
+    setVisibleCount(comprobantes.length);
+  }, [comprobantes]);
 
   async function buscar(f = filtro) {
     if (!empresa) return;
     setLoading(true);
     try {
       const res = await api.getComprobantes({
-        modulo, empresa: empresa.id, periodo: f.periodo, persona: f.persona,
-        provincia: f.provincia || undefined, rubro: f.rubro || undefined, condicionVenta: f.condicionVenta || undefined,
+        modulo,
+        empresa: empresa.id,
+        periodo: f.periodo,
+        persona: f.persona,
+        provincia: f.provincia || undefined,
+        rubro: f.rubro || undefined,
+        condicionVenta: f.condicionVenta || undefined,
       });
       setComprobantes(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: `No se pudo obtener el listado de ${etiquetaTitulo.toLowerCase()}` });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: `No se pudo obtener el listado de ${etiquetaTitulo.toLowerCase()}`,
+      });
     } finally {
       setLoading(false);
     }
@@ -84,13 +107,17 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
     buscar();
   }
 
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
   const comprobanteTemplate = row => `${row.letra ?? ''}${row.punto ? ' ' + row.punto : ''} - ${row.comprobante}`;
 
   const tableHeader = (
     <div className="table-toolbar my-2">
-      <BuscadorTabla value={globalFilter} onChange={setGlobalFilter} placeholder="Buscar por razón social o número..." />
+      <BuscadorTabla
+        value={globalFilter}
+        onChange={setGlobalFilter}
+        placeholder="Buscar por razón social o número..."
+      />
       <Button label={`Nuevo comprobante de ${etiqueta}`} icon="fa-solid fa-plus" size="small" onClick={openNew} />
     </div>
   );
@@ -108,17 +135,32 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-invoice-dollar" /> {etiquetaTitulo}</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-invoice-dollar" /> {etiquetaTitulo}
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Período</label>
-          <Dropdown value={filtro.periodo} options={periodoOptions} onChange={e => setFiltro(p => ({ ...p, periodo: e.value }))} showClear style={{ width: '150px' }} />
+          <Dropdown
+            value={filtro.periodo}
+            options={periodoOptions}
+            onChange={e => setFiltro(p => ({ ...p, periodo: e.value }))}
+            showClear
+            style={{ width: '150px' }}
+          />
         </div>
         <div className="form-field">
           <label>Persona</label>
-          <Dropdown value={filtro.persona} options={personaOptions} onChange={e => setFiltro(p => ({ ...p, persona: e.value }))} filter showClear style={{ width: '220px' }} />
+          <Dropdown
+            value={filtro.persona}
+            options={personaOptions}
+            onChange={e => setFiltro(p => ({ ...p, persona: e.value }))}
+            filter
+            showClear
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Provincia</label>
@@ -130,10 +172,28 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         </div>
         <div className="form-field">
           <label>Condición</label>
-          <Dropdown value={filtro.condicionVenta} options={condicionVentaOptions} onChange={e => setFiltro(p => ({ ...p, condicionVenta: e.value }))} showClear style={{ width: '180px' }} />
+          <Dropdown
+            value={filtro.condicionVenta}
+            options={condicionVentaOptions}
+            onChange={e => setFiltro(p => ({ ...p, condicionVenta: e.value }))}
+            showClear
+            style={{ width: '180px' }}
+          />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => buscar()} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => buscar()}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <DataTable
@@ -147,7 +207,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['razon_social', 'comprobante']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaTitulo.toLowerCase()} para los filtros seleccionados`}
         onRowClick={e => openEdit(e.data)}
@@ -155,7 +215,12 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         className="comprobantes-tabla"
       >
         <Column field="razon_social" header="Razón Social" sortable />
-        <Column field="tipo_descripcion" header="Tipo" body={row => row.tipo_descripcion ?? row.tipo} style={{ width: '160px' }} />
+        <Column
+          field="tipo_descripcion"
+          header="Tipo"
+          body={row => row.tipo_descripcion ?? row.tipo}
+          style={{ width: '160px' }}
+        />
         <Column body={comprobanteTemplate} header="Comprobante" style={{ width: '140px' }} />
         <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
         <Column body={r => money(r.neto)} header="Neto" style={{ width: '120px' }} />

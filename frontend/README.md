@@ -20,10 +20,10 @@ Abre `http://localhost:3000`.
 
 ## Scripts
 
-| Comando | Descripción |
-|---------|-------------|
-| `npm run dev` | Servidor de desarrollo con HMR |
-| `npm run build` | Build de producción en `dist/` |
+| Comando           | Descripción                     |
+| ----------------- | ------------------------------- |
+| `npm run dev`     | Servidor de desarrollo con HMR  |
+| `npm run build`   | Build de producción en `dist/`  |
 | `npm run preview` | Preview del build de producción |
 
 ## Proxy
@@ -33,14 +33,14 @@ El cliente axios en `src/api/client.js` apunta a `/api`, no a localhost directam
 
 ## Stack
 
-| Librería | Versión | Uso |
-|----------|---------|-----|
-| React | 18 | UI |
-| Vite | 6 | Bundler + dev server |
-| PrimeReact | 10 | Componentes UI |
-| PrimeFlex | 3 | Utilidades CSS |
-| PrimeIcons | 7 | Íconos |
-| axios | 1.7 | HTTP client |
+| Librería   | Versión | Uso                  |
+| ---------- | ------- | -------------------- |
+| React      | 18      | UI                   |
+| Vite       | 6       | Bundler + dev server |
+| PrimeReact | 10      | Componentes UI       |
+| PrimeFlex  | 3       | Utilidades CSS       |
+| PrimeIcons | 7       | Íconos               |
+| axios      | 1.7     | HTTP client          |
 
 ## Estructura
 

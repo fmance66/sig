@@ -28,27 +28,32 @@ function columnasDefinidas(tabla) {
 
 function emptyValores(columnas) {
   const v = {};
-  columnas.forEach(c => { v[c.field] = c.tipo === 'DATE' ? null : ''; });
+  columnas.forEach(c => {
+    v[c.field] = c.tipo === 'DATE' ? null : '';
+  });
   return v;
 }
 
 export default function TablasPage() {
-  const [tablas, setTablas]         = useState([]);
-  const [tablaId, setTablaId]       = useState(null);
-  const [filas, setFilas]           = useState([]);
-  const [loading, setLoading]       = useState(false);
-  const [showForm, setShowForm]     = useState(false);
-  const [valores, setValores]       = useState({});
-  const [saving, setSaving]         = useState(false);
+  const [tablas, setTablas] = useState([]);
+  const [tablaId, setTablaId] = useState(null);
+  const [filas, setFilas] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [valores, setValores] = useState({});
+  const [saving, setSaving] = useState(false);
   const toast = useRef(null);
 
   const tablaSeleccionada = tablas.find(t => t.id === tablaId) ?? null;
   const columnas = columnasDefinidas(tablaSeleccionada);
 
   useEffect(() => {
-    api.getTiposTabla()
+    api
+      .getTiposTabla()
       .then(res => setTablas(res.data.resultado))
-      .catch(() => toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los tipos de tabla' }));
+      .catch(() =>
+        toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los tipos de tabla' }),
+      );
   }, []);
 
   useEffect(() => {
@@ -85,7 +90,7 @@ export default function TablasPage() {
       const payload = {};
       columnas.forEach(c => {
         const v = valores[c.field];
-        payload[c.field] = c.tipo === 'DATE' ? toIsoDate(v) : (v === '' ? null : v);
+        payload[c.field] = c.tipo === 'DATE' ? toIsoDate(v) : v === '' ? null : v;
       });
       await api.createFila(tablaId, payload);
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Fila agregada' });
@@ -119,9 +124,15 @@ export default function TablasPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -132,7 +143,9 @@ export default function TablasPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-table" /> Tablas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-table" /> Tablas
+        </h2>
       </div>
 
       <div className="form-grid" style={{ marginBottom: '1rem' }}>
@@ -168,7 +181,12 @@ export default function TablasPage() {
                   <div key={c.field} className="form-field">
                     <label>{c.nombre}</label>
                     {c.tipo === 'DATE' ? (
-                      <Calendar value={valores[c.field]} onChange={e => setValores(p => ({ ...p, [c.field]: e.value }))} dateFormat="dd/mm/yy" showIcon />
+                      <Calendar
+                        value={valores[c.field]}
+                        onChange={e => setValores(p => ({ ...p, [c.field]: e.value }))}
+                        dateFormat="dd/mm/yy"
+                        showIcon
+                      />
                     ) : (
                       <InputText
                         value={valores[c.field] ?? ''}
@@ -180,24 +198,39 @@ export default function TablasPage() {
                 ))}
               </div>
               <div className="sub-form-actions">
-                <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
+                <Button
+                  label="Cancelar"
+                  icon="fa-solid fa-xmark"
+                  className="p-button-text"
+                  onClick={cancelForm}
+                  disabled={saving}
+                />
                 <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
               </div>
             </div>
           )}
 
           <div className="sub-tab-header">
-            {!showForm && (
-              <Button label="Nueva fila" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-            )}
+            {!showForm && <Button label="Nueva fila" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
           </div>
 
-          <DataTable value={filas} loading={loading} emptyMessage="Esta tabla no tiene filas cargadas" size="small" stripedRows>
+          <DataTable
+            value={filas}
+            loading={loading}
+            emptyMessage="Esta tabla no tiene filas cargadas"
+            size="small"
+            stripedRows
+          >
             <Column field="fila" header="Fila" style={{ width: '70px' }} />
             {columnas.map(c => (
               <Column key={c.field} field={c.field} header={c.nombre} />
             ))}
-            <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+            <Column
+              body={accionesTemplate}
+              header="Acciones"
+              alignHeader="center"
+              style={{ width: '80px', textAlign: 'center' }}
+            />
           </DataTable>
         </>
       )}

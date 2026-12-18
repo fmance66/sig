@@ -12,10 +12,28 @@ import * as condicionesVentaApi from '../../api/ivaCondicionesVenta';
 import * as monedasApi from '../../api/monedas';
 
 const EMPTY_FORM = {
-  id: '', razon_social: '', nombre_comercial: '', tipo_documento: '', numero_documento: '',
-  condicion_iva: '', numero_ib: '', grupo: '', direccion: '', localidad: '', provincia: '',
-  pais: '', cpa: '', orden: '', observaciones: '',
-  tipo: null, letra: '', punto: null, modelo: null, moneda: null, rubro: '', condicion_venta: null,
+  id: '',
+  razon_social: '',
+  nombre_comercial: '',
+  tipo_documento: '',
+  numero_documento: '',
+  condicion_iva: '',
+  numero_ib: '',
+  grupo: '',
+  direccion: '',
+  localidad: '',
+  provincia: '',
+  pais: '',
+  cpa: '',
+  orden: '',
+  observaciones: '',
+  tipo: null,
+  letra: '',
+  punto: null,
+  modelo: null,
+  moneda: null,
+  rubro: '',
+  condicion_venta: null,
 };
 
 // Modal compartido por Proveedor (modulo COMPRA) y Cliente (modulo VENTA) —
@@ -63,12 +81,27 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
       setForm(EMPTY_FORM);
     }
     if (empresa) {
-      tiposComprobanteApi.getTiposComprobante(empresa).then(res => setTiposComprobante(res.data.resultado)).catch(() => setTiposComprobante([]));
-      puntosVentaApi.getPuntosVenta(empresa).then(res => setPuntosVenta(res.data.resultado)).catch(() => setPuntosVenta([]));
-      modelosApi.getModelosComprobante(empresa).then(res => setModelos(res.data.resultado)).catch(() => setModelos([]));
-      condicionesVentaApi.getCondicionesVenta(empresa).then(res => setCondicionesVenta(res.data.resultado)).catch(() => setCondicionesVenta([]));
+      tiposComprobanteApi
+        .getTiposComprobante(empresa)
+        .then(res => setTiposComprobante(res.data.resultado))
+        .catch(() => setTiposComprobante([]));
+      puntosVentaApi
+        .getPuntosVenta(empresa)
+        .then(res => setPuntosVenta(res.data.resultado))
+        .catch(() => setPuntosVenta([]));
+      modelosApi
+        .getModelosComprobante(empresa)
+        .then(res => setModelos(res.data.resultado))
+        .catch(() => setModelos([]));
+      condicionesVentaApi
+        .getCondicionesVenta(empresa)
+        .then(res => setCondicionesVenta(res.data.resultado))
+        .catch(() => setCondicionesVenta([]));
     }
-    monedasApi.getMonedas().then(res => setMonedas(res.data.resultado)).catch(() => setMonedas([]));
+    monedasApi
+      .getMonedas()
+      .then(res => setMonedas(res.data.resultado))
+      .catch(() => setMonedas([]));
   }, [visible, persona, empresa]);
 
   function handleChange(e) {
@@ -137,12 +170,16 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
       <div className="form-grid">
         {!editMode && (
           <div className="form-field">
-            <label>Código <span className="required">*</span></label>
+            <label>
+              Código <span className="required">*</span>
+            </label>
             <InputText name="id" value={form.id} onChange={handleChange} />
           </div>
         )}
         <div className="form-field form-field--full">
-          <label>Razón Social <span className="required">*</span></label>
+          <label>
+            Razón Social <span className="required">*</span>
+          </label>
           <InputText name="razon_social" value={form.razon_social} onChange={handleChange} />
         </div>
         <div className="form-field">
@@ -155,7 +192,12 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
         </div>
         <div className="form-field">
           <label>Tipo Documento</label>
-          <InputText name="tipo_documento" value={form.tipo_documento} onChange={handleChange} placeholder="CUIT / DNI / CUIL" />
+          <InputText
+            name="tipo_documento"
+            value={form.tipo_documento}
+            onChange={handleChange}
+            placeholder="CUIT / DNI / CUIL"
+          />
         </div>
         <div className="form-field">
           <label>Número Documento</label>
@@ -163,7 +205,12 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
         </div>
         <div className="form-field">
           <label>Condición IVA</label>
-          <InputText name="condicion_iva" value={form.condicion_iva} onChange={handleChange} placeholder="Responsable Inscripto, Monotributo..." />
+          <InputText
+            name="condicion_iva"
+            value={form.condicion_iva}
+            onChange={handleChange}
+            placeholder="Responsable Inscripto, Monotributo..."
+          />
         </div>
         <div className="form-field">
           <label>Número IB</label>
@@ -197,31 +244,68 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
         </div>
 
         <div className="form-field form-field--full" style={{ marginTop: '0.25rem' }}>
-          <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#374151', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.3rem' }}>
+          <label
+            style={{
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              color: '#374151',
+              borderBottom: '1px solid #e2e8f0',
+              paddingBottom: '0.3rem',
+            }}
+          >
             Valores por defecto para nuevos comprobantes
           </label>
         </div>
         <div className="form-field">
           <label>Tipo</label>
-          <Dropdown value={form.tipo} options={tipoOptions} onChange={e => handleFieldChange('tipo', e.value)} filter showClear />
+          <Dropdown
+            value={form.tipo}
+            options={tipoOptions}
+            onChange={e => handleFieldChange('tipo', e.value)}
+            filter
+            showClear
+          />
         </div>
         <div className="form-row-12">
           <div className="form-field" style={{ gridColumn: 'span 4' }}>
             <label>Letra</label>
-            <InputText name="letra" value={form.letra} maxLength={1} onChange={e => handleFieldChange('letra', e.target.value.toUpperCase())} />
+            <InputText
+              name="letra"
+              value={form.letra}
+              maxLength={1}
+              onChange={e => handleFieldChange('letra', e.target.value.toUpperCase())}
+            />
           </div>
           <div className="form-field" style={{ gridColumn: 'span 8' }}>
             <label>Punto de Venta</label>
-            <Dropdown value={form.punto} options={puntoOptions} onChange={e => handleFieldChange('punto', e.value)} filter showClear />
+            <Dropdown
+              value={form.punto}
+              options={puntoOptions}
+              onChange={e => handleFieldChange('punto', e.value)}
+              filter
+              showClear
+            />
           </div>
         </div>
         <div className="form-field">
           <label>Modelo de Comprobante</label>
-          <Dropdown value={form.modelo} options={modeloOptions} onChange={e => handleFieldChange('modelo', e.value)} filter showClear />
+          <Dropdown
+            value={form.modelo}
+            options={modeloOptions}
+            onChange={e => handleFieldChange('modelo', e.value)}
+            filter
+            showClear
+          />
         </div>
         <div className="form-field">
           <label>Moneda</label>
-          <Dropdown value={form.moneda} options={monedaOptions} onChange={e => handleFieldChange('moneda', e.value)} filter showClear />
+          <Dropdown
+            value={form.moneda}
+            options={monedaOptions}
+            onChange={e => handleFieldChange('moneda', e.value)}
+            filter
+            showClear
+          />
         </div>
         <div className="form-field">
           <label>Rubro</label>
@@ -229,11 +313,23 @@ export default function PersonaDialog({ visible, onHide, onSaved, empresa, modul
         </div>
         <div className="form-field">
           <label>Condición de Venta</label>
-          <Dropdown value={form.condicion_venta} options={condicionVentaOptions} onChange={e => handleFieldChange('condicion_venta', e.value)} filter showClear />
+          <Dropdown
+            value={form.condicion_venta}
+            options={condicionVentaOptions}
+            onChange={e => handleFieldChange('condicion_venta', e.value)}
+            filter
+            showClear
+          />
         </div>
         <div className="form-field form-field--full">
           <label>Observaciones</label>
-          <InputTextarea name="observaciones" value={form.observaciones} onChange={handleChange} rows={3} autoResize={false} />
+          <InputTextarea
+            name="observaciones"
+            value={form.observaciones}
+            onChange={handleChange}
+            rows={3}
+            autoResize={false}
+          />
         </div>
       </div>
     </Dialog>

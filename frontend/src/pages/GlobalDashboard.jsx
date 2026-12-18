@@ -41,13 +41,32 @@ export default function GlobalDashboard() {
     );
   }
 
-  const { empresas, totales, empleadosPorEmpresa, masaSalarialPorEmpresa, cuentasPorEmpresa, comprobantesIvaPorEmpresa } = data;
+  const {
+    empresas,
+    totales,
+    empleadosPorEmpresa,
+    masaSalarialPorEmpresa,
+    cuentasPorEmpresa,
+    comprobantesIvaPorEmpresa,
+  } = data;
 
   const empleadosChart = {
     labels: empleadosPorEmpresa.map(e => e.razonSocial),
     datasets: [
-      { label: 'Activos', backgroundColor: COLOR_ACTIVOS, data: empleadosPorEmpresa.map(e => e.activos), borderRadius: 3, maxBarThickness: 16 },
-      { label: 'Inactivos', backgroundColor: COLOR_INACTIVOS, data: empleadosPorEmpresa.map(e => e.inactivos), borderRadius: 3, maxBarThickness: 16 },
+      {
+        label: 'Activos',
+        backgroundColor: COLOR_ACTIVOS,
+        data: empleadosPorEmpresa.map(e => e.activos),
+        borderRadius: 3,
+        maxBarThickness: 16,
+      },
+      {
+        label: 'Inactivos',
+        backgroundColor: COLOR_INACTIVOS,
+        data: empleadosPorEmpresa.map(e => e.inactivos),
+        borderRadius: 3,
+        maxBarThickness: 16,
+      },
     ],
   };
 
@@ -55,11 +74,18 @@ export default function GlobalDashboard() {
     indexAxis: 'y',
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' } },
+      legend: {
+        position: 'bottom',
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+      },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
     },
   };
@@ -72,7 +98,14 @@ export default function GlobalDashboard() {
 
   const masaSalarialChart = {
     labels: masaSalarialPorEmpresa.map(e => e.razonSocial),
-    datasets: [{ data: masaSalarialPorEmpresa.map(e => e.neto), backgroundColor: COLOR_ACTIVOS, borderRadius: 3, maxBarThickness: 16 }],
+    datasets: [
+      {
+        data: masaSalarialPorEmpresa.map(e => e.neto),
+        backgroundColor: COLOR_ACTIVOS,
+        borderRadius: 3,
+        maxBarThickness: 16,
+      },
+    ],
   };
 
   const masaSalarialOptions = {
@@ -83,7 +116,11 @@ export default function GlobalDashboard() {
       tooltip: { callbacks: { label: ctx => formatMonto(ctx.raw) } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { color: '#64748b', font: { size: 11 }, callback: v => formatMonto(v) }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { color: '#64748b', font: { size: 11 }, callback: v => formatMonto(v) },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
     },
   };
@@ -93,12 +130,26 @@ export default function GlobalDashboard() {
 
   const cuentasChart = {
     labels: cuentasPorEmpresa.map(e => e.razonSocial),
-    datasets: [{ data: cuentasPorEmpresa.map(e => e.cuentas), backgroundColor: COLOR_CUENTAS, borderRadius: 3, maxBarThickness: 16 }],
+    datasets: [
+      {
+        data: cuentasPorEmpresa.map(e => e.cuentas),
+        backgroundColor: COLOR_CUENTAS,
+        borderRadius: 3,
+        maxBarThickness: 16,
+      },
+    ],
   };
 
   const comprobantesIvaChart = {
     labels: comprobantesIvaPorEmpresa.map(e => e.razonSocial),
-    datasets: [{ data: comprobantesIvaPorEmpresa.map(e => e.comprobantes), backgroundColor: COLOR_COMPROBANTES_IVA, borderRadius: 3, maxBarThickness: 16 }],
+    datasets: [
+      {
+        data: comprobantesIvaPorEmpresa.map(e => e.comprobantes),
+        backgroundColor: COLOR_COMPROBANTES_IVA,
+        borderRadius: 3,
+        maxBarThickness: 16,
+      },
+    ],
   };
 
   const cuentasOptions = {
@@ -109,7 +160,11 @@ export default function GlobalDashboard() {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} cuenta${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
     },
   };
@@ -122,7 +177,11 @@ export default function GlobalDashboard() {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} comprobante${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
     },
   };

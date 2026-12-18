@@ -21,11 +21,22 @@ import PeriodoSelect from '../../../components/PeriodoSelect';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 
-const money = v => v === null || v === undefined ? '0,00' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '0,00'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const EMPTY_HEADER = {
-  periodo_recibo: '', fecha_recibo: null, fecha_pago: null, moneda: '', cotizacion: '',
-  proyecto: '', orden: '', mail: false, visible: true, observaciones: '',
+  periodo_recibo: '',
+  fecha_recibo: null,
+  fecha_pago: null,
+  moneda: '',
+  cotizacion: '',
+  proyecto: '',
+  orden: '',
+  mail: false,
+  visible: true,
+  observaciones: '',
 };
 
 const EMPTY_ADD = { concepto: null, unidad_manual: '', importe_manual: '' };
@@ -36,7 +47,8 @@ const COLUMNAS_CONTRIBUCIONES = ['CONTRIBUCION'];
 function numeroEditor(options) {
   return (
     <InputText
-      type="number" value={options.value ?? ''}
+      type="number"
+      value={options.value ?? ''}
       onChange={e => options.editorCallback(e.target.value)}
       onKeyDown={e => e.stopPropagation()}
     />
@@ -47,7 +59,18 @@ function numeroEditor(options) {
 // tanto por "Conceptos" (REMUNERATIVO/NO_REMUNERATIVO/DESCUENTO) como por
 // "Contribuciones" (CONTRIBUCION): mismas operaciones de backend, solo cambia
 // qué columnas de sld_concepto se ofrecen para agregar.
-function ConceptosTab({ rows, catalogo, columnas, mostrarColumna, periodo, empleado, numero, toast, onChanged, emptyMessage = 'No hay conceptos cargados' }) {
+function ConceptosTab({
+  rows,
+  catalogo,
+  columnas,
+  mostrarColumna,
+  periodo,
+  empleado,
+  numero,
+  toast,
+  onChanged,
+  emptyMessage = 'No hay conceptos cargados',
+}) {
   const [addForm, setAddForm] = useState(EMPTY_ADD);
   const [adding, setAdding] = useState(false);
 
@@ -116,13 +139,20 @@ function ConceptosTab({ rows, catalogo, columnas, mostrarColumna, periodo, emple
   const estadoTemplate = row => {
     if (row.error) return <i className="fa-solid fa-circle-xmark error-icon" title={row.message} />;
     if (row.warning) return <i className="fa-solid fa-triangle-exclamation warning-icon" title={row.message} />;
-    if (!row.condicion) return <i className="fa-solid fa-minus" style={{ color: '#9ca3af' }} title="No cumple la condición" />;
+    if (!row.condicion)
+      return <i className="fa-solid fa-minus" style={{ color: '#9ca3af' }} title="No cumple la condición" />;
     return <i className="fa-solid fa-circle-check ok-icon" />;
   };
 
   const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleEliminar(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleEliminar(row)}
+      />
     </div>
   );
 
@@ -131,19 +161,32 @@ function ConceptosTab({ rows, catalogo, columnas, mostrarColumna, periodo, emple
       <div className="concepto-add-form">
         <div className="form-field">
           <label>Concepto</label>
-          <Dropdown value={addForm.concepto} options={conceptoOptions} filter showClear
-            onChange={e => setAddForm(p => ({ ...p, concepto: e.value }))} placeholder="Seleccionar" style={{ width: '260px' }}
-            panelClassName="liquidaciones-dropdown-panel" />
+          <Dropdown
+            value={addForm.concepto}
+            options={conceptoOptions}
+            filter
+            showClear
+            onChange={e => setAddForm(p => ({ ...p, concepto: e.value }))}
+            placeholder="Seleccionar"
+            style={{ width: '260px' }}
+            panelClassName="liquidaciones-dropdown-panel"
+          />
         </div>
         <div className="form-field">
           <label>Unidad</label>
-          <InputText value={addForm.unidad_manual} type="number"
-            onChange={e => setAddForm(p => ({ ...p, unidad_manual: e.target.value }))} />
+          <InputText
+            value={addForm.unidad_manual}
+            type="number"
+            onChange={e => setAddForm(p => ({ ...p, unidad_manual: e.target.value }))}
+          />
         </div>
         <div className="form-field">
           <label>Importe</label>
-          <InputText value={addForm.importe_manual} type="number"
-            onChange={e => setAddForm(p => ({ ...p, importe_manual: e.target.value }))} />
+          <InputText
+            value={addForm.importe_manual}
+            type="number"
+            onChange={e => setAddForm(p => ({ ...p, importe_manual: e.target.value }))}
+          />
         </div>
         <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={handleAgregar} loading={adding} />
       </div>
@@ -151,8 +194,21 @@ function ConceptosTab({ rows, catalogo, columnas, mostrarColumna, periodo, emple
         <Column field="concepto" header="Código" style={{ width: '80px' }} />
         <Column field="concepto_desc" header="Concepto" />
         {mostrarColumna && <Column field="columna" header="Columna" style={{ width: '140px' }} />}
-        <Column field="unidad" header="Unidad" style={{ width: '90px' }} editor={numeroEditor} onCellEditComplete={handleEditComplete} />
-        <Column field="importe" body={c => money(c.importe)} header="Importe" style={{ width: '110px' }} editor={numeroEditor} onCellEditComplete={handleEditComplete} />
+        <Column
+          field="unidad"
+          header="Unidad"
+          style={{ width: '90px' }}
+          editor={numeroEditor}
+          onCellEditComplete={handleEditComplete}
+        />
+        <Column
+          field="importe"
+          body={c => money(c.importe)}
+          header="Importe"
+          style={{ width: '110px' }}
+          editor={numeroEditor}
+          onCellEditComplete={handleEditComplete}
+        />
         <Column body={estadoTemplate} header="" style={{ width: '50px', textAlign: 'center' }} />
         <Column body={accionesTemplate} header="" style={{ width: '60px', textAlign: 'center' }} />
       </DataTable>
@@ -206,16 +262,22 @@ export default function ReciboEmpleadoPage() {
     }
   }, [isNew, periodo, empleado, numero]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   useEffect(() => {
     if (!bundle) return;
-    getConceptos(bundle.recibo.empresa_id).then(res => setConceptosCatalogo(res.data.resultado)).catch(() => {});
+    getConceptos(bundle.recibo.empresa_id)
+      .then(res => setConceptosCatalogo(res.data.resultado))
+      .catch(() => {});
   }, [bundle]);
 
   useEffect(() => {
     if (!isNew) return;
-    getEmpleados(empresa?.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {});
+    getEmpleados(empresa?.id, 'activo')
+      .then(res => setEmpleados(res.data.resultado))
+      .catch(() => {});
   }, [isNew, empresa]);
 
   async function handleCrear() {
@@ -227,7 +289,9 @@ export default function ReciboEmpleadoPage() {
     try {
       const res = await api.createRecibo({ periodo: nuevoPeriodo, empleado: nuevoEmpleado });
       const r = res.data.resultado;
-      navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(r.periodo)}/${r.empleado}/${r.numero}`, { replace: true });
+      navigate(`/sueldos/liquidaciones/recibo/${encodeURIComponent(r.periodo)}/${r.empleado}/${r.numero}`, {
+        replace: true,
+      });
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'No se pudo crear el recibo';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -281,25 +345,57 @@ export default function ReciboEmpleadoPage() {
         <Toast ref={toast} />
         <div className="page-header-row">
           <BotonVolver />
-          <h2 className="page-title"><i className="fa-solid fa-file-invoice-dollar" /> Nuevo Recibo</h2>
+          <h2 className="page-title">
+            <i className="fa-solid fa-file-invoice-dollar" /> Nuevo Recibo
+          </h2>
         </div>
         <div className="form-grid recibo-header-form">
           <div className="form-field">
-            <label>Período <span className="required">*</span></label>
-            <PeriodoSelect value={nuevoPeriodo} onChange={e => setNuevoPeriodo(e.value)} empresa={empresa?.id} style={{ width: '320px' }} />
+            <label>
+              Período <span className="required">*</span>
+            </label>
+            <PeriodoSelect
+              value={nuevoPeriodo}
+              onChange={e => setNuevoPeriodo(e.value)}
+              empresa={empresa?.id}
+              style={{ width: '320px' }}
+            />
           </div>
           <div className="form-field">
-            <label>Empleado <span className="required">*</span></label>
-            <Dropdown value={nuevoEmpleado} options={empleadoOptions} onChange={e => setNuevoEmpleado(e.value)} filter showClear placeholder="Seleccionar empleado" style={{ width: '320px' }} panelClassName="liquidaciones-dropdown-panel" />
+            <label>
+              Empleado <span className="required">*</span>
+            </label>
+            <Dropdown
+              value={nuevoEmpleado}
+              options={empleadoOptions}
+              onChange={e => setNuevoEmpleado(e.value)}
+              filter
+              showClear
+              placeholder="Seleccionar empleado"
+              style={{ width: '320px' }}
+              panelClassName="liquidaciones-dropdown-panel"
+            />
           </div>
         </div>
-        <Button label="Crear recibo" icon="fa-solid fa-check" size="small" onClick={handleCrear} loading={creando} className="mt-2" />
+        <Button
+          label="Crear recibo"
+          icon="fa-solid fa-check"
+          size="small"
+          onClick={handleCrear}
+          loading={creando}
+          className="mt-2"
+        />
       </div>
     );
   }
 
   if (loadError && !bundle) {
-    return <div className="page-liquidaciones"><Toast ref={toast} /><p>No se pudo cargar el recibo.</p></div>;
+    return (
+      <div className="page-liquidaciones">
+        <Toast ref={toast} />
+        <p>No se pudo cargar el recibo.</p>
+      </div>
+    );
   }
 
   // Solo se muestra este placeholder en la carga inicial (sin bundle todavía).
@@ -307,10 +403,17 @@ export default function ReciboEmpleadoPage() {
   // concepto) mantienen la página actual mientras llega la respuesta, para no
   // perder la posición de scroll ni la pestaña activa en cada acción.
   if (!bundle) {
-    return <div className="page-liquidaciones"><Toast ref={toast} /><p>Cargando recibo...</p></div>;
+    return (
+      <div className="page-liquidaciones">
+        <Toast ref={toast} />
+        <p>Cargando recibo...</p>
+      </div>
+    );
   }
 
-  const conceptosPrincipales = bundle.conceptos.filter(c => ['REMUNERATIVO', 'NO_REMUNERATIVO', 'DESCUENTO'].includes(c.columna));
+  const conceptosPrincipales = bundle.conceptos.filter(c =>
+    ['REMUNERATIVO', 'NO_REMUNERATIVO', 'DESCUENTO'].includes(c.columna),
+  );
 
   return (
     <div className="page-liquidaciones">
@@ -321,7 +424,8 @@ export default function ReciboEmpleadoPage() {
         <BotonVolver />
         <h2 className="page-title">
           <i className="fa-solid fa-file-invoice-dollar" />
-          {bundle.recibo.apellido}, {bundle.recibo.nombre} — CCT {bundle.recibo.convenio || 's/convenio'} — {bundle.recibo.tarea}
+          {bundle.recibo.apellido}, {bundle.recibo.nombre} — CCT {bundle.recibo.convenio || 's/convenio'} —{' '}
+          {bundle.recibo.tarea}
         </h2>
       </div>
 
@@ -346,11 +450,21 @@ export default function ReciboEmpleadoPage() {
             </div>
             <div className="form-field">
               <label>Fecha del Recibo</label>
-              <Calendar value={header.fecha_recibo} onChange={e => setHeader(p => ({ ...p, fecha_recibo: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={header.fecha_recibo}
+                onChange={e => setHeader(p => ({ ...p, fecha_recibo: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>Fecha de Pago</label>
-              <Calendar value={header.fecha_pago} onChange={e => setHeader(p => ({ ...p, fecha_pago: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={header.fecha_pago}
+                onChange={e => setHeader(p => ({ ...p, fecha_pago: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-row-12">
               <div className="form-field" style={{ gridColumn: 'span 8' }}>
@@ -358,32 +472,60 @@ export default function ReciboEmpleadoPage() {
                 <InputText name="orden" value={header.orden} onChange={handleHeaderChange} type="number" />
               </div>
               <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                <Checkbox inputId="visible" checked={header.visible} onChange={e => setHeader(p => ({ ...p, visible: e.checked }))} />
+                <Checkbox
+                  inputId="visible"
+                  checked={header.visible}
+                  onChange={e => setHeader(p => ({ ...p, visible: e.checked }))}
+                />
                 <label htmlFor="visible">Visible</label>
               </div>
               <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-                <Checkbox inputId="mail" checked={header.mail} onChange={e => setHeader(p => ({ ...p, mail: e.checked }))} />
+                <Checkbox
+                  inputId="mail"
+                  checked={header.mail}
+                  onChange={e => setHeader(p => ({ ...p, mail: e.checked }))}
+                />
                 <label htmlFor="mail">Enviado por mail</label>
               </div>
             </div>
           </div>
           <div className="dialog-footer-btns" style={{ justifyContent: 'flex-start', gap: '0.6rem' }}>
             <Button label="Guardar" icon="fa-solid fa-check" size="small" onClick={handleGuardar} loading={saving} />
-            <Button label="Recalcular" icon="fa-solid fa-rotate" size="small" className="p-button-outlined" onClick={handleRecalcular} loading={recalculando} />
+            <Button
+              label="Recalcular"
+              icon="fa-solid fa-rotate"
+              size="small"
+              className="p-button-outlined"
+              onClick={handleRecalcular}
+              loading={recalculando}
+            />
           </div>
 
           <TabView className="conceptos-tabs mt-3" activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
             <TabPanel header="Conceptos">
               <ConceptosTab
-                rows={conceptosPrincipales} catalogo={conceptosCatalogo} columnas={COLUMNAS_CONCEPTOS} mostrarColumna
-                periodo={periodo} empleado={empleado} numero={numero} toast={toast} onChanged={load}
+                rows={conceptosPrincipales}
+                catalogo={conceptosCatalogo}
+                columnas={COLUMNAS_CONCEPTOS}
+                mostrarColumna
+                periodo={periodo}
+                empleado={empleado}
+                numero={numero}
+                toast={toast}
+                onChanged={load}
               />
             </TabPanel>
 
             <TabPanel header="Contribuciones">
               <ConceptosTab
-                rows={bundle.contribuciones} catalogo={conceptosCatalogo} columnas={COLUMNAS_CONTRIBUCIONES}
-                periodo={periodo} empleado={empleado} numero={numero} toast={toast} onChanged={load}
+                rows={bundle.contribuciones}
+                catalogo={conceptosCatalogo}
+                columnas={COLUMNAS_CONTRIBUCIONES}
+                periodo={periodo}
+                empleado={empleado}
+                numero={numero}
+                toast={toast}
+                onChanged={load}
                 emptyMessage="Sin contribuciones"
               />
             </TabPanel>
@@ -404,7 +546,13 @@ export default function ReciboEmpleadoPage() {
             <TabPanel header="Observaciones">
               <div className="form-grid">
                 <div className="form-field form-field--full">
-                  <InputTextarea name="observaciones" value={header.observaciones} onChange={handleHeaderChange} rows={10} autoResize={false} />
+                  <InputTextarea
+                    name="observaciones"
+                    value={header.observaciones}
+                    onChange={handleHeaderChange}
+                    rows={10}
+                    autoResize={false}
+                  />
                 </div>
               </div>
             </TabPanel>
@@ -412,13 +560,34 @@ export default function ReciboEmpleadoPage() {
         </div>
 
         <div className="recibo-totales">
-          <div className="total-row"><span>Total Remunerativo</span><span>{money(bundle.recibo.remunerativo)}</span></div>
-          <div className="total-row"><span>Total No Remunerativo</span><span>{money(bundle.recibo.no_remunerativo)}</span></div>
-          <div className="total-row total-row--main"><span>Sueldo Bruto</span><span>{money(bundle.recibo.sueldo_bruto)}</span></div>
-          <div className="total-row"><span>Total Descuento</span><span>{money(bundle.recibo.descuento)}</span></div>
-          <div className="total-row total-row--main"><span>Sueldo Neto</span><span>{money(bundle.recibo.sueldo_neto)}</span></div>
-          <div className="total-row"><span>Total Contribuciones</span><span>{money(bundle.recibo.contribucion)}</span></div>
-          <div className="total-row total-row--main"><span>Costo Laboral</span><span>{money(bundle.recibo.costo_laboral)}</span></div>
+          <div className="total-row">
+            <span>Total Remunerativo</span>
+            <span>{money(bundle.recibo.remunerativo)}</span>
+          </div>
+          <div className="total-row">
+            <span>Total No Remunerativo</span>
+            <span>{money(bundle.recibo.no_remunerativo)}</span>
+          </div>
+          <div className="total-row total-row--main">
+            <span>Sueldo Bruto</span>
+            <span>{money(bundle.recibo.sueldo_bruto)}</span>
+          </div>
+          <div className="total-row">
+            <span>Total Descuento</span>
+            <span>{money(bundle.recibo.descuento)}</span>
+          </div>
+          <div className="total-row total-row--main">
+            <span>Sueldo Neto</span>
+            <span>{money(bundle.recibo.sueldo_neto)}</span>
+          </div>
+          <div className="total-row">
+            <span>Total Contribuciones</span>
+            <span>{money(bundle.recibo.contribucion)}</span>
+          </div>
+          <div className="total-row total-row--main">
+            <span>Costo Laboral</span>
+            <span>{money(bundle.recibo.costo_laboral)}</span>
+          </div>
         </div>
       </div>
     </div>

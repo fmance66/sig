@@ -21,15 +21,19 @@ export default function ListadoPersonasPage({ modulo }) {
   const etiquetaPlural = modulo === 'VENTA' ? 'Clientes' : 'Proveedores';
   const icono = modulo === 'VENTA' ? 'fa-user-tie' : 'fa-truck-field';
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id, modulo]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id, modulo]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -37,7 +41,11 @@ export default function ListadoPersonasPage({ modulo }) {
       const res = await api.getPersonas(modulo, empresa.id);
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: `No se pudo cargar el listado de ${etiquetaPlural.toLowerCase()}` });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: `No se pudo cargar el listado de ${etiquetaPlural.toLowerCase()}`,
+      });
     } finally {
       setLoading(false);
     }
@@ -79,10 +87,22 @@ export default function ListadoPersonasPage({ modulo }) {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -103,7 +123,9 @@ export default function ListadoPersonasPage({ modulo }) {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className={`fa-solid ${icono}`} /> {etiquetaPlural}</h2>
+        <h2 className="page-title">
+          <i className={`fa-solid ${icono}`} /> {etiquetaPlural}
+        </h2>
       </div>
 
       <DataTable
@@ -115,7 +137,7 @@ export default function ListadoPersonasPage({ modulo }) {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['razon_social', 'nombre_comercial', 'numero_documento']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaPlural.toLowerCase()} registrados`}
         size="small"
@@ -127,7 +149,12 @@ export default function ListadoPersonasPage({ modulo }) {
         <Column field="tipo_documento" header="Tipo Doc." style={{ width: '110px' }} />
         <Column field="numero_documento" header="Número Doc." style={{ width: '140px' }} />
         <Column field="condicion_iva" header="Condición IVA" style={{ width: '170px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <PersonaDialog

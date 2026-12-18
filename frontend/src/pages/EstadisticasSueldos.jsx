@@ -14,15 +14,30 @@ export default function EstadisticasSueldos({ data }) {
   const masaSalarialChart = {
     labels: masaSalarial.map(m => m.periodo),
     datasets: [
-      { label: 'Neto', backgroundColor: COLOR_NETO, data: masaSalarial.map(m => m.neto), borderRadius: 3, maxBarThickness: 28 },
-      { label: 'Bruto', backgroundColor: COLOR_BRUTO, data: masaSalarial.map(m => m.bruto), borderRadius: 3, maxBarThickness: 28 },
+      {
+        label: 'Neto',
+        backgroundColor: COLOR_NETO,
+        data: masaSalarial.map(m => m.neto),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+      {
+        label: 'Bruto',
+        backgroundColor: COLOR_BRUTO,
+        data: masaSalarial.map(m => m.bruto),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
     ],
   };
 
   const masaSalarialOptions = {
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' } },
+      legend: {
+        position: 'bottom',
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+      },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMonto(ctx.raw)}` } },
     },
     scales: {
@@ -33,7 +48,14 @@ export default function EstadisticasSueldos({ data }) {
 
   const convenioChart = {
     labels: empleadosPorConvenio.map(c => c.convenio),
-    datasets: [{ data: empleadosPorConvenio.map(c => c.cantidad), backgroundColor: COLOR_NETO, borderRadius: 3, maxBarThickness: 18 }],
+    datasets: [
+      {
+        data: empleadosPorConvenio.map(c => c.cantidad),
+        backgroundColor: COLOR_NETO,
+        borderRadius: 3,
+        maxBarThickness: 18,
+      },
+    ],
   };
 
   const convenioOptions = {
@@ -44,7 +66,11 @@ export default function EstadisticasSueldos({ data }) {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} empleado${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 }, autoSkip: false } },
     },
   };

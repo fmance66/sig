@@ -10,7 +10,10 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function InformeBalanceSumasSaldosPage() {
   const { empresa } = useEmpresa();
@@ -22,25 +25,37 @@ export default function InformeBalanceSumasSaldosPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio]);
 
   async function buscar() {
-    if (!ejercicio) { setCuentas([]); return; }
+    if (!ejercicio) {
+      setCuentas([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getBalanceSumasSaldos({ empresa: empresa.id, ejercicio });
       setCuentas(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener el Balance de Sumas y Saldos' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener el Balance de Sumas y Saldos',
+      });
     } finally {
       setLoading(false);
     }
@@ -56,13 +71,20 @@ export default function InformeBalanceSumasSaldosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-scale-balanced" /> Balance de Sumas y Saldos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-scale-balanced" /> Balance de Sumas y Saldos
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>

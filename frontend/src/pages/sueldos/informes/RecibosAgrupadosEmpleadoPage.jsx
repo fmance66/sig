@@ -9,7 +9,10 @@ import * as api from '../../../api/liquidaciones';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const CAMPOS_SUMA = ['remunerativo', 'no_remunerativo', 'descuento', 'sueldo_neto', 'sueldo_bruto'];
 
 function agruparPorEmpleado(recibos) {
@@ -17,7 +20,11 @@ function agruparPorEmpleado(recibos) {
   for (const r of recibos) {
     if (!empleados.has(r.legajo)) {
       empleados.set(r.legajo, {
-        id: r.legajo, legajo: r.legajo, apellido: r.apellido, nombre: r.nombre, items: [],
+        id: r.legajo,
+        legajo: r.legajo,
+        apellido: r.apellido,
+        nombre: r.nombre,
+        items: [],
         totales: Object.fromEntries(CAMPOS_SUMA.map(c => [c, 0])),
       });
     }
@@ -36,7 +43,9 @@ export default function RecibosAgrupadosEmpleadoPage() {
   const [expandedRows, setExpandedRows] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { setEmpleados([]); }, [empresa?.id]);
+  useEffect(() => {
+    setEmpleados([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -63,17 +72,29 @@ export default function RecibosAgrupadosEmpleadoPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-user-clock" /> Recibos Agrupados por Empleado</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-user-clock" /> Recibos Agrupados por Empleado
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading} />
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      />
 
       <DataTable
         value={empleados}
         loading={loading}
         expandedRows={expandedRows}
         onRowToggle={e => setExpandedRows(e.data)}
-        rowExpansionTemplate={grupo => <div className="row-expansion"><RecibosConceptosTable recibos={grupo.items} /></div>}
+        rowExpansionTemplate={grupo => (
+          <div className="row-expansion">
+            <RecibosConceptosTable recibos={grupo.items} />
+          </div>
+        )}
         dataKey="id"
         size="small"
         stripedRows

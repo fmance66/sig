@@ -10,8 +10,11 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fecha = v => v ? new Date(v).toLocaleDateString('es-AR') : '—';
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fecha = v => (v ? new Date(v).toLocaleDateString('es-AR') : '—');
 
 export default function RemuneracionPorGruposPage() {
   const { empresa } = useEmpresa();
@@ -22,7 +25,10 @@ export default function RemuneracionPorGruposPage() {
   const [expandedRows, setExpandedRows] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { setGrupos([]); setTotales(null); }, [empresa?.id]);
+  useEffect(() => {
+    setGrupos([]);
+    setTotales(null);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -67,14 +73,25 @@ export default function RemuneracionPorGruposPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-people-group" /> Remuneración por Grupos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-people-group" /> Remuneración por Grupos
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading}>
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      >
         <div className="form-field informe-toolbar-extra">
           <label>Agrupado por</label>
-          <Dropdown value={filtro.agrupadoPor} options={AGRUPADO_POR_OPTIONS}
-            onChange={e => setFiltro(prev => ({ ...prev, agrupadoPor: e.value }))} />
+          <Dropdown
+            value={filtro.agrupadoPor}
+            options={AGRUPADO_POR_OPTIONS}
+            onChange={e => setFiltro(prev => ({ ...prev, agrupadoPor: e.value }))}
+          />
         </div>
       </InformeFiltro>
 
@@ -88,15 +105,21 @@ export default function RemuneracionPorGruposPage() {
         size="small"
         stripedRows
         emptyMessage="Sin resultados para los filtros seleccionados"
-        footer={totales && (
-          <div className="table-footer-right" style={{ gap: '1.5rem' }}>
-            <span className="total-registros">Total: {grupos.length} registros</span>
-            <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Remunerativo: {money(totales.remunerativo)}</span>
-            <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total No Remunerativo: {money(totales.no_remunerativo)}</span>
-            <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Descuento: {money(totales.descuento)}</span>
-            <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Sueldo Neto: {money(totales.sueldo_neto)}</span>
-          </div>
-        )}
+        footer={
+          totales && (
+            <div className="table-footer-right" style={{ gap: '1.5rem' }}>
+              <span className="total-registros">Total: {grupos.length} registros</span>
+              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>
+                Total Remunerativo: {money(totales.remunerativo)}
+              </span>
+              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>
+                Total No Remunerativo: {money(totales.no_remunerativo)}
+              </span>
+              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Descuento: {money(totales.descuento)}</span>
+              <span style={{ fontWeight: 700, color: '#1d4ed8' }}>Total Sueldo Neto: {money(totales.sueldo_neto)}</span>
+            </div>
+          )
+        }
       >
         <Column expander style={{ width: '3rem' }} />
         <Column field="id" header="Grupo" style={{ width: '120px' }} />

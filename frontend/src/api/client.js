@@ -22,8 +22,7 @@ export function setAuthHandlers(handlers) {
   onBackendNoDisponible = handlers.onBackendNoDisponible ?? null;
 }
 
-const MENSAJE_BACKEND_NO_DISPONIBLE =
-  'No se puede conectar con el servidor. Verifique que el backend esté levantado.';
+const MENSAJE_BACKEND_NO_DISPONIBLE = 'No se puede conectar con el servidor. Verifique que el backend esté levantado.';
 
 // Sin respuesta = el servidor no contesta (en prod, Render caído). En dev el
 // proxy de Vite responde 500 con cuerpo vacío; los 500 del backend traen JSON.
@@ -58,7 +57,7 @@ client.interceptors.response.use(
       onDbNoDisponible?.(err.response.data.mensaje);
     }
     return Promise.reject(err);
-  }
+  },
 );
 
 export default client;

@@ -33,13 +33,20 @@ export default function CopiarConfiguracionPage() {
   const toast = useRef(null);
 
   useEffect(() => {
-    api.getEmpresas().then(res => setEmpresas(res.data.resultado)).catch(() => {});
+    api
+      .getEmpresas()
+      .then(res => setEmpresas(res.data.resultado))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (!destinoId) { setTieneConfig(null); return; }
+    if (!destinoId) {
+      setTieneConfig(null);
+      return;
+    }
     setChecking(true);
-    api.tieneConfiguracion(destinoId)
+    api
+      .tieneConfiguracion(destinoId)
       .then(res => setTieneConfig(res.data.resultado.tieneConfiguracion))
       .catch(() => setTieneConfig(null))
       .finally(() => setChecking(false));
@@ -49,9 +56,7 @@ export default function CopiarConfiguracionPage() {
   const destinoOptions = empresas.filter(e => e.id !== origenId).map(e => ({ label: e.razon_social, value: e.id }));
 
   const categoriasSeleccionadas = CATEGORIAS.filter(c => incluir[c.clave]);
-  const categoriasEnConflicto = tieneConfig
-    ? categoriasSeleccionadas.filter(c => tieneConfig[c.clave])
-    : [];
+  const categoriasEnConflicto = tieneConfig ? categoriasSeleccionadas.filter(c => tieneConfig[c.clave]) : [];
 
   function toggleCategoria(clave) {
     setIncluir(prev => ({ ...prev, [clave]: !prev[clave] }));
@@ -59,7 +64,11 @@ export default function CopiarConfiguracionPage() {
 
   function handleCopiarClick() {
     if (!origenId || !destinoId) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí la empresa de origen y la de destino' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Elegí la empresa de origen y la de destino',
+      });
       return;
     }
     if (!categoriasSeleccionadas.length) {
@@ -79,7 +88,10 @@ export default function CopiarConfiguracionPage() {
     try {
       await api.copiarConfiguracion(destinoId, origenId, modo, incluir);
       toast.current.show({ severity: 'success', summary: 'OK', detail: 'Configuración copiada' });
-      api.tieneConfiguracion(destinoId).then(res => setTieneConfig(res.data.resultado.tieneConfiguracion)).catch(() => {});
+      api
+        .tieneConfiguracion(destinoId)
+        .then(res => setTieneConfig(res.data.resultado.tieneConfiguracion))
+        .catch(() => {});
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'No se pudo copiar la configuración';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
@@ -94,13 +106,14 @@ export default function CopiarConfiguracionPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-copy" /> Copiar Configuración</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-copy" /> Copiar Configuración
+        </h2>
       </div>
 
       <p className="copiar-config-intro">
-        Copia conceptos (fórmulas, aportes), diseño de recibo/libro y/o plan de cuentas de una
-        empresa hacia otra. No copia empleados, recibos, ejercicios, asientos ni ningún otro
-        dato transaccional.
+        Copia conceptos (fórmulas, aportes), diseño de recibo/libro y/o plan de cuentas de una empresa hacia otra. No
+        copia empleados, recibos, ejercicios, asientos ni ningún otro dato transaccional.
       </p>
 
       <div className="form-grid">
@@ -146,7 +159,13 @@ export default function CopiarConfiguracionPage() {
       {checking && <p className="copiar-config-status">Verificando configuración actual de la empresa destino…</p>}
 
       <div className="copiar-config-actions">
-        <Button label="Copiar configuración" icon="fa-solid fa-copy" onClick={handleCopiarClick} loading={copiando} disabled={checking} />
+        <Button
+          label="Copiar configuración"
+          icon="fa-solid fa-copy"
+          onClick={handleCopiarClick}
+          loading={copiando}
+          disabled={checking}
+        />
       </div>
 
       <Dialog
@@ -159,17 +178,39 @@ export default function CopiarConfiguracionPage() {
         resizable={false}
       >
         <p>
-          La empresa destino ya tiene {categoriasEnConflicto.map(c => c.label).join(', ')} cargado{categoriasEnConflicto.length > 1 ? 's' : ''}.
-          ¿Cómo querés proceder con esas categorías?
+          La empresa destino ya tiene {categoriasEnConflicto.map(c => c.label).join(', ')} cargado
+          {categoriasEnConflicto.length > 1 ? 's' : ''}. ¿Cómo querés proceder con esas categorías?
         </p>
         <ul className="copiar-config-modo-lista">
-          <li><strong>Reemplazar:</strong> borra la configuración actual del destino y la reemplaza por la del origen.</li>
-          <li><strong>Combinar:</strong> agrega solo lo que falte, sin tocar lo que ya está cargado.</li>
+          <li>
+            <strong>Reemplazar:</strong> borra la configuración actual del destino y la reemplaza por la del origen.
+          </li>
+          <li>
+            <strong>Combinar:</strong> agrega solo lo que falte, sin tocar lo que ya está cargado.
+          </li>
         </ul>
         <div className="dialog-footer-btns mt-2">
-          <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setModoDialogVisible(false)} disabled={copiando} />
-          <Button label="Combinar" icon="fa-solid fa-object-ungroup" className="p-button-outlined" onClick={() => ejecutarCopia('combinar')} loading={copiando} />
-          <Button label="Reemplazar" icon="fa-solid fa-triangle-exclamation" className="p-button-danger" onClick={() => ejecutarCopia('reemplazar')} loading={copiando} />
+          <Button
+            label="Cancelar"
+            icon="fa-solid fa-xmark"
+            className="p-button-text"
+            onClick={() => setModoDialogVisible(false)}
+            disabled={copiando}
+          />
+          <Button
+            label="Combinar"
+            icon="fa-solid fa-object-ungroup"
+            className="p-button-outlined"
+            onClick={() => ejecutarCopia('combinar')}
+            loading={copiando}
+          />
+          <Button
+            label="Reemplazar"
+            icon="fa-solid fa-triangle-exclamation"
+            className="p-button-danger"
+            onClick={() => ejecutarCopia('reemplazar')}
+            loading={copiando}
+          />
         </div>
       </Dialog>
     </div>

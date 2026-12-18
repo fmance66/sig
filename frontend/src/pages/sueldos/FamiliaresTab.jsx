@@ -9,11 +9,15 @@ import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
 import { toDate, toIsoDate } from '../../utils/dates';
 import * as api from '../../api/familiares';
 
-const PARENTESCO_OPTIONS = ['CONYUGE', 'HIJO', 'PRENATAL', 'FAMILIAR', 'OTRO']
-  .map(v => ({ label: v.charAt(0) + v.slice(1).toLowerCase(), value: v }));
+const PARENTESCO_OPTIONS = ['CONYUGE', 'HIJO', 'PRENATAL', 'FAMILIAR', 'OTRO'].map(v => ({
+  label: v.charAt(0) + v.slice(1).toLowerCase(),
+  value: v,
+}));
 
-const ESTUDIO_OPTIONS = ['PREESCOLAR', 'PRIMARIA', 'SECUNDARIA', 'TERCIARIA', 'UNIVERSIDAD']
-  .map(v => ({ label: v.charAt(0) + v.slice(1).toLowerCase(), value: v }));
+const ESTUDIO_OPTIONS = ['PREESCOLAR', 'PRIMARIA', 'SECUNDARIA', 'TERCIARIA', 'UNIVERSIDAD'].map(v => ({
+  label: v.charAt(0) + v.slice(1).toLowerCase(),
+  value: v,
+}));
 
 const ESTADO_ACADEMICO_OPTIONS = [
   { label: 'En curso', value: 'EN_CURSO' },
@@ -21,13 +25,30 @@ const ESTADO_ACADEMICO_OPTIONS = [
   { label: 'Incompleto', value: 'INCOMPLETO' },
 ];
 
-const SI_NO_OPTIONS = [{ label: 'Sí', value: 'SI' }, { label: 'No', value: 'NO' }];
+const SI_NO_OPTIONS = [
+  { label: 'Sí', value: 'SI' },
+  { label: 'No', value: 'NO' },
+];
 
 const EMPTY = {
-  parentesco: '', apellido: '', nombre: '', fecha_alta: null, cuil: '',
-  sexo: '', fecha_nacimiento: null, nacionalidad: '', tipo_documento: '', numero_documento: '',
-  estudio: '', estado_academico: '', anio_academico: '',
-  discapacidad: 'NO', adopcion: 'NO', adherente: 'NO', deducible: 'SI', porcentaje: '',
+  parentesco: '',
+  apellido: '',
+  nombre: '',
+  fecha_alta: null,
+  cuil: '',
+  sexo: '',
+  fecha_nacimiento: null,
+  nacionalidad: '',
+  tipo_documento: '',
+  numero_documento: '',
+  estudio: '',
+  estado_academico: '',
+  anio_academico: '',
+  discapacidad: 'NO',
+  adopcion: 'NO',
+  adherente: 'NO',
+  deducible: 'SI',
+  porcentaje: '',
 };
 
 function edad(fechaNacimiento) {
@@ -42,11 +63,11 @@ function edad(fechaNacimiento) {
 
 export default function FamiliaresTab({ empleadoId, toast }) {
   const [familiares, setFamiliares] = useState([]);
-  const [loading, setLoading]       = useState(false);
-  const [showForm, setShowForm]     = useState(false);
-  const [editingId, setEditingId]   = useState(null);
-  const [form, setForm]             = useState(EMPTY);
-  const [saving, setSaving]         = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (empleadoId) load();
@@ -72,15 +93,23 @@ export default function FamiliaresTab({ empleadoId, toast }) {
 
   function openEdit(row) {
     setForm({
-      parentesco: row.parentesco ?? '', apellido: row.apellido ?? '', nombre: row.nombre ?? '',
-      fecha_alta: toDate(row.fecha_alta), cuil: row.cuil ?? '',
-      sexo: row.sexo ?? '', fecha_nacimiento: toDate(row.fecha_nacimiento),
-      nacionalidad: row.nacionalidad ?? '', tipo_documento: row.tipo_documento ?? '',
+      parentesco: row.parentesco ?? '',
+      apellido: row.apellido ?? '',
+      nombre: row.nombre ?? '',
+      fecha_alta: toDate(row.fecha_alta),
+      cuil: row.cuil ?? '',
+      sexo: row.sexo ?? '',
+      fecha_nacimiento: toDate(row.fecha_nacimiento),
+      nacionalidad: row.nacionalidad ?? '',
+      tipo_documento: row.tipo_documento ?? '',
       numero_documento: row.numero_documento ?? '',
-      estudio: row.estudio ?? '', estado_academico: row.estado_academico ?? '',
+      estudio: row.estudio ?? '',
+      estado_academico: row.estado_academico ?? '',
       anio_academico: row.anio_academico ?? '',
-      discapacidad: row.discapacidad ?? 'NO', adopcion: row.adopcion ?? 'NO',
-      adherente: row.adherente ?? 'NO', deducible: row.deducible ?? 'SI',
+      discapacidad: row.discapacidad ?? 'NO',
+      adopcion: row.adopcion ?? 'NO',
+      adherente: row.adherente ?? 'NO',
+      deducible: row.deducible ?? 'SI',
       porcentaje: row.porcentaje ?? '',
     });
     setEditingId(row.id);
@@ -156,12 +185,24 @@ export default function FamiliaresTab({ empleadoId, toast }) {
     );
   }
 
-  const edadTemplate = (row) => edad(row.fecha_nacimiento);
+  const edadTemplate = row => edad(row.fecha_nacimiento);
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen"   className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -174,11 +215,19 @@ export default function FamiliaresTab({ empleadoId, toast }) {
           <div className="form-grid">
             <div className="form-field">
               <label>Parentesco</label>
-              <Dropdown name="parentesco" value={form.parentesco} options={PARENTESCO_OPTIONS}
-                onChange={handleChange} placeholder="Seleccionar" showClear />
+              <Dropdown
+                name="parentesco"
+                value={form.parentesco}
+                options={PARENTESCO_OPTIONS}
+                onChange={handleChange}
+                placeholder="Seleccionar"
+                showClear
+              />
             </div>
             <div className="form-field">
-              <label>Apellido <span className="required">*</span></label>
+              <label>
+                Apellido <span className="required">*</span>
+              </label>
               <InputText name="apellido" value={form.apellido} onChange={handleChange} />
             </div>
             <div className="form-field">
@@ -187,11 +236,21 @@ export default function FamiliaresTab({ empleadoId, toast }) {
             </div>
             <div className="form-field">
               <label>Fecha de Alta</label>
-              <Calendar value={form.fecha_alta} onChange={e => setForm(p => ({ ...p, fecha_alta: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={form.fecha_alta}
+                onChange={e => setForm(p => ({ ...p, fecha_alta: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>Fecha de Nacimiento</label>
-              <Calendar value={form.fecha_nacimiento} onChange={e => setForm(p => ({ ...p, fecha_nacimiento: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={form.fecha_nacimiento}
+                onChange={e => setForm(p => ({ ...p, fecha_nacimiento: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>C.U.I.L.</label>
@@ -211,13 +270,25 @@ export default function FamiliaresTab({ empleadoId, toast }) {
             </div>
             <div className="form-field">
               <label>Estudio</label>
-              <Dropdown name="estudio" value={form.estudio} options={ESTUDIO_OPTIONS}
-                onChange={handleChange} placeholder="Seleccionar" showClear />
+              <Dropdown
+                name="estudio"
+                value={form.estudio}
+                options={ESTUDIO_OPTIONS}
+                onChange={handleChange}
+                placeholder="Seleccionar"
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Estado Académico</label>
-              <Dropdown name="estado_academico" value={form.estado_academico} options={ESTADO_ACADEMICO_OPTIONS}
-                onChange={handleChange} placeholder="Seleccionar" showClear />
+              <Dropdown
+                name="estado_academico"
+                value={form.estado_academico}
+                options={ESTADO_ACADEMICO_OPTIONS}
+                onChange={handleChange}
+                placeholder="Seleccionar"
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Año Académico</label>
@@ -225,19 +296,43 @@ export default function FamiliaresTab({ empleadoId, toast }) {
             </div>
             <div className="form-field">
               <label>Adherente Obra Social</label>
-              <Dropdown name="adherente" value={form.adherente} options={SI_NO_OPTIONS} onChange={handleChange} showClear />
+              <Dropdown
+                name="adherente"
+                value={form.adherente}
+                options={SI_NO_OPTIONS}
+                onChange={handleChange}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Discapacidad</label>
-              <Dropdown name="discapacidad" value={form.discapacidad} options={SI_NO_OPTIONS} onChange={handleChange} showClear />
+              <Dropdown
+                name="discapacidad"
+                value={form.discapacidad}
+                options={SI_NO_OPTIONS}
+                onChange={handleChange}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Adopción</label>
-              <Dropdown name="adopcion" value={form.adopcion} options={SI_NO_OPTIONS} onChange={handleChange} showClear />
+              <Dropdown
+                name="adopcion"
+                value={form.adopcion}
+                options={SI_NO_OPTIONS}
+                onChange={handleChange}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Deducible</label>
-              <Dropdown name="deducible" value={form.deducible} options={SI_NO_OPTIONS} onChange={handleChange} showClear />
+              <Dropdown
+                name="deducible"
+                value={form.deducible}
+                options={SI_NO_OPTIONS}
+                onChange={handleChange}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Porcentaje</label>
@@ -245,16 +340,25 @@ export default function FamiliaresTab({ empleadoId, toast }) {
             </div>
           </div>
           <div className="sub-form-actions">
-            <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
-            <Button label={editingId ? 'Guardar' : 'Agregar'} icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
+            <Button
+              label="Cancelar"
+              icon="fa-solid fa-xmark"
+              className="p-button-text"
+              onClick={cancelForm}
+              disabled={saving}
+            />
+            <Button
+              label={editingId ? 'Guardar' : 'Agregar'}
+              icon="fa-solid fa-check"
+              onClick={handleSave}
+              loading={saving}
+            />
           </div>
         </div>
       )}
 
       <div className="sub-tab-header">
-        {!showForm && (
-          <Button label="Nuevo familiar" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-        )}
+        {!showForm && <Button label="Nuevo familiar" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
       </div>
 
       <DataTable
@@ -264,12 +368,17 @@ export default function FamiliaresTab({ empleadoId, toast }) {
         size="small"
         stripedRows
       >
-        <Column field="id"         header="Familiar"   style={{ width: '90px' }} />
-        <Column field="parentesco" header="Parentesco"  sortable style={{ width: '130px' }} />
-        <Column field="apellido"   header="Apellido"    sortable />
-        <Column field="nombre"     header="Nombre"      sortable />
-        <Column body={edadTemplate} header="Edad"       style={{ width: '80px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column field="id" header="Familiar" style={{ width: '90px' }} />
+        <Column field="parentesco" header="Parentesco" sortable style={{ width: '130px' }} />
+        <Column field="apellido" header="Apellido" sortable />
+        <Column field="nombre" header="Nombre" sortable />
+        <Column body={edadTemplate} header="Edad" style={{ width: '80px' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

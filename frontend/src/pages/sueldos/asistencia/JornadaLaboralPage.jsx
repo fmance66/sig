@@ -52,9 +52,19 @@ export default function JornadaLaboralPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { if (empresa) empleadosApi.getEmpleados(empresa.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {}); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(jornadas.length); }, [jornadas]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa)
+      empleadosApi
+        .getEmpleados(empresa.id, 'activo')
+        .then(res => setEmpleados(res.data.resultado))
+        .catch(() => {});
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(jornadas.length);
+  }, [jornadas]);
 
   async function load() {
     setLoading(true);
@@ -62,7 +72,11 @@ export default function JornadaLaboralPage() {
       const res = await api.getJornadasLaboralesList({ empresa: empresa?.id });
       setJornadas(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar las jornadas laborales' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudieron cargar las jornadas laborales',
+      });
     } finally {
       setLoading(false);
     }
@@ -104,7 +118,7 @@ export default function JornadaLaboralPage() {
   function handleHorarioChange(dia, campo, value) {
     setForm(prev => ({
       ...prev,
-      horarios: prev.horarios.map(h => h.dia === dia ? { ...h, [campo]: value } : h),
+      horarios: prev.horarios.map(h => (h.dia === dia ? { ...h, [campo]: value } : h)),
     }));
   }
 
@@ -126,7 +140,11 @@ export default function JornadaLaboralPage() {
       } else {
         await api.createJornadaLaboral(payload);
       }
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Jornada laboral actualizada' : 'Jornada laboral creada' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Jornada laboral actualizada' : 'Jornada laboral creada',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -163,10 +181,22 @@ export default function JornadaLaboralPage() {
   const horarioTemplate = row => HORARIO_OPTIONS.find(o => o.value === row.horario)?.label ?? '—';
   const feriadosTemplate = row => SINO_OPTIONS.find(o => o.value === row.feriados)?.label ?? '—';
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -179,13 +209,18 @@ export default function JornadaLaboralPage() {
 
   const hasPaginator = jornadas.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && jornadas.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && jornadas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -197,7 +232,9 @@ export default function JornadaLaboralPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-calendar-week" /> Jornada Laboral</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-calendar-week" /> Jornada Laboral
+        </h2>
       </div>
 
       <DataTable
@@ -209,7 +246,7 @@ export default function JornadaLaboralPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay jornadas laborales registradas"
@@ -219,9 +256,26 @@ export default function JornadaLaboralPage() {
       >
         <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
-        <Column body={horarioTemplate} header="Tipo de Horario" sortField="horario" sortable style={{ width: '140px' }} />
-        <Column body={feriadosTemplate} header="Trabaja Feriados" sortField="feriados" sortable style={{ width: '140px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={horarioTemplate}
+          header="Tipo de Horario"
+          sortField="horario"
+          sortable
+          style={{ width: '140px' }}
+        />
+        <Column
+          body={feriadosTemplate}
+          header="Trabaja Feriados"
+          sortField="feriados"
+          sortable
+          style={{ width: '140px' }}
+        />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -238,37 +292,75 @@ export default function JornadaLaboralPage() {
           <TabPanel header="Jornada Laboral">
             <div className="form-grid">
               <div className="form-field form-field--full">
-                <label>Empleado <span className="required">*</span></label>
-                <Dropdown name="empleado" value={form.empleado} options={empleadoOptions}
-                  onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+                <label>
+                  Empleado <span className="required">*</span>
+                </label>
+                <Dropdown
+                  name="empleado"
+                  value={form.empleado}
+                  options={empleadoOptions}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  filter
+                  showClear
+                  disabled={editMode}
+                />
               </div>
               <div className="form-field">
                 <label>Horario</label>
-                <Dropdown name="horario" value={form.horario} options={HORARIO_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="horario"
+                  value={form.horario}
+                  options={HORARIO_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
               <div className="form-field">
                 <label>Trabaja Feriados</label>
-                <Dropdown name="feriados" value={form.feriados} options={SINO_OPTIONS}
-                  onChange={handleChange} placeholder="Seleccionar" showClear />
+                <Dropdown
+                  name="feriados"
+                  value={form.feriados}
+                  options={SINO_OPTIONS}
+                  onChange={handleChange}
+                  placeholder="Seleccionar"
+                  showClear
+                />
               </div>
             </div>
           </TabPanel>
           <TabPanel header="Horarios">
             <DataTable value={form.horarios} size="small" stripedRows>
-              <Column body={row => DIAS.find(d => d.value === row.dia)?.label} header="Día" style={{ width: '120px' }} />
+              <Column
+                body={row => DIAS.find(d => d.value === row.dia)?.label}
+                header="Día"
+                style={{ width: '120px' }}
+              />
               <Column
                 header="Hora de Entrada"
                 body={row => (
-                  <Calendar value={row.entrada} onChange={e => handleHorarioChange(row.dia, 'entrada', e.value)}
-                    timeOnly hourFormat="24" showIcon icon="fa-solid fa-clock" />
+                  <Calendar
+                    value={row.entrada}
+                    onChange={e => handleHorarioChange(row.dia, 'entrada', e.value)}
+                    timeOnly
+                    hourFormat="24"
+                    showIcon
+                    icon="fa-solid fa-clock"
+                  />
                 )}
               />
               <Column
                 header="Hora de Salida"
                 body={row => (
-                  <Calendar value={row.salida} onChange={e => handleHorarioChange(row.dia, 'salida', e.value)}
-                    timeOnly hourFormat="24" showIcon icon="fa-solid fa-clock" />
+                  <Calendar
+                    value={row.salida}
+                    onChange={e => handleHorarioChange(row.dia, 'salida', e.value)}
+                    timeOnly
+                    hourFormat="24"
+                    showIcon
+                    icon="fa-solid fa-clock"
+                  />
                 )}
               />
             </DataTable>

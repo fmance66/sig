@@ -26,29 +26,73 @@ const COLUMNA_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  id: '', id_afip: '', descripcion: '', columna: 'REMUNERATIVO',
-  simbolo_unidad: '', decimales_unidad: '', unidad_visible: true,
-  simbolo_unitario: '', decimales_unitario: '', unitario_visible: true,
-  simbolo_afip: '', campo_unidad: false, leyenda_unidad: '',
-  campo_importe: false, leyenda_importe: '',
-  formula_unidad: '', formula_importe: '', formula_unitario: '', formula_condicion: '',
-  activo: true, orden: '', clase: null,
-  aporte_sipa: false, aporte_inssjyp: false, aporte_obrasocial: false, aporte_fsr: false,
-  aporte_uatre: false, aporte_diferencial: false, aporte_regespecial: false, aporte_renatre: false,
-  aporte_libre1: false, aporte_libre2: false,
-  contribucion_sipa: false, contribucion_inssjyp: false, contribucion_obrasocial: false,
-  contribucion_fsr: false, contribucion_renatre: false, contribucion_aaff: false,
-  contribucion_fne: false, contribucion_lrt: false,
-  contribucion_libre1: false, contribucion_libre2: false,
+  id: '',
+  id_afip: '',
+  descripcion: '',
+  columna: 'REMUNERATIVO',
+  simbolo_unidad: '',
+  decimales_unidad: '',
+  unidad_visible: true,
+  simbolo_unitario: '',
+  decimales_unitario: '',
+  unitario_visible: true,
+  simbolo_afip: '',
+  campo_unidad: false,
+  leyenda_unidad: '',
+  campo_importe: false,
+  leyenda_importe: '',
+  formula_unidad: '',
+  formula_importe: '',
+  formula_unitario: '',
+  formula_condicion: '',
+  activo: true,
+  orden: '',
+  clase: null,
+  aporte_sipa: false,
+  aporte_inssjyp: false,
+  aporte_obrasocial: false,
+  aporte_fsr: false,
+  aporte_uatre: false,
+  aporte_diferencial: false,
+  aporte_regespecial: false,
+  aporte_renatre: false,
+  aporte_libre1: false,
+  aporte_libre2: false,
+  contribucion_sipa: false,
+  contribucion_inssjyp: false,
+  contribucion_obrasocial: false,
+  contribucion_fsr: false,
+  contribucion_renatre: false,
+  contribucion_aaff: false,
+  contribucion_fne: false,
+  contribucion_lrt: false,
+  contribucion_libre1: false,
+  contribucion_libre2: false,
   repetible: false,
 };
 
 const LSD_FIELDS = [
-  'aporte_sipa', 'aporte_inssjyp', 'aporte_obrasocial', 'aporte_fsr', 'aporte_uatre',
-  'aporte_diferencial', 'aporte_regespecial', 'aporte_renatre', 'aporte_libre1', 'aporte_libre2',
-  'contribucion_sipa', 'contribucion_inssjyp', 'contribucion_obrasocial', 'contribucion_fsr',
-  'contribucion_renatre', 'contribucion_aaff', 'contribucion_fne', 'contribucion_lrt',
-  'contribucion_libre1', 'contribucion_libre2', 'repetible',
+  'aporte_sipa',
+  'aporte_inssjyp',
+  'aporte_obrasocial',
+  'aporte_fsr',
+  'aporte_uatre',
+  'aporte_diferencial',
+  'aporte_regespecial',
+  'aporte_renatre',
+  'aporte_libre1',
+  'aporte_libre2',
+  'contribucion_sipa',
+  'contribucion_inssjyp',
+  'contribucion_obrasocial',
+  'contribucion_fsr',
+  'contribucion_renatre',
+  'contribucion_aaff',
+  'contribucion_fne',
+  'contribucion_lrt',
+  'contribucion_libre1',
+  'contribucion_libre2',
+  'repetible',
 ];
 
 function balanceadas(texto) {
@@ -64,19 +108,21 @@ function balanceadas(texto) {
 export default function ConceptosPage() {
   const { empresa } = useEmpresa();
   const [conceptos, setConceptos] = useState([]);
-  const [loading, setLoading]     = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnaFiltro, setColumnaFiltro] = useState(null);
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [editMode, setEditMode]   = useState(false);
-  const [form, setForm]           = useState(EMPTY_FORM);
-  const [saving, setSaving]       = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
 
   async function load() {
     setLoading(true);
@@ -95,7 +141,9 @@ export default function ConceptosPage() {
     return conceptos.filter(c => c.columna === columnaFiltro);
   }, [conceptos, columnaFiltro]);
 
-  useEffect(() => { setVisibleCount(registrosFiltrados.length); }, [registrosFiltrados]);
+  useEffect(() => {
+    setVisibleCount(registrosFiltrados.length);
+  }, [registrosFiltrados]);
 
   function openNew() {
     setForm(EMPTY_FORM);
@@ -143,7 +191,9 @@ export default function ConceptosPage() {
   function seleccionarTodosLsd(checked) {
     setForm(prev => {
       const next = { ...prev };
-      LSD_FIELDS.forEach(f => { next[f] = checked; });
+      LSD_FIELDS.forEach(f => {
+        next[f] = checked;
+      });
       return next;
     });
   }
@@ -155,10 +205,18 @@ export default function ConceptosPage() {
       return;
     }
     if (!balanceadas(texto)) {
-      toast.current.show({ severity: 'error', summary: 'Fórmula inválida', detail: 'Los paréntesis no están balanceados' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Fórmula inválida',
+        detail: 'Los paréntesis no están balanceados',
+      });
       return;
     }
-    toast.current.show({ severity: 'success', summary: 'OK', detail: 'Sintaxis básica correcta (no valida el motor de cálculo real)' });
+    toast.current.show({
+      severity: 'success',
+      summary: 'OK',
+      detail: 'Sintaxis básica correcta (no valida el motor de cálculo real)',
+    });
   }
 
   async function handleSave() {
@@ -187,10 +245,16 @@ export default function ConceptosPage() {
       }
 
       const lsdPayload = {};
-      LSD_FIELDS.forEach(f => { lsdPayload[f] = form[f]; });
+      LSD_FIELDS.forEach(f => {
+        lsdPayload[f] = form[f];
+      });
       await api.updateConceptoLsd(conceptoId, empresa.id, lsdPayload);
 
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Concepto actualizado' : 'Concepto creado' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Concepto actualizado' : 'Concepto creado',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -221,16 +285,29 @@ export default function ConceptosPage() {
     });
   }
 
-  const activoTemplate = (row) => (
-    row.activo
-      ? <i className="fa-solid fa-check" style={{ color: '#22c55e' }} />
-      : <i className="fa-solid fa-xmark" style={{ color: '#ef4444' }} />
-  );
+  const activoTemplate = row =>
+    row.activo ? (
+      <i className="fa-solid fa-check" style={{ color: '#22c55e' }} />
+    ) : (
+      <i className="fa-solid fa-xmark" style={{ color: '#ef4444' }} />
+    );
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -238,8 +315,14 @@ export default function ConceptosPage() {
     <div className="table-toolbar my-2">
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
         <BuscadorTabla value={globalFilter} onChange={setGlobalFilter} />
-        <Dropdown value={columnaFiltro} options={COLUMNA_OPTIONS} onChange={e => setColumnaFiltro(e.value)}
-          placeholder="Columna" showClear style={{ width: '210px' }} />
+        <Dropdown
+          value={columnaFiltro}
+          options={COLUMNA_OPTIONS}
+          onChange={e => setColumnaFiltro(e.value)}
+          placeholder="Columna"
+          showClear
+          style={{ width: '210px' }}
+        />
       </div>
       <Button label="Agregar concepto" icon="fa-solid fa-plus" size="small" onClick={openNew} />
     </div>
@@ -250,7 +333,13 @@ export default function ConceptosPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} disabled={loadingForm} />
     </div>
   );
@@ -262,7 +351,9 @@ export default function ConceptosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-tags" /> Conceptos de liquidación</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-tags" /> Conceptos de liquidación
+        </h2>
       </div>
 
       <DataTable
@@ -274,7 +365,7 @@ export default function ConceptosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion', 'clase']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay conceptos registrados"
         size="small"
@@ -287,7 +378,12 @@ export default function ConceptosPage() {
         <Column field="simbolo_unidad" header="Símbolo" style={{ width: '90px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
         <Column body={activoTemplate} header="Activo" style={{ width: '80px', textAlign: 'center' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -305,13 +401,17 @@ export default function ConceptosPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Concepto (código) <span className="required">*</span></label>
+              <label>
+                Concepto (código) <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
           <div className="form-row-12">
             <div className="form-field" style={{ gridColumn: 'span 10' }}>
-              <label>Nombre <span className="required">*</span></label>
+              <label>
+                Nombre <span className="required">*</span>
+              </label>
               <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
@@ -346,7 +446,11 @@ export default function ConceptosPage() {
               <InputText name="decimales_unidad" value={form.decimales_unidad} onChange={handleChange} type="number" />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="unidad_visible" checked={form.unidad_visible} onChange={e => handleCheck('unidad_visible', e.checked)} />
+              <Checkbox
+                inputId="unidad_visible"
+                checked={form.unidad_visible}
+                onChange={e => handleCheck('unidad_visible', e.checked)}
+              />
               <label htmlFor="unidad_visible">Unidad Visible</label>
             </div>
           </div>
@@ -361,7 +465,11 @@ export default function ConceptosPage() {
               <InputText name="decimales_unitario" value={form.decimales_unitario} onChange={handleChange} />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="unitario_visible" checked={form.unitario_visible} onChange={e => handleCheck('unitario_visible', e.checked)} />
+              <Checkbox
+                inputId="unitario_visible"
+                checked={form.unitario_visible}
+                onChange={e => handleCheck('unitario_visible', e.checked)}
+              />
               <label htmlFor="unitario_visible">Valor Unitario Visible</label>
             </div>
           </div>
@@ -369,57 +477,122 @@ export default function ConceptosPage() {
           <div className="form-row-12">
             <div className="form-field" style={{ gridColumn: 'span 10' }}>
               <label>Leyenda Unidad</label>
-              <InputText name="leyenda_unidad" value={form.leyenda_unidad} onChange={handleChange} disabled={!form.campo_unidad} />
+              <InputText
+                name="leyenda_unidad"
+                value={form.leyenda_unidad}
+                onChange={handleChange}
+                disabled={!form.campo_unidad}
+              />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="campo_unidad" checked={form.campo_unidad} onChange={e => handleCheck('campo_unidad', e.checked)} />
+              <Checkbox
+                inputId="campo_unidad"
+                checked={form.campo_unidad}
+                onChange={e => handleCheck('campo_unidad', e.checked)}
+              />
               <label htmlFor="campo_unidad">Unidad x Teclado</label>
             </div>
           </div>
           <div className="form-row-12">
             <div className="form-field" style={{ gridColumn: 'span 10' }}>
               <label>Leyenda Importe</label>
-              <InputText name="leyenda_importe" value={form.leyenda_importe} onChange={handleChange} disabled={!form.campo_importe} />
+              <InputText
+                name="leyenda_importe"
+                value={form.leyenda_importe}
+                onChange={handleChange}
+                disabled={!form.campo_importe}
+              />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="campo_importe" checked={form.campo_importe} onChange={e => handleCheck('campo_importe', e.checked)} />
+              <Checkbox
+                inputId="campo_importe"
+                checked={form.campo_importe}
+                onChange={e => handleCheck('campo_importe', e.checked)}
+              />
               <label htmlFor="campo_importe">Importe x Teclado</label>
             </div>
           </div>
         </div>
 
         <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="conceptos-tabs">
-
           <TabPanel header="Fórmulas">
             <div className="form-field form-field--full">
               <div className="form-field-label-row">
                 <label>Fórmula de Unidad</label>
-                <Button label="Validar" icon="fa-solid fa-circle-check" size="small" className="p-button-text" onClick={() => handleValidar('formula_unidad')} />
+                <Button
+                  label="Validar"
+                  icon="fa-solid fa-circle-check"
+                  size="small"
+                  className="p-button-text"
+                  onClick={() => handleValidar('formula_unidad')}
+                />
               </div>
-              <InputTextarea name="formula_unidad" value={form.formula_unidad} onChange={handleChange} rows={4} autoResize />
+              <InputTextarea
+                name="formula_unidad"
+                value={form.formula_unidad}
+                onChange={handleChange}
+                rows={4}
+                autoResize
+              />
             </div>
             <div className="form-field form-field--full" style={{ marginTop: '0.75rem' }}>
               <div className="form-field-label-row">
                 <label>Fórmula de Importe</label>
-                <Button label="Validar" icon="fa-solid fa-circle-check" size="small" className="p-button-text" onClick={() => handleValidar('formula_importe')} />
+                <Button
+                  label="Validar"
+                  icon="fa-solid fa-circle-check"
+                  size="small"
+                  className="p-button-text"
+                  onClick={() => handleValidar('formula_importe')}
+                />
               </div>
-              <InputTextarea name="formula_importe" value={form.formula_importe} onChange={handleChange} rows={4} autoResize />
+              <InputTextarea
+                name="formula_importe"
+                value={form.formula_importe}
+                onChange={handleChange}
+                rows={4}
+                autoResize
+              />
             </div>
           </TabPanel>
 
           <TabPanel header="Condiciones">
             <div className="form-field form-field--full">
               <label>Fórmula Valor Unitario</label>
-              <InputTextarea name="formula_unitario" value={form.formula_unitario} onChange={handleChange} rows={4} autoResize />
+              <InputTextarea
+                name="formula_unitario"
+                value={form.formula_unitario}
+                onChange={handleChange}
+                rows={4}
+                autoResize
+              />
               <div className="sub-form-actions">
-                <Button label="Validar" icon="fa-solid fa-circle-check" size="small" className="p-button-text" onClick={() => handleValidar('formula_unitario')} />
+                <Button
+                  label="Validar"
+                  icon="fa-solid fa-circle-check"
+                  size="small"
+                  className="p-button-text"
+                  onClick={() => handleValidar('formula_unitario')}
+                />
               </div>
             </div>
             <div className="form-field form-field--full">
               <label>Fórmula de Condición</label>
-              <InputTextarea name="formula_condicion" value={form.formula_condicion} onChange={handleChange} rows={4} autoResize />
+              <InputTextarea
+                name="formula_condicion"
+                value={form.formula_condicion}
+                onChange={handleChange}
+                rows={4}
+                autoResize
+              />
               <div className="sub-form-actions">
-                <Button label="Validar" icon="fa-solid fa-circle-check" size="small" className="p-button-text" onClick={() => handleValidar('formula_condicion')} />
+                <Button
+                  label="Validar"
+                  icon="fa-solid fa-circle-check"
+                  size="small"
+                  className="p-button-text"
+                  onClick={() => handleValidar('formula_condicion')}
+                />
               </div>
             </div>
           </TabPanel>
@@ -433,10 +606,16 @@ export default function ConceptosPage() {
               <div className="lsd-row">
                 <span className="lsd-row-title">Aportes</span>
                 {[
-                  ['aporte_sipa', 'SIPA'], ['aporte_inssjyp', 'INSSJyP'], ['aporte_obrasocial', 'OS'],
-                  ['aporte_fsr', 'FSR'], ['aporte_uatre', 'UATRE'], ['aporte_diferencial', 'Diferencial'],
-                  ['aporte_regespecial', 'Reg. Esp.'], ['aporte_renatre', 'RENATEA'],
-                  ['aporte_libre1', 'Libre 1'], ['aporte_libre2', 'Libre 2'],
+                  ['aporte_sipa', 'SIPA'],
+                  ['aporte_inssjyp', 'INSSJyP'],
+                  ['aporte_obrasocial', 'OS'],
+                  ['aporte_fsr', 'FSR'],
+                  ['aporte_uatre', 'UATRE'],
+                  ['aporte_diferencial', 'Diferencial'],
+                  ['aporte_regespecial', 'Reg. Esp.'],
+                  ['aporte_renatre', 'RENATEA'],
+                  ['aporte_libre1', 'Libre 1'],
+                  ['aporte_libre2', 'Libre 2'],
                 ].map(([field, label]) => (
                   <label key={field} className="lsd-check">
                     <Checkbox inputId={field} checked={form[field]} onChange={e => handleCheck(field, e.checked)} />
@@ -447,10 +626,16 @@ export default function ConceptosPage() {
               <div className="lsd-row">
                 <span className="lsd-row-title">Contribuciones</span>
                 {[
-                  ['contribucion_sipa', 'SIPA'], ['contribucion_inssjyp', 'INSSJyP'], ['contribucion_obrasocial', 'OS'],
-                  ['contribucion_fsr', 'FSR'], ['contribucion_renatre', 'RENATRE'], ['contribucion_aaff', 'AAFF'],
-                  ['contribucion_fne', 'FNE'], ['contribucion_lrt', 'LRT'],
-                  ['contribucion_libre1', 'Libre 1'], ['contribucion_libre2', 'Libre 2'],
+                  ['contribucion_sipa', 'SIPA'],
+                  ['contribucion_inssjyp', 'INSSJyP'],
+                  ['contribucion_obrasocial', 'OS'],
+                  ['contribucion_fsr', 'FSR'],
+                  ['contribucion_renatre', 'RENATRE'],
+                  ['contribucion_aaff', 'AAFF'],
+                  ['contribucion_fne', 'FNE'],
+                  ['contribucion_lrt', 'LRT'],
+                  ['contribucion_libre1', 'Libre 1'],
+                  ['contribucion_libre2', 'Libre 2'],
                 ].map(([field, label]) => (
                   <label key={field} className="lsd-check">
                     <Checkbox inputId={field} checked={form[field]} onChange={e => handleCheck(field, e.checked)} />
@@ -460,7 +645,11 @@ export default function ConceptosPage() {
               </div>
               <div className="lsd-row">
                 <label className="lsd-check">
-                  <Checkbox inputId="repetible" checked={form.repetible} onChange={e => handleCheck('repetible', e.checked)} />
+                  <Checkbox
+                    inputId="repetible"
+                    checked={form.repetible}
+                    onChange={e => handleCheck('repetible', e.checked)}
+                  />
                   Concepto Repetible
                 </label>
                 <label className="lsd-check">
@@ -470,7 +659,6 @@ export default function ConceptosPage() {
               </div>
             </div>
           </TabPanel>
-
         </TabView>
       </Dialog>
     </div>

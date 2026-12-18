@@ -54,21 +54,38 @@ function cap(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export default function CatalogoPage({ title, icon, basePath, entityLabel, columns, fields, dialogWidth = '600px', filterFields = ['id', 'descripcion'], idLabel = 'Código', idFirst = true, idSpan = null, deleteLabelField = 'descripcion' }) {
+export default function CatalogoPage({
+  title,
+  icon,
+  basePath,
+  entityLabel,
+  columns,
+  fields,
+  dialogWidth = '600px',
+  filterFields = ['id', 'descripcion'],
+  idLabel = 'Código',
+  idFirst = true,
+  idSpan = null,
+  deleteLabelField = 'descripcion',
+}) {
   const api = useRef(createCatalogoApi(basePath)).current;
 
-  const [registros, setRegistros]       = useState([]);
-  const [loading, setLoading]           = useState(false);
+  const [registros, setRegistros] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [editMode, setEditMode]         = useState(false);
-  const [form, setForm]                 = useState(() => emptyForm(fields));
-  const [saving, setSaving]             = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(() => emptyForm(fields));
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, [basePath]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    load();
+  }, [basePath]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -76,7 +93,11 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
       const res = await api.getAll();
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: `No se pudo cargar el listado de ${entityLabel}` });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: `No se pudo cargar el listado de ${entityLabel}`,
+      });
     } finally {
       setLoading(false);
     }
@@ -167,27 +188,44 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
 
   const hasPaginator = registros.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && registros.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && registros.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
   function renderField(f) {
     return (
-      <div key={f.name} className={`form-field${f.full ? ' form-field--full' : ''}${f.type === 'checkbox' ? ' form-field--checkbox' : ''}`} style={f.span ? { gridColumn: `span ${f.span}` } : undefined}>
+      <div
+        key={f.name}
+        className={`form-field${f.full ? ' form-field--full' : ''}${f.type === 'checkbox' ? ' form-field--checkbox' : ''}`}
+        style={f.span ? { gridColumn: `span ${f.span}` } : undefined}
+      >
         {f.type === 'checkbox' ? (
           <label className="checkbox-label">
             <Checkbox checked={!!form[f.name]} onChange={e => handleSelectChange(f.name, e.checked)} />
             {f.label}
           </label>
         ) : (
-          <label>{f.label} {f.required && <span className="required">*</span>}</label>
+          <label>
+            {f.label} {f.required && <span className="required">*</span>}
+          </label>
         )}
         {f.type === 'select' ? (
           <Dropdown
@@ -206,13 +244,7 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
             showButtonBar
           />
         ) : f.type === 'textarea' ? (
-          <InputTextarea
-            name={f.name}
-            value={form[f.name] ?? ''}
-            onChange={handleChange}
-            rows={3}
-            autoResize
-          />
+          <InputTextarea name={f.name} value={form[f.name] ?? ''} onChange={handleChange} rows={3} autoResize />
         ) : f.type === 'checkbox' ? null : (
           <InputText
             name={f.name}
@@ -228,14 +260,22 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
 
   const idField = (
     <div className="form-field" style={idSpan ? { gridColumn: `span ${idSpan}` } : undefined}>
-      <label>{idLabel} {!editMode && <span className="required">*</span>}</label>
+      <label>
+        {idLabel} {!editMode && <span className="required">*</span>}
+      </label>
       <InputText name="id" value={form.id} onChange={handleChange} disabled={editMode} />
     </div>
   );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -247,7 +287,9 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="catalogo-page-title"><i className={icon} /> {title}</h2>
+        <h2 className="catalogo-page-title">
+          <i className={icon} /> {title}
+        </h2>
       </div>
 
       <DataTable
@@ -259,7 +301,7 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={filterFields}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={`No hay registros de ${entityLabel}`}
@@ -270,7 +312,12 @@ export default function CatalogoPage({ title, icon, basePath, entityLabel, colum
         {columns.map(col => (
           <Column key={col.field} field={col.field} header={col.header} sortable style={col.style} />
         ))}
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog

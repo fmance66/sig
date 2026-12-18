@@ -79,7 +79,6 @@ export default function AppLayout() {
       <div className="app-body">
         <aside className="app-sidebar">
           <nav className="sidebar-nav">
-
             <button className="sidebar-home-btn" onClick={handleHomeClick}>
               <i className="fa-solid fa-house sidebar-home-icon" />
               <span className="sidebar-home-label">Inicio</span>
@@ -87,12 +86,16 @@ export default function AppLayout() {
 
             {empresa && (
               <div className="nav-group">
-                {MODULES.filter(puedeVer).map(mod => <ModuleButton key={mod.id} mod={mod} />)}
+                {MODULES.filter(puedeVer).map(mod => (
+                  <ModuleButton key={mod.id} mod={mod} />
+                ))}
               </div>
             )}
             <div className="nav-spacer" />
             <div className="nav-group nav-group-admin">
-              {ADMIN_MODULES.filter(puedeVer).map(mod => <ModuleButton key={mod.id} mod={mod} />)}
+              {ADMIN_MODULES.filter(puedeVer).map(mod => (
+                <ModuleButton key={mod.id} mod={mod} />
+              ))}
             </div>
           </nav>
         </aside>

@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
   const toast = useRef(null);
   const ultimoAviso = useRef(0);
 
-  const aplicarSesion = useCallback((resultado) => {
+  const aplicarSesion = useCallback(resultado => {
     setUsuario(resultado.usuario);
     setPermisos(resultado.permisos);
     setUltimoUsuarioId(resultado.usuario.id);
@@ -27,7 +27,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    api.getMe()
+    api
+      .getMe()
       .then(res => aplicarSesion(res.data.resultado))
       .catch(() => limpiarSesion())
       .finally(() => setLoading(false));
@@ -46,12 +47,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setAuthHandlers({
       onUnauthorized: limpiarSesion,
-      onForbidden: (mensaje) => toast.current?.show({
-        severity: 'warn', summary: 'Sin permiso',
-        detail: mensaje || 'No tiene permiso para realizar esta acción',
-      }),
-      onDbNoDisponible: (mensaje) => avisarNoDisponible('Base de datos no disponible', mensaje),
-      onBackendNoDisponible: (mensaje) => avisarNoDisponible('Servidor no disponible', mensaje),
+      onForbidden: mensaje =>
+        toast.current?.show({
+          severity: 'warn',
+          summary: 'Sin permiso',
+          detail: mensaje || 'No tiene permiso para realizar esta acción',
+        }),
+      onDbNoDisponible: mensaje => avisarNoDisponible('Base de datos no disponible', mensaje),
+      onBackendNoDisponible: mensaje => avisarNoDisponible('Servidor no disponible', mensaje),
     });
     return () => setAuthHandlers({});
   }, [limpiarSesion]);

@@ -31,10 +31,15 @@ export default function HistorialesAutomaticosPage() {
   const toast = useRef(null);
 
   useEffect(() => {
-    camposApi.getAll().then(res => setCampos(res.data.resultado)).catch(() => {});
+    camposApi
+      .getAll()
+      .then(res => setCampos(res.data.resultado))
+      .catch(() => {});
   }, []);
 
-  useEffect(() => { if (empresa) buscar(); }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa) buscar();
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -75,12 +80,16 @@ export default function HistorialesAutomaticosPage() {
     setGenerando(true);
     try {
       const res = await api.generarHistorialesAutomaticos({
-        campo, fechaDesde: toIsoDate(fechaDesde), fechaHasta: toIsoDate(fechaHasta), valor,
+        campo,
+        fechaDesde: toIsoDate(fechaDesde),
+        fechaHasta: toIsoDate(fechaHasta),
+        valor,
         empleados: seleccionados.map(e => e.id),
       });
       const r = res.data.resultado;
       toast.current.show({
-        severity: 'success', summary: 'Historiales generados',
+        severity: 'success',
+        summary: 'Historiales generados',
         detail: `Creados: ${r.creados} · Actualizados: ${r.actualizados} · Errores: ${r.errores.length}`,
         life: 6000,
       });
@@ -100,17 +109,30 @@ export default function HistorialesAutomaticosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-bolt" /> Crear Historiales de Forma Automática</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-bolt" /> Crear Historiales de Forma Automática
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Campo <span className="required">*</span></label>
-          <Dropdown value={campo} options={campoOptions} onChange={e => setCampo(e.value)}
-            filter showClear placeholder="Seleccionar" style={{ width: '220px' }} />
+          <label>
+            Campo <span className="required">*</span>
+          </label>
+          <Dropdown
+            value={campo}
+            options={campoOptions}
+            onChange={e => setCampo(e.value)}
+            filter
+            showClear
+            placeholder="Seleccionar"
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
-          <label>Fecha Desde <span className="required">*</span></label>
+          <label>
+            Fecha Desde <span className="required">*</span>
+          </label>
           <Calendar value={fechaDesde} onChange={e => setFechaDesde(e.value)} dateFormat="dd/mm/yy" showIcon />
         </div>
         <div className="form-field">
@@ -144,13 +166,32 @@ export default function HistorialesAutomaticosPage() {
           <label>Provincia</label>
           <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => buscar()} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => buscar()}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <div className="candidatos-actions">
         <span className="total-registros">Total: {empleados.length} registros</span>
-        <Button label={`Generar (${seleccionados.length})`} icon="fa-solid fa-bolt" size="small" onClick={handleGenerar} loading={generando} disabled={!seleccionados.length} />
+        <Button
+          label={`Generar (${seleccionados.length})`}
+          icon="fa-solid fa-bolt"
+          size="small"
+          onClick={handleGenerar}
+          loading={generando}
+          disabled={!seleccionados.length}
+        />
       </div>
 
       <DataTable

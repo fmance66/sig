@@ -60,7 +60,9 @@ export default function AppHeader() {
                 className="header-empresa-logo"
                 src={getLogoUrl(empresa.id)}
                 alt=""
-                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                onError={e => {
+                  e.currentTarget.style.display = 'none';
+                }}
               />
               <div className="header-empresa-info">
                 <span className="header-empresa-nombre">{empresa.razon_social}</span>
@@ -121,9 +123,7 @@ export default function AppHeader() {
                   <span className="empresa-item-nombre">{e.razon_social}</span>
                   {e.cuit && <span className="empresa-item-cuit">CUIT {e.cuit}</span>}
                 </div>
-                {empresa?.id === e.id && (
-                  <i className="fa-solid fa-check empresa-item-check" />
-                )}
+                {empresa?.id === e.id && <i className="fa-solid fa-check empresa-item-check" />}
               </li>
             ))}
           </ul>

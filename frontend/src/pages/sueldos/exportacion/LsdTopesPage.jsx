@@ -8,8 +8,12 @@ import * as api from '../../../api/lsd';
 import BotonVolver from '../../../components/BotonVolver';
 import './LsdTopesPage.css';
 
-function pad(n) { return String(n).padStart(2, '0'); }
-function periodoDe(fecha) { return `${fecha.getFullYear()}${pad(fecha.getMonth() + 1)}`; }
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+function periodoDe(fecha) {
+  return `${fecha.getFullYear()}${pad(fecha.getMonth() + 1)}`;
+}
 
 // Tope previsional mensual (ANSES, art. 9° Ley 24.241) usado para topear las
 // bases imponibles de aportes del Libro de Sueldos Digital (Guía Nº 31 LSD de
@@ -30,7 +34,9 @@ export default function LsdTopesPage() {
 
   const periodo = periodoDe(fecha);
 
-  useEffect(() => { cargar(periodo); }, [periodo]);
+  useEffect(() => {
+    cargar(periodo);
+  }, [periodo]);
 
   async function cargar(p) {
     setCargando(true);
@@ -55,7 +61,10 @@ export default function LsdTopesPage() {
     setGuardando(true);
     try {
       const res = await api.guardarTope(periodo, {
-        minimo, maximo, origen: editado ? 'MANUAL' : (origen ?? 'MANUAL'), fuente,
+        minimo,
+        maximo,
+        origen: editado ? 'MANUAL' : (origen ?? 'MANUAL'),
+        fuente,
       });
       const r = res.data.resultado;
       setOrigen(r.origen);
@@ -71,12 +80,22 @@ export default function LsdTopesPage() {
   }
 
   function nombreSitio(url) {
-    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
   }
 
   function estado() {
     if (cargando) return null;
-    if (guardado) return <Tag severity="success" value={origen === 'SCRAPE' ? 'Guardado (obtenido automáticamente)' : 'Guardado (carga manual)'} />;
+    if (guardado)
+      return (
+        <Tag
+          severity="success"
+          value={origen === 'SCRAPE' ? 'Guardado (obtenido automáticamente)' : 'Guardado (carga manual)'}
+        />
+      );
     if (origen === 'SCRAPE') return <Tag severity="info" value="Obtenido automáticamente — revisar antes de guardar" />;
     return <Tag severity="warning" value="Sin datos — cargar a mano" />;
   }
@@ -86,14 +105,15 @@ export default function LsdTopesPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-gauge-high" /> Topes Previsionales (LSD)</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-gauge-high" /> Topes Previsionales (LSD)
+        </h2>
       </div>
 
       <div className="lsd-card">
         <p className="lsd-card-desc">
-          Tope de base imponible de aportes (SIPA/INSSJyP/Obra Social+FSR) vigente para el período,
-          fijado mensualmente por ANSES. Se intenta autocompletar de una fuente pública — siempre
-          revisable y editable antes de guardar.
+          Tope de base imponible de aportes (SIPA/INSSJyP/Obra Social+FSR) vigente para el período, fijado mensualmente
+          por ANSES. Se intenta autocompletar de una fuente pública — siempre revisable y editable antes de guardar.
         </p>
 
         <div className="lsd-topes-form">
@@ -106,8 +126,14 @@ export default function LsdTopesPage() {
             <label>Base imponible mínima</label>
             <InputNumber
               value={minimo}
-              onValueChange={e => { setMinimo(e.value); setEditado(true); }}
-              mode="decimal" locale="es-AR" minFractionDigits={2} maxFractionDigits={2}
+              onValueChange={e => {
+                setMinimo(e.value);
+                setEditado(true);
+              }}
+              mode="decimal"
+              locale="es-AR"
+              minFractionDigits={2}
+              maxFractionDigits={2}
               disabled={cargando}
             />
           </div>
@@ -116,8 +142,14 @@ export default function LsdTopesPage() {
             <label>Base imponible máxima</label>
             <InputNumber
               value={maximo}
-              onValueChange={e => { setMaximo(e.value); setEditado(true); }}
-              mode="decimal" locale="es-AR" minFractionDigits={2} maxFractionDigits={2}
+              onValueChange={e => {
+                setMaximo(e.value);
+                setEditado(true);
+              }}
+              mode="decimal"
+              locale="es-AR"
+              minFractionDigits={2}
+              maxFractionDigits={2}
               disabled={cargando}
             />
           </div>
@@ -125,7 +157,10 @@ export default function LsdTopesPage() {
           <div className="lsd-topes-estado">{estado()}</div>
           {fuente && (
             <div className="lsd-topes-fuente">
-              Fuente: <a href={fuente} target="_blank" rel="noreferrer">{nombreSitio(fuente)}</a>
+              Fuente:{' '}
+              <a href={fuente} target="_blank" rel="noreferrer">
+                {nombreSitio(fuente)}
+              </a>
             </div>
           )}
 

@@ -10,7 +10,10 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
 export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
@@ -22,9 +25,13 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
   const [detallePorRecibo, setDetallePorRecibo] = useState({});
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) buscar(); }, [columna, empresa?.id]);
+  useEffect(() => {
+    if (empresa) buscar();
+  }, [columna, empresa?.id]);
 
-  function rowId(r) { return `${r.periodo}|${r.empleado}|${r.numero}`; }
+  function rowId(r) {
+    return `${r.periodo}|${r.empleado}|${r.numero}`;
+  }
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -32,7 +39,10 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
   }
 
   async function buscar(f = filtro) {
-    if (!f.periodo) { setRegistros([]); return; }
+    if (!f.periodo) {
+      setRegistros([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getListadoContribuciones({ ...f, columna, empresa: empresa?.id });
@@ -79,7 +89,10 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
   }
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha_recibo ? new Date(row.fecha_recibo).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+  const fechaTemplate = row =>
+    row.fecha_recibo
+      ? new Date(row.fecha_recibo).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      : '—';
 
   const esContribucion = columna === 'CONTRIBUCION';
   const titulo = esContribucion ? 'Listado de Contribuciones' : 'Listado de Auxiliares';
@@ -90,13 +103,21 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className={icono} /> {titulo}</h2>
+        <h2 className="page-title">
+          <i className={icono} /> {titulo}
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Período</label>
-          <PeriodoSelect value={filtro.periodo} onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))} empresa={empresa?.id} placeholder="" style={{ width: '220px' }} />
+          <PeriodoSelect
+            value={filtro.periodo}
+            onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+            empresa={empresa?.id}
+            placeholder=""
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Legajo</label>
@@ -114,11 +135,26 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
           <label>Grupo</label>
           <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => {
-          if (!filtro.periodo) { toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' }); return; }
-          buscar();
-        }} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => {
+            if (!filtro.periodo) {
+              toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
+              return;
+            }
+            buscar();
+          }}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <DataTable
@@ -129,10 +165,16 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
         paginator={registros.length > 15}
         rows={15}
         paginatorRight={<span className="total-registros">Total: {registros.length} registros</span>}
-        footer={registros.length > 0 && registros.length <= 15
-          ? <div className="table-footer-right"><span className="total-registros">Total: {registros.length} registros</span></div>
-          : null}
-        emptyMessage={filtro.periodo ? 'No hay registros para los filtros seleccionados' : 'Elegí un período para buscar registros'}
+        footer={
+          registros.length > 0 && registros.length <= 15 ? (
+            <div className="table-footer-right">
+              <span className="total-registros">Total: {registros.length} registros</span>
+            </div>
+          ) : null
+        }
+        emptyMessage={
+          filtro.periodo ? 'No hay registros para los filtros seleccionados' : 'Elegí un período para buscar registros'
+        }
         expandedRows={expandedRows}
         onRowToggle={onRowToggle}
         rowExpansionTemplate={rowExpansionTemplate}
@@ -143,8 +185,14 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
         <Column body={nombreTemplate} header="Apellido y Nombre" />
         <Column field="periodo" header="Período" style={{ width: '110px' }} />
         <Column body={fechaTemplate} header="Fecha" style={{ width: '100px' }} />
-        <Column body={r => money(r.total)} header={esContribucion ? 'Contribución' : 'Auxiliar'} style={{ width: '130px' }} />
-        {esContribucion && <Column body={r => money(r.costo_laboral)} header="Costo Laboral" style={{ width: '130px' }} />}
+        <Column
+          body={r => money(r.total)}
+          header={esContribucion ? 'Contribución' : 'Auxiliar'}
+          style={{ width: '130px' }}
+        />
+        {esContribucion && (
+          <Column body={r => money(r.costo_laboral)} header="Costo Laboral" style={{ width: '130px' }} />
+        )}
       </DataTable>
     </div>
   );

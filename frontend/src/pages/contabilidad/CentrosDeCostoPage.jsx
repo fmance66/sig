@@ -16,18 +16,22 @@ const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
 export default function CentrosDeCostoPage() {
   const { empresa } = useEmpresa();
-  const [centros, setCentros]   = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [centros, setCentros] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(centros.length); }, [centros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(centros.length);
+  }, [centros]);
 
   async function load() {
     setLoading(true);
@@ -35,7 +39,11 @@ export default function CentrosDeCostoPage() {
       const res = await api.getCentrosCosto(empresa.id);
       setCentros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de centros de costo' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de centros de costo',
+      });
     } finally {
       setLoading(false);
     }
@@ -107,10 +115,22 @@ export default function CentrosDeCostoPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -126,7 +146,13 @@ export default function CentrosDeCostoPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -138,7 +164,9 @@ export default function CentrosDeCostoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-sitemap" /> Centros de Costo</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-sitemap" /> Centros de Costo
+        </h2>
       </div>
 
       <DataTable
@@ -150,7 +178,7 @@ export default function CentrosDeCostoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay centros de costo registrados"
         size="small"
@@ -160,7 +188,12 @@ export default function CentrosDeCostoPage() {
         <Column field="id" header="Centro de Costo" sortable style={{ width: '180px' }} />
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -176,12 +209,16 @@ export default function CentrosDeCostoPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Código <span className="required">*</span></label>
+              <label>
+                Código <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
           <div className="form-field">
-            <label>Descripción <span className="required">*</span></label>
+            <label>
+              Descripción <span className="required">*</span>
+            </label>
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">

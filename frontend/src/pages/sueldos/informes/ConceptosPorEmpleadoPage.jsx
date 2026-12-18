@@ -9,7 +9,7 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const fecha = v => v ? new Date(v).toLocaleDateString('es-AR') : '—';
+const fecha = v => (v ? new Date(v).toLocaleDateString('es-AR') : '—');
 
 export default function ConceptosPorEmpleadoPage() {
   const { empresa } = useEmpresa();
@@ -19,7 +19,9 @@ export default function ConceptosPorEmpleadoPage() {
   const [expandedRows, setExpandedRows] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { setEmpleados([]); }, [empresa?.id]);
+  useEffect(() => {
+    setEmpleados([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -62,13 +64,26 @@ export default function ConceptosPorEmpleadoPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-user-tag" /> Conceptos por Empleado</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-user-tag" /> Conceptos por Empleado
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading} ocultar={['periodo', 'estado']}>
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+        ocultar={['periodo', 'estado']}
+      >
         <div className="form-field informe-toolbar-extra">
           <label>Concepto</label>
-          <FiltroTexto name="concepto" value={filtro.concepto} onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))} />
+          <FiltroTexto
+            name="concepto"
+            value={filtro.concepto}
+            onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))}
+          />
         </div>
       </InformeFiltro>
 

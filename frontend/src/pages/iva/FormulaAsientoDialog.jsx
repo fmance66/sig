@@ -11,16 +11,34 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as api from '../../api/formulaAsiento';
 
-const SALDO_OPTIONS = [{ label: 'Debe', value: 'DEBE' }, { label: 'Haber', value: 'HABER' }];
-const ASIENTO_NEGATIVO_OPTIONS = [{ label: 'Negativo', value: 'NEGATIVO' }, { label: 'Invertir', value: 'INVERTIR' }];
-const FECHA_OPTIONS = [{ label: 'Fecha del comprobante', value: 'FECHA' }, { label: 'Fecha de ejercicio', value: 'FECHA_EJERCICIO' }];
+const SALDO_OPTIONS = [
+  { label: 'Debe', value: 'DEBE' },
+  { label: 'Haber', value: 'HABER' },
+];
+const ASIENTO_NEGATIVO_OPTIONS = [
+  { label: 'Negativo', value: 'NEGATIVO' },
+  { label: 'Invertir', value: 'INVERTIR' },
+];
+const FECHA_OPTIONS = [
+  { label: 'Fecha del comprobante', value: 'FECHA' },
+  { label: 'Fecha de ejercicio', value: 'FECHA_EJERCICIO' },
+];
 export const GRUPO_LABELS = { IVA_VENTA: 'Venta', IVA_COMPRA: 'Compra', COBRO: 'Cobro', PAGO: 'Pago' };
 
 const EMPTY_FORM = {
-  id: '', descripcion: '', fecha: 'FECHA', leyenda: '', condicion: '',
-  asiento_negativo: 'NEGATIVO', orden: null,
-  pesificar: false, unir_asientos: true, combinar_cuentas: true,
-  dividir_rubro: false, dividir_proyecto: false, dividir_imputable: false,
+  id: '',
+  descripcion: '',
+  fecha: 'FECHA',
+  leyenda: '',
+  condicion: '',
+  asiento_negativo: 'NEGATIVO',
+  orden: null,
+  pesificar: false,
+  unir_asientos: true,
+  combinar_cuentas: true,
+  dividir_rubro: false,
+  dividir_proyecto: false,
+  dividir_imputable: false,
 };
 const EMPTY_MOVIMIENTO = { movimiento: null, cuenta: null, saldo: null, formula: '', leyenda: '' };
 const EMPTY_CENTRO_COSTO = { movimiento: null, centro_de_costo: null, porcentaje: '' };
@@ -30,7 +48,18 @@ const EMPTY_PROYECTO = { proyecto: null, condicion: '' };
 // patrón sub-form + tabla que AsientoModeloDialog.jsx, con 3 sub-recursos en
 // vez de 1 (Movimientos/Centros de Costo/Proyectos) y campos de fórmula
 // (DSL evaluado por backend/src/lib/formulaEngineAsiento.js) en vez de texto libre.
-export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa, grupo, modelo, cuentas, centrosCosto, proyectos, toast }) {
+export default function FormulaAsientoDialog({
+  visible,
+  onHide,
+  onSaved,
+  empresa,
+  grupo,
+  modelo,
+  cuentas,
+  centrosCosto,
+  proyectos,
+  toast,
+}) {
   const editMode = !!modelo;
   const [activeTab, setActiveTab] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -51,12 +80,18 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
     setProyectoForm(EMPTY_PROYECTO);
     if (modelo) {
       setForm({
-        id: modelo.id, descripcion: modelo.descripcion ?? '', fecha: modelo.fecha ?? 'FECHA',
-        leyenda: modelo.leyenda ?? '', condicion: modelo.condicion ?? '',
-        asiento_negativo: modelo.asiento_negativo ?? 'NEGATIVO', orden: modelo.orden ?? null,
-        pesificar: !!modelo.pesificar, unir_asientos: modelo.unir_asientos !== false,
+        id: modelo.id,
+        descripcion: modelo.descripcion ?? '',
+        fecha: modelo.fecha ?? 'FECHA',
+        leyenda: modelo.leyenda ?? '',
+        condicion: modelo.condicion ?? '',
+        asiento_negativo: modelo.asiento_negativo ?? 'NEGATIVO',
+        orden: modelo.orden ?? null,
+        pesificar: !!modelo.pesificar,
+        unir_asientos: modelo.unir_asientos !== false,
         combinar_cuentas: modelo.combinar_cuentas !== false,
-        dividir_rubro: !!modelo.dividir_rubro, dividir_proyecto: !!modelo.dividir_proyecto,
+        dividir_rubro: !!modelo.dividir_rubro,
+        dividir_proyecto: !!modelo.dividir_proyecto,
         dividir_imputable: !!modelo.dividir_imputable,
       });
       loadSub(modelo.id);
@@ -76,7 +111,9 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
         api.getCentrosCosto(id, empresa),
         api.getProyectosModelo(id, empresa),
       ]);
-      setMovimientosState(movRes.data.resultado.map(m => ({ ...m, formula: m.formula ?? '', leyenda: m.leyenda ?? '' })));
+      setMovimientosState(
+        movRes.data.resultado.map(m => ({ ...m, formula: m.formula ?? '', leyenda: m.leyenda ?? '' })),
+      );
       setCentrosCostoRows(ccRes.data.resultado.map(c => ({ ...c, porcentaje: c.porcentaje ?? '' })));
       setProyectosRows(pyRes.data.resultado.map(p => ({ ...p, condicion: p.condicion ?? '' })));
     } catch {
@@ -170,7 +207,11 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
       await api.setMovimientos(id, empresa, movimientos);
       await api.setCentrosCosto(id, empresa, centrosCostoRows);
       await api.setProyectosModelo(id, empresa, proyectosRows);
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Fórmula de asiento actualizada' : 'Fórmula de asiento creada' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Fórmula de asiento actualizada' : 'Fórmula de asiento creada',
+      });
       onSaved();
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
@@ -185,13 +226,19 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
     .map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
   const cuentaDescripcion = id => cuentas.find(c => c.id === id)?.descripcion ?? '';
 
-  const centroCostoOptions = (centrosCosto || []).map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
+  const centroCostoOptions = (centrosCosto || []).map(c => ({
+    label: `${c.id} - ${c.descripcion ?? ''}`,
+    value: c.id,
+  }));
   const centroCostoDescripcion = id => centrosCosto.find(c => c.id === id)?.descripcion ?? '';
 
   const proyectoOptions = (proyectos || []).map(p => ({ label: `${p.id} - ${p.descripcion ?? ''}`, value: p.id }));
   const proyectoDescripcion = id => proyectos.find(p => p.id === id)?.descripcion ?? '';
 
-  const movimientoOptions = movimientos.map(m => ({ label: `${m.movimiento} - ${cuentaDescripcion(m.cuenta)}`, value: m.movimiento }));
+  const movimientoOptions = movimientos.map(m => ({
+    label: `${m.movimiento} - ${cuentaDescripcion(m.cuenta)}`,
+    value: m.movimiento,
+  }));
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -204,7 +251,11 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
     <Dialog
       visible={visible}
       onHide={onHide}
-      header={editMode ? `Modificar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}` : `Agregar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`}
+      header={
+        editMode
+          ? `Modificar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
+          : `Agregar fórmula de asiento — ${GRUPO_LABELS[grupo] ?? grupo ?? ''}`
+      }
       footer={dialogFooter}
       style={{ width: '850px' }}
       modal
@@ -216,32 +267,55 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
           <div className="form-grid">
             {!editMode && (
               <div className="form-field">
-                <label>Modelo <span className="required">*</span></label>
+                <label>
+                  Modelo <span className="required">*</span>
+                </label>
                 <InputText name="id" value={form.id} onChange={handleChange} />
               </div>
             )}
             <div className="form-field form-field--full">
-              <label>Descripción <span className="required">*</span></label>
+              <label>
+                Descripción <span className="required">*</span>
+              </label>
               <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
             </div>
             <div className="form-field">
               <label>Fecha del asiento</label>
-              <Dropdown name="fecha" value={form.fecha} options={FECHA_OPTIONS} editable
-                onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))} />
+              <Dropdown
+                name="fecha"
+                value={form.fecha}
+                options={FECHA_OPTIONS}
+                editable
+                onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+              />
             </div>
             <div className="form-field">
               <label>Signo</label>
-              <Dropdown name="asiento_negativo" value={form.asiento_negativo} options={ASIENTO_NEGATIVO_OPTIONS}
-                onChange={e => setForm(prev => ({ ...prev, asiento_negativo: e.value }))} />
+              <Dropdown
+                name="asiento_negativo"
+                value={form.asiento_negativo}
+                options={ASIENTO_NEGATIVO_OPTIONS}
+                onChange={e => setForm(prev => ({ ...prev, asiento_negativo: e.value }))}
+              />
             </div>
             <div className="form-field">
               <label>Orden</label>
-              <InputNumber value={form.orden} onValueChange={e => setForm(prev => ({ ...prev, orden: e.value }))} showButtons={false} />
+              <InputNumber
+                value={form.orden}
+                onValueChange={e => setForm(prev => ({ ...prev, orden: e.value }))}
+                showButtons={false}
+              />
             </div>
             <div className="form-field form-field--full">
               <label>Leyenda (fórmula)</label>
-              <InputTextarea name="leyenda" value={form.leyenda} onChange={handleChange} rows={2} autoResize
-                placeholder='PERIODO+" Venta N° "+COMPROBANTE' />
+              <InputTextarea
+                name="leyenda"
+                value={form.leyenda}
+                onChange={handleChange}
+                rows={2}
+                autoResize
+                placeholder='PERIODO+" Venta N° "+COMPROBANTE'
+              />
             </div>
             <div className="form-field form-field--full">
               <label>Condición (fórmula, opcional)</label>
@@ -271,42 +345,78 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
               <div className="form-grid">
                 <div className="form-field">
                   <label>N°</label>
-                  <InputNumber value={movimientoForm.movimiento} onValueChange={e => setMovimientoForm(prev => ({ ...prev, movimiento: e.value }))} showButtons={false} />
+                  <InputNumber
+                    value={movimientoForm.movimiento}
+                    onValueChange={e => setMovimientoForm(prev => ({ ...prev, movimiento: e.value }))}
+                    showButtons={false}
+                  />
                 </div>
                 <div className="form-field">
                   <label>Cuenta</label>
-                  <Dropdown value={movimientoForm.cuenta} options={cuentaOptions} filter showClear
-                    onChange={e => setMovimientoForm(prev => ({ ...prev, cuenta: e.value }))} />
+                  <Dropdown
+                    value={movimientoForm.cuenta}
+                    options={cuentaOptions}
+                    filter
+                    showClear
+                    onChange={e => setMovimientoForm(prev => ({ ...prev, cuenta: e.value }))}
+                  />
                 </div>
                 <div className="form-field">
                   <label>Saldo</label>
-                  <Dropdown value={movimientoForm.saldo} options={SALDO_OPTIONS} onChange={e => setMovimientoForm(prev => ({ ...prev, saldo: e.value }))} />
+                  <Dropdown
+                    value={movimientoForm.saldo}
+                    options={SALDO_OPTIONS}
+                    onChange={e => setMovimientoForm(prev => ({ ...prev, saldo: e.value }))}
+                  />
                 </div>
                 <div className="form-field form-field--full">
                   <label>Fórmula del importe</label>
-                  <InputTextarea value={movimientoForm.formula} onChange={e => setMovimientoForm(prev => ({ ...prev, formula: e.target.value }))} rows={2} autoResize
-                    placeholder="IVA_TOTAL, IMPUESTOS(IIBB), NETO_TOTAL+NOGRAVADO_TOTAL+EXENTO_TOTAL..." />
+                  <InputTextarea
+                    value={movimientoForm.formula}
+                    onChange={e => setMovimientoForm(prev => ({ ...prev, formula: e.target.value }))}
+                    rows={2}
+                    autoResize
+                    placeholder="IVA_TOTAL, IMPUESTOS(IIBB), NETO_TOTAL+NOGRAVADO_TOTAL+EXENTO_TOTAL..."
+                  />
                 </div>
                 <div className="form-field form-field--full">
                   <label>Leyenda de la línea</label>
-                  <InputText value={movimientoForm.leyenda} onChange={e => setMovimientoForm(prev => ({ ...prev, leyenda: e.target.value }))} />
+                  <InputText
+                    value={movimientoForm.leyenda}
+                    onChange={e => setMovimientoForm(prev => ({ ...prev, leyenda: e.target.value }))}
+                  />
                 </div>
               </div>
               <div className="sub-form-actions">
                 <Button label="Agregar movimiento" icon="fa-solid fa-plus" size="small" onClick={addMovimiento} />
               </div>
             </div>
-            <DataTable value={movimientos} loading={loadingSub} size="small" stripedRows emptyMessage="Esta fórmula todavía no tiene movimientos cargados">
+            <DataTable
+              value={movimientos}
+              loading={loadingSub}
+              size="small"
+              stripedRows
+              emptyMessage="Esta fórmula todavía no tiene movimientos cargados"
+            >
               <Column field="movimiento" header="N°" style={{ width: '60px' }} />
               <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
               <Column body={m => cuentaDescripcion(m.cuenta)} header="Descripción" />
               <Column field="saldo" header="Saldo" style={{ width: '90px' }} />
               <Column field="formula" header="Fórmula" />
-              <Column body={(row, { rowIndex }) => (
-                <div className="acciones-col">
-                  <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeMovimiento(rowIndex)} />
-                </div>
-              )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+              <Column
+                body={(row, { rowIndex }) => (
+                  <div className="acciones-col">
+                    <Button
+                      icon="fa-solid fa-trash"
+                      className="p-button-text p-button-sm p-button-danger"
+                      onClick={() => removeMovimiento(rowIndex)}
+                    />
+                  </div>
+                )}
+                header="Acciones"
+                alignHeader="center"
+                style={{ width: '80px', textAlign: 'center' }}
+              />
             </DataTable>
           </div>
         </TabPanel>
@@ -317,33 +427,60 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
               <div className="form-grid">
                 <div className="form-field">
                   <label>Movimiento</label>
-                  <Dropdown value={centroCostoForm.movimiento} options={movimientoOptions} showClear
-                    onChange={e => setCentroCostoForm(prev => ({ ...prev, movimiento: e.value }))} />
+                  <Dropdown
+                    value={centroCostoForm.movimiento}
+                    options={movimientoOptions}
+                    showClear
+                    onChange={e => setCentroCostoForm(prev => ({ ...prev, movimiento: e.value }))}
+                  />
                 </div>
                 <div className="form-field">
                   <label>Centro de costo</label>
-                  <Dropdown value={centroCostoForm.centro_de_costo} options={centroCostoOptions} filter showClear
-                    onChange={e => setCentroCostoForm(prev => ({ ...prev, centro_de_costo: e.value }))} />
+                  <Dropdown
+                    value={centroCostoForm.centro_de_costo}
+                    options={centroCostoOptions}
+                    filter
+                    showClear
+                    onChange={e => setCentroCostoForm(prev => ({ ...prev, centro_de_costo: e.value }))}
+                  />
                 </div>
                 <div className="form-field form-field--full">
                   <label>Porcentaje (fórmula)</label>
-                  <InputText value={centroCostoForm.porcentaje} onChange={e => setCentroCostoForm(prev => ({ ...prev, porcentaje: e.target.value }))} />
+                  <InputText
+                    value={centroCostoForm.porcentaje}
+                    onChange={e => setCentroCostoForm(prev => ({ ...prev, porcentaje: e.target.value }))}
+                  />
                 </div>
               </div>
               <div className="sub-form-actions">
                 <Button label="Agregar centro de costo" icon="fa-solid fa-plus" size="small" onClick={addCentroCosto} />
               </div>
             </div>
-            <DataTable value={centrosCostoRows} loading={loadingSub} size="small" stripedRows emptyMessage="Esta fórmula todavía no divide por centros de costo">
+            <DataTable
+              value={centrosCostoRows}
+              loading={loadingSub}
+              size="small"
+              stripedRows
+              emptyMessage="Esta fórmula todavía no divide por centros de costo"
+            >
               <Column field="movimiento" header="Mov. N°" style={{ width: '80px' }} />
               <Column field="centro_de_costo" header="Centro de costo" style={{ width: '140px' }} />
               <Column body={c => centroCostoDescripcion(c.centro_de_costo)} header="Descripción" />
               <Column field="porcentaje" header="Porcentaje" />
-              <Column body={(row, { rowIndex }) => (
-                <div className="acciones-col">
-                  <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeCentroCosto(rowIndex)} />
-                </div>
-              )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+              <Column
+                body={(row, { rowIndex }) => (
+                  <div className="acciones-col">
+                    <Button
+                      icon="fa-solid fa-trash"
+                      className="p-button-text p-button-sm p-button-danger"
+                      onClick={() => removeCentroCosto(rowIndex)}
+                    />
+                  </div>
+                )}
+                header="Acciones"
+                alignHeader="center"
+                style={{ width: '80px', textAlign: 'center' }}
+              />
             </DataTable>
           </div>
         </TabPanel>
@@ -354,27 +491,50 @@ export default function FormulaAsientoDialog({ visible, onHide, onSaved, empresa
               <div className="form-grid">
                 <div className="form-field">
                   <label>Proyecto</label>
-                  <Dropdown value={proyectoForm.proyecto} options={proyectoOptions} filter showClear
-                    onChange={e => setProyectoForm(prev => ({ ...prev, proyecto: e.value }))} />
+                  <Dropdown
+                    value={proyectoForm.proyecto}
+                    options={proyectoOptions}
+                    filter
+                    showClear
+                    onChange={e => setProyectoForm(prev => ({ ...prev, proyecto: e.value }))}
+                  />
                 </div>
                 <div className="form-field form-field--full">
                   <label>Condición (fórmula, opcional)</label>
-                  <InputText value={proyectoForm.condicion} onChange={e => setProyectoForm(prev => ({ ...prev, condicion: e.target.value }))} />
+                  <InputText
+                    value={proyectoForm.condicion}
+                    onChange={e => setProyectoForm(prev => ({ ...prev, condicion: e.target.value }))}
+                  />
                 </div>
               </div>
               <div className="sub-form-actions">
                 <Button label="Agregar proyecto" icon="fa-solid fa-plus" size="small" onClick={addProyecto} />
               </div>
             </div>
-            <DataTable value={proyectosRows} loading={loadingSub} size="small" stripedRows emptyMessage="Esta fórmula todavía no tiene proyectos asociados">
+            <DataTable
+              value={proyectosRows}
+              loading={loadingSub}
+              size="small"
+              stripedRows
+              emptyMessage="Esta fórmula todavía no tiene proyectos asociados"
+            >
               <Column field="proyecto" header="Proyecto" style={{ width: '140px' }} />
               <Column body={p => proyectoDescripcion(p.proyecto)} header="Descripción" />
               <Column field="condicion" header="Condición" />
-              <Column body={(row, { rowIndex }) => (
-                <div className="acciones-col">
-                  <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeProyecto(rowIndex)} />
-                </div>
-              )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+              <Column
+                body={(row, { rowIndex }) => (
+                  <div className="acciones-col">
+                    <Button
+                      icon="fa-solid fa-trash"
+                      className="p-button-text p-button-sm p-button-danger"
+                      onClick={() => removeProyecto(rowIndex)}
+                    />
+                  </div>
+                )}
+                header="Acciones"
+                alignHeader="center"
+                style={{ width: '80px', textAlign: 'center' }}
+              />
             </DataTable>
           </div>
         </TabPanel>

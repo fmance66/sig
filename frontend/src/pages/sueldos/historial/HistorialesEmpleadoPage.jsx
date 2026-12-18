@@ -34,10 +34,25 @@ export default function HistorialesEmpleadoPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { if (empresa) empleadosApi.getEmpleados(empresa.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {}); }, [empresa?.id]);
-  useEffect(() => { camposApi.getAll().then(res => setCampos(res.data.resultado)).catch(() => {}); }, []);
-  useEffect(() => { setVisibleCount(historiales.length); }, [historiales]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa)
+      empleadosApi
+        .getEmpleados(empresa.id, 'activo')
+        .then(res => setEmpleados(res.data.resultado))
+        .catch(() => {});
+  }, [empresa?.id]);
+  useEffect(() => {
+    camposApi
+      .getAll()
+      .then(res => setCampos(res.data.resultado))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    setVisibleCount(historiales.length);
+  }, [historiales]);
 
   async function load() {
     setLoading(true);
@@ -94,9 +109,19 @@ export default function HistorialesEmpleadoPage() {
       if (editMode) {
         await api.updateHistorialEmpleado(form.empleado, form.campo, fecha_desde, { fecha_hasta, valor: form.valor });
       } else {
-        await api.createHistorialEmpleado({ empleado: form.empleado, campo: form.campo, fecha_desde, fecha_hasta, valor: form.valor });
+        await api.createHistorialEmpleado({
+          empleado: form.empleado,
+          campo: form.campo,
+          fecha_desde,
+          fecha_hasta,
+          valor: form.valor,
+        });
       }
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Historial actualizado' : 'Historial creado' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Historial actualizado' : 'Historial creado',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -131,12 +156,24 @@ export default function HistorialesEmpleadoPage() {
   const campoOptions = campos.map(c => ({ label: `${c.id} - ${c.descripcion ?? ''}`, value: c.id }));
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = (field) => (row) => row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = field => row => (row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -149,13 +186,18 @@ export default function HistorialesEmpleadoPage() {
 
   const hasPaginator = historiales.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && historiales.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && historiales.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -167,7 +209,9 @@ export default function HistorialesEmpleadoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-user-clock" /> Historiales de Empleado</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-user-clock" /> Historiales de Empleado
+        </h2>
       </div>
 
       <DataTable
@@ -179,7 +223,7 @@ export default function HistorialesEmpleadoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre', 'campo', 'campo_desc']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay historiales registrados"
@@ -191,10 +235,21 @@ export default function HistorialesEmpleadoPage() {
         <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
         <Column field="campo" header="Campo" sortable style={{ width: '140px' }} />
         <Column field="campo_desc" header="Descripción" />
-        <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" sortField="fecha_desde" sortable style={{ width: '110px' }} />
+        <Column
+          body={fechaTemplate('fecha_desde')}
+          header="Fecha Desde"
+          sortField="fecha_desde"
+          sortable
+          style={{ width: '110px' }}
+        />
         <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
         <Column field="valor" header="Valor" style={{ width: '120px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -209,24 +264,55 @@ export default function HistorialesEmpleadoPage() {
       >
         <div className="form-grid">
           <div className="form-field form-field--full">
-            <label>Empleado <span className="required">*</span></label>
-            <Dropdown name="empleado" value={form.empleado} options={empleadoOptions}
-              onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+            <label>
+              Empleado <span className="required">*</span>
+            </label>
+            <Dropdown
+              name="empleado"
+              value={form.empleado}
+              options={empleadoOptions}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
           </div>
           <div className="form-field form-field--full">
-            <label>Campo <span className="required">*</span></label>
-            <Dropdown name="campo" value={form.campo} options={campoOptions}
-              onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+            <label>
+              Campo <span className="required">*</span>
+            </label>
+            <Dropdown
+              name="campo"
+              value={form.campo}
+              options={campoOptions}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
-            <label>Fecha Desde <span className="required">*</span></label>
-            <Calendar value={form.fecha_desde} onChange={e => setForm(prev => ({ ...prev, fecha_desde: e.value }))}
-              dateFormat="dd/mm/yy" showIcon disabled={editMode} />
+            <label>
+              Fecha Desde <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha_desde}
+              onChange={e => setForm(prev => ({ ...prev, fecha_desde: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
             <label>Fecha Hasta</label>
-            <Calendar value={form.fecha_hasta} onChange={e => setForm(prev => ({ ...prev, fecha_hasta: e.value }))}
-              dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha_hasta}
+              onChange={e => setForm(prev => ({ ...prev, fecha_hasta: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field form-field--full">
             <label>Valor</label>

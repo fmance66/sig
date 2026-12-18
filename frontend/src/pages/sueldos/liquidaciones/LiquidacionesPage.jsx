@@ -17,7 +17,14 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 
 const TIPO_OPTIONS = [
-  'MENSUAL', 'QUINCENA_1', 'QUINCENA_2', 'AGUINALDO', 'VACACIONES', 'RENUNCIA', 'DESPIDO', 'OTROS',
+  'MENSUAL',
+  'QUINCENA_1',
+  'QUINCENA_2',
+  'AGUINALDO',
+  'VACACIONES',
+  'RENUNCIA',
+  'DESPIDO',
+  'OTROS',
 ].map(v => ({ label: v.replaceAll('_', ' '), value: v }));
 
 const ESTADO_OPTIONS = [
@@ -27,7 +34,13 @@ const ESTADO_OPTIONS = [
 ];
 
 const CONCEPTO_PREDEF_OPTIONS = [
-  'TODO', 'GRUPAL', 'INDIVIDUAL', 'GENERAL', 'GRUPAL_INDIVIDUAL', 'GRUPAL_GENERAL', 'INDIVIDUAL_GENERAL',
+  'TODO',
+  'GRUPAL',
+  'INDIVIDUAL',
+  'GENERAL',
+  'GRUPAL_INDIVIDUAL',
+  'GRUPAL_GENERAL',
+  'INDIVIDUAL_GENERAL',
 ].map(v => ({ label: v.replaceAll('_', ' + '), value: v }));
 
 function periodoToDate(periodo) {
@@ -48,9 +61,20 @@ function mesAnteriorPeriodo() {
 }
 
 const EMPTY_FORM = {
-  periodo: '', tipo: 'MENSUAL', estado: 'ABIERTA', fecha: null, fecha_desde: null, fecha_hasta: null,
-  descripcion: '', concepto_predef: 'TODO', fecha_pago: null, lugar_pago: '',
-  fecha_deposito: null, periodo_deposito: '', banco_deposito: '', orden: '',
+  periodo: '',
+  tipo: 'MENSUAL',
+  estado: 'ABIERTA',
+  fecha: null,
+  fecha_desde: null,
+  fecha_hasta: null,
+  descripcion: '',
+  concepto_predef: 'TODO',
+  fecha_pago: null,
+  lugar_pago: '',
+  fecha_deposito: null,
+  periodo_deposito: '',
+  banco_deposito: '',
+  orden: '',
 };
 
 export default function LiquidacionesPage() {
@@ -66,8 +90,12 @@ export default function LiquidacionesPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(liquidaciones.length); }, [liquidaciones]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(liquidaciones.length);
+  }, [liquidaciones]);
 
   async function load() {
     setLoading(true);
@@ -89,12 +117,20 @@ export default function LiquidacionesPage() {
 
   function openEdit(row) {
     setForm({
-      periodo: row.periodo, tipo: row.tipo ?? 'MENSUAL', estado: row.estado ?? 'ABIERTA',
-      fecha: toDate(row.fecha), fecha_desde: toDate(row.fecha_desde), fecha_hasta: toDate(row.fecha_hasta),
-      descripcion: row.descripcion ?? '', concepto_predef: row.concepto_predef ?? 'TODO',
-      fecha_pago: toDate(row.fecha_pago), lugar_pago: row.lugar_pago ?? '',
-      fecha_deposito: toDate(row.fecha_deposito), periodo_deposito: row.periodo_deposito ?? '',
-      banco_deposito: row.banco_deposito ?? '', orden: row.orden ?? '',
+      periodo: row.periodo,
+      tipo: row.tipo ?? 'MENSUAL',
+      estado: row.estado ?? 'ABIERTA',
+      fecha: toDate(row.fecha),
+      fecha_desde: toDate(row.fecha_desde),
+      fecha_hasta: toDate(row.fecha_hasta),
+      descripcion: row.descripcion ?? '',
+      concepto_predef: row.concepto_predef ?? 'TODO',
+      fecha_pago: toDate(row.fecha_pago),
+      lugar_pago: row.lugar_pago ?? '',
+      fecha_deposito: toDate(row.fecha_deposito),
+      periodo_deposito: row.periodo_deposito ?? '',
+      banco_deposito: row.banco_deposito ?? '',
+      orden: row.orden ?? '',
     });
     setEditMode(true);
     setDialogVisible(true);
@@ -125,7 +161,11 @@ export default function LiquidacionesPage() {
       } else {
         await api.createLiquidacion({ periodo: form.periodo, empresa: empresa?.id, ...payload });
       }
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Liquidación actualizada' : 'Liquidación creada' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Liquidación actualizada' : 'Liquidación creada',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -156,21 +196,45 @@ export default function LiquidacionesPage() {
     });
   }
 
-  const fechaTemplate = field => (row) => row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = field => row => (row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—');
 
-  const estadoTemplate = (row) => {
+  const estadoTemplate = row => {
     const cls = row.estado ? `estado-badge estado-badge--${row.estado.toLowerCase()}` : 'estado-badge';
     return <span className={cls}>{row.estado ?? '—'}</span>;
   };
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-list" className="p-button-text p-button-sm" tooltip="Ver recibos" tooltipOptions={{ position: 'top' }}
-        onClick={() => navigate(`/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(row.periodo)}`)} />
-      <Button icon="fa-solid fa-bolt" className="p-button-text p-button-sm" tooltip="Generar recibos automáticos" tooltipOptions={{ position: 'top' }}
-        onClick={() => navigate(`/sueldos/liquidaciones/recibos-automaticos?periodo=${encodeURIComponent(row.periodo)}`)} />
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-list"
+        className="p-button-text p-button-sm"
+        tooltip="Ver recibos"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => navigate(`/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(row.periodo)}`)}
+      />
+      <Button
+        icon="fa-solid fa-bolt"
+        className="p-button-text p-button-sm"
+        tooltip="Generar recibos automáticos"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() =>
+          navigate(`/sueldos/liquidaciones/recibos-automaticos?periodo=${encodeURIComponent(row.periodo)}`)
+        }
+      />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -183,13 +247,18 @@ export default function LiquidacionesPage() {
 
   const hasPaginator = liquidaciones.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && liquidaciones.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && liquidaciones.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -201,7 +270,9 @@ export default function LiquidacionesPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-calculator" /> Liquidaciones</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-calculator" /> Liquidaciones
+        </h2>
       </div>
 
       <DataTable
@@ -214,7 +285,7 @@ export default function LiquidacionesPage() {
         footer={tableFooter}
         globalFilter={globalFilter}
         globalFilterFields={['periodo', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay liquidaciones registradas"
         size="small"
@@ -226,11 +297,28 @@ export default function LiquidacionesPage() {
         <Column field="periodo" header="Período" sortable style={{ width: '150px' }} />
         <Column field="descripcion" header="Descripción" sortable />
         <Column body={fechaTemplate('fecha')} header="Fecha" sortField="fecha" sortable style={{ width: '100px' }} />
-        <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" sortField="fecha_desde" sortable style={{ width: '110px' }} />
-        <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" sortField="fecha_hasta" sortable style={{ width: '110px' }} />
+        <Column
+          body={fechaTemplate('fecha_desde')}
+          header="Fecha Desde"
+          sortField="fecha_desde"
+          sortable
+          style={{ width: '110px' }}
+        />
+        <Column
+          body={fechaTemplate('fecha_hasta')}
+          header="Fecha Hasta"
+          sortField="fecha_hasta"
+          sortable
+          style={{ width: '110px' }}
+        />
         <Column body={estadoTemplate} header="Estado" sortField="estado" sortable style={{ width: '110px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '80px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '160px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '160px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -246,7 +334,9 @@ export default function LiquidacionesPage() {
         <div className="form-grid">
           <div className="form-row-12">
             <div className="form-field" style={{ gridColumn: 'span 4' }}>
-              <label>Período <span className="required">*</span></label>
+              <label>
+                Período <span className="required">*</span>
+              </label>
               <Calendar
                 value={periodoToDate(form.periodo)}
                 onChange={e => setForm(p => ({ ...p, periodo: dateToPeriodo(e.value) }))}
@@ -272,19 +362,39 @@ export default function LiquidacionesPage() {
           </div>
           <div className="form-field">
             <label>Fecha</label>
-            <Calendar value={form.fecha} onChange={e => setForm(p => ({ ...p, fecha: e.value }))} dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha}
+              onChange={e => setForm(p => ({ ...p, fecha: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
             <label>Fecha Desde</label>
-            <Calendar value={form.fecha_desde} onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))} dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha_desde}
+              onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
             <label>Fecha Hasta</label>
-            <Calendar value={form.fecha_hasta} onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))} dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha_hasta}
+              onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
             <label>Fecha de Pago</label>
-            <Calendar value={form.fecha_pago} onChange={e => setForm(p => ({ ...p, fecha_pago: e.value }))} dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha_pago}
+              onChange={e => setForm(p => ({ ...p, fecha_pago: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field form-field--full">
             <label>Lugar de Pago</label>
@@ -292,7 +402,13 @@ export default function LiquidacionesPage() {
           </div>
           <div className="form-field">
             <label>Conceptos</label>
-            <Dropdown name="concepto_predef" value={form.concepto_predef} options={CONCEPTO_PREDEF_OPTIONS} onChange={handleChange} showClear />
+            <Dropdown
+              name="concepto_predef"
+              value={form.concepto_predef}
+              options={CONCEPTO_PREDEF_OPTIONS}
+              onChange={handleChange}
+              showClear
+            />
           </div>
           <div className="form-field">
             <label>Orden</label>
@@ -300,7 +416,12 @@ export default function LiquidacionesPage() {
           </div>
           <div className="form-field">
             <label>Último Depósito</label>
-            <Calendar value={form.fecha_deposito} onChange={e => setForm(p => ({ ...p, fecha_deposito: e.value }))} dateFormat="dd/mm/yy" showIcon />
+            <Calendar
+              value={form.fecha_deposito}
+              onChange={e => setForm(p => ({ ...p, fecha_deposito: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+            />
           </div>
           <div className="form-field">
             <label>Período Depósito</label>

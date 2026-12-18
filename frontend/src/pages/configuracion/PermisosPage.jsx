@@ -20,22 +20,31 @@ export default function PermisosPage() {
   const toast = useRef(null);
 
   useEffect(() => {
-    api.getGrupos()
+    api
+      .getGrupos()
       .then(res => setGrupos(res.data.resultado))
-      .catch(() => toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los grupos' }));
+      .catch(() =>
+        toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los grupos' }),
+      );
   }, []);
 
   useEffect(() => {
-    if (!grupoId) { setPermisos([]); return; }
+    if (!grupoId) {
+      setPermisos([]);
+      return;
+    }
     setLoading(true);
-    api.getGrupoPermisos(grupoId)
+    api
+      .getGrupoPermisos(grupoId)
       .then(res => setPermisos(res.data.resultado))
-      .catch(() => toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los permisos' }))
+      .catch(() =>
+        toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los permisos' }),
+      )
       .finally(() => setLoading(false));
   }, [grupoId]);
 
   function toggle(modulo, accion, value) {
-    setPermisos(prev => prev.map(p => p.modulo === modulo ? { ...p, [accion]: value } : p));
+    setPermisos(prev => prev.map(p => (p.modulo === modulo ? { ...p, [accion]: value } : p)));
   }
 
   async function handleGuardar() {
@@ -50,7 +59,7 @@ export default function PermisosPage() {
     }
   }
 
-  const checkboxTemplate = (accion) => (row) => (
+  const checkboxTemplate = accion => row => (
     <Checkbox checked={row[accion]} onChange={e => toggle(row.modulo, accion, e.checked)} />
   );
 
@@ -59,7 +68,9 @@ export default function PermisosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-key" /> Permisos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-key" /> Permisos
+        </h2>
       </div>
 
       <div className="permisos-toolbar">
@@ -80,17 +91,39 @@ export default function PermisosPage() {
         <>
           <DataTable value={permisos} loading={loading} size="small" stripedRows>
             <Column body={row => MODULO_LABELS[row.modulo] ?? row.modulo} header="Módulo" />
-            <Column body={checkboxTemplate('ver')} header="Ver" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
-            <Column body={checkboxTemplate('crear')} header="Crear" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
-            <Column body={checkboxTemplate('editar')} header="Editar" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
-            <Column body={checkboxTemplate('eliminar')} header="Eliminar" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+            <Column
+              body={checkboxTemplate('ver')}
+              header="Ver"
+              alignHeader="center"
+              style={{ width: '90px', textAlign: 'center' }}
+            />
+            <Column
+              body={checkboxTemplate('crear')}
+              header="Crear"
+              alignHeader="center"
+              style={{ width: '90px', textAlign: 'center' }}
+            />
+            <Column
+              body={checkboxTemplate('editar')}
+              header="Editar"
+              alignHeader="center"
+              style={{ width: '90px', textAlign: 'center' }}
+            />
+            <Column
+              body={checkboxTemplate('eliminar')}
+              header="Eliminar"
+              alignHeader="center"
+              style={{ width: '90px', textAlign: 'center' }}
+            />
           </DataTable>
           <div className="sub-form-actions">
             <Button label="Guardar" icon="fa-solid fa-check" onClick={handleGuardar} loading={saving} />
           </div>
         </>
       ) : (
-        <p className="tab-empty-msg"><i className="fa-solid fa-circle-info" /> Elegí un grupo para ver y editar sus permisos.</p>
+        <p className="tab-empty-msg">
+          <i className="fa-solid fa-circle-info" /> Elegí un grupo para ver y editar sus permisos.
+        </p>
       )}
     </div>
   );

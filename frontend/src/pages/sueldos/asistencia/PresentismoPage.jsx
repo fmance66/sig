@@ -34,9 +34,19 @@ export default function PresentismoPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { if (empresa) empleadosApi.getEmpleados(empresa.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {}); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(presentismos.length); }, [presentismos]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa)
+      empleadosApi
+        .getEmpleados(empresa.id, 'activo')
+        .then(res => setEmpleados(res.data.resultado))
+        .catch(() => {});
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(presentismos.length);
+  }, [presentismos]);
 
   async function load() {
     setLoading(true);
@@ -94,7 +104,11 @@ export default function PresentismoPage() {
       } else {
         await api.createPresentismo({ empleado: form.empleado, fecha, hora, tipo: form.tipo });
       }
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Presentismo actualizado' : 'Presentismo creado' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Presentismo actualizado' : 'Presentismo creado',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -128,13 +142,25 @@ export default function PresentismoPage() {
   const empleadoOptions = empleados.map(e => ({ label: `${e.legajo} - ${e.apellido}, ${e.nombre}`, value: e.id }));
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
-  const horaTemplate = row => row.hora ? row.hora.slice(0, 5) : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
+  const horaTemplate = row => (row.hora ? row.hora.slice(0, 5) : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -147,13 +173,18 @@ export default function PresentismoPage() {
 
   const hasPaginator = presentismos.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && presentismos.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && presentismos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -165,7 +196,9 @@ export default function PresentismoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-clock" /> Presentismo</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-clock" /> Presentismo
+        </h2>
       </div>
 
       <DataTable
@@ -177,7 +210,7 @@ export default function PresentismoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay presentismos registrados"
@@ -190,7 +223,12 @@ export default function PresentismoPage() {
         <Column body={fechaTemplate} header="Fecha" sortField="fecha" sortable style={{ width: '110px' }} />
         <Column body={horaTemplate} header="Hora" sortField="hora" sortable style={{ width: '90px' }} />
         <Column field="tipo" header="Tipo" sortable style={{ width: '110px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -205,24 +243,56 @@ export default function PresentismoPage() {
       >
         <div className="form-grid">
           <div className="form-field form-field--full">
-            <label>Empleado <span className="required">*</span></label>
-            <Dropdown name="empleado" value={form.empleado} options={empleadoOptions}
-              onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+            <label>
+              Empleado <span className="required">*</span>
+            </label>
+            <Dropdown
+              name="empleado"
+              value={form.empleado}
+              options={empleadoOptions}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
-            <label>Fecha <span className="required">*</span></label>
-            <Calendar value={form.fecha} onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-              dateFormat="dd/mm/yy" showIcon disabled={editMode} />
+            <label>
+              Fecha <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha}
+              onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
-            <label>Hora <span className="required">*</span></label>
-            <Calendar value={form.hora} onChange={e => setForm(prev => ({ ...prev, hora: e.value }))}
-              timeOnly hourFormat="24" showIcon icon="fa-solid fa-clock" disabled={editMode} />
+            <label>
+              Hora <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.hora}
+              onChange={e => setForm(prev => ({ ...prev, hora: e.value }))}
+              timeOnly
+              hourFormat="24"
+              showIcon
+              icon="fa-solid fa-clock"
+              disabled={editMode}
+            />
           </div>
           <div className="form-field form-field--full">
             <label>Tipo</label>
-            <Dropdown name="tipo" value={form.tipo} options={TIPO_OPTIONS}
-              onChange={handleChange} placeholder="Seleccionar" showClear />
+            <Dropdown
+              name="tipo"
+              value={form.tipo}
+              options={TIPO_OPTIONS}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              showClear
+            />
           </div>
         </div>
       </Dialog>

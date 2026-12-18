@@ -14,11 +14,7 @@ export function EmpresaProvider({ children }) {
     if (empresaDeUsuario.current !== usuario.id) setEmpresa(null);
     empresaDeUsuario.current = usuario.id;
   }, [usuario]);
-  return (
-    <EmpresaContext.Provider value={{ empresa, setEmpresa }}>
-      {children}
-    </EmpresaContext.Provider>
-  );
+  return <EmpresaContext.Provider value={{ empresa, setEmpresa }}>{children}</EmpresaContext.Provider>;
 }
 
 export function useEmpresa() {

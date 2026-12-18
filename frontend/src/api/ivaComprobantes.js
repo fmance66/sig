@@ -1,10 +1,10 @@
 import client from './client';
 
 // PK compuesta modulo+tipo+comprobante(numero)+persona+empresa.
-export const getComprobantes = (params)                     => client.get('/iva/comprobantes', { params });
-export const getComprobante  = (modulo, tipo, comprobante, persona, empresa) =>
+export const getComprobantes = params => client.get('/iva/comprobantes', { params });
+export const getComprobante = (modulo, tipo, comprobante, persona, empresa) =>
   client.get(`/iva/comprobantes/${modulo}/${tipo}/${comprobante}/${persona}/${empresa}`);
-export const createComprobante = (data)                     => client.post('/iva/comprobantes', data);
+export const createComprobante = data => client.post('/iva/comprobantes', data);
 export const updateComprobante = (modulo, tipo, comprobante, persona, empresa, data) =>
   client.put(`/iva/comprobantes/${modulo}/${tipo}/${comprobante}/${persona}/${empresa}`, data);
 export const deleteComprobante = (modulo, tipo, comprobante, persona, empresa) =>

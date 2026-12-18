@@ -8,8 +8,11 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fecha = v => v ? new Date(v).toLocaleDateString('es-AR') : '—';
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fecha = v => (v ? new Date(v).toLocaleDateString('es-AR') : '—');
 const CAMPOS_SUMA = ['remunerativo', 'no_remunerativo', 'descuento', 'sueldo_neto'];
 
 // El backend devuelve la lista plana de recibos (mismo shape que
@@ -20,7 +23,11 @@ function agruparPorEmpleado(recibos) {
   for (const r of recibos) {
     if (!empleados.has(r.legajo)) {
       empleados.set(r.legajo, {
-        id: r.legajo, legajo: r.legajo, apellido: r.apellido, nombre: r.nombre, items: [],
+        id: r.legajo,
+        legajo: r.legajo,
+        apellido: r.apellido,
+        nombre: r.nombre,
+        items: [],
         totales: Object.fromEntries(CAMPOS_SUMA.map(c => [c, 0])),
       });
     }
@@ -39,7 +46,9 @@ export default function RemuneracionPorEmpleadosPage() {
   const [expandedRows, setExpandedRows] = useState(null);
   const toast = useRef(null);
 
-  useEffect(() => { setEmpleados([]); }, [empresa?.id]);
+  useEffect(() => {
+    setEmpleados([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -82,10 +91,18 @@ export default function RemuneracionPorEmpleadosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-users" /> Remuneración por Empleados</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-users" /> Remuneración por Empleados
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading} />
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      />
 
       <DataTable
         value={empleados}

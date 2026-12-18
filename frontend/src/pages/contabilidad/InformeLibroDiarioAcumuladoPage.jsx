@@ -10,7 +10,10 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const PERIODO_OPTIONS = [
   { label: 'Mensual', value: 'mensual' },
   { label: 'Trimestral', value: 'trimestral' },
@@ -29,26 +32,38 @@ export default function InformeLibroDiarioAcumuladoPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio, periodo]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio, periodo]);
 
   async function buscar() {
-    if (!ejercicio) { setGrupos([]); return; }
+    if (!ejercicio) {
+      setGrupos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getLibroDiarioAcumulado({ empresa: empresa.id, ejercicio, periodo });
       setGrupos(res.data.resultado);
       setExpandedRows(null);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener el Libro Diario Acumulado' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener el Libro Diario Acumulado',
+      });
     } finally {
       setLoading(false);
     }
@@ -79,17 +94,29 @@ export default function InformeLibroDiarioAcumuladoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-layer-group" /> Libro Diario Acumulado</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-layer-group" /> Libro Diario Acumulado
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Agrupar por</label>
-          <Dropdown value={periodo} options={PERIODO_OPTIONS} onChange={e => setPeriodo(e.value)} style={{ width: '160px' }} />
+          <Dropdown
+            value={periodo}
+            options={PERIODO_OPTIONS}
+            onChange={e => setPeriodo(e.value)}
+            style={{ width: '160px' }}
+          />
         </div>
         <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>

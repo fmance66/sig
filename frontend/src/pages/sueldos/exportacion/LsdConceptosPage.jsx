@@ -39,16 +39,20 @@ export default function LsdConceptosPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-export" /> Libro de Sueldos Digital — Archivo de Conceptos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-export" /> Libro de Sueldos Digital — Archivo de Conceptos
+        </h2>
       </div>
 
       <div className="lsd-card">
-        <h3 className="lsd-card-title"><i className="fa-solid fa-download" /> Generar archivo de Conceptos</h3>
+        <h3 className="lsd-card-title">
+          <i className="fa-solid fa-download" /> Generar archivo de Conceptos
+        </h3>
         <p className="lsd-card-desc">
-          Descarga el archivo .txt de ancho fijo ("Interfase de Usuario / Relación conceptos de sueldo
-          Empleador - ARCA") con la relación de conceptos de {empresa?.razon_social || 'la empresa'} y
-          sus flags de aporte/contribución (SIPA, INSSJyP, Obra Social, FSR, RENATEA, AAFF, FNE, LRT,
-          regímenes diferenciales/especiales), tal como se cargan en la solapa "LSD" de cada concepto.
+          Descarga el archivo .txt de ancho fijo ("Interfase de Usuario / Relación conceptos de sueldo Empleador -
+          ARCA") con la relación de conceptos de {empresa?.razon_social || 'la empresa'} y sus flags de
+          aporte/contribución (SIPA, INSSJyP, Obra Social, FSR, RENATEA, AAFF, FNE, LRT, regímenes
+          diferenciales/especiales), tal como se cargan en la solapa "LSD" de cada concepto.
         </p>
         <Button
           label="Generar y descargar"

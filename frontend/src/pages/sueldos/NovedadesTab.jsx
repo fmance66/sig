@@ -12,10 +12,10 @@ const EMPTY = { tipo_novedad: '', fecha: null, value: '' };
 
 export default function NovedadesTab({ empleadoId, toast }) {
   const [novedades, setNovedades] = useState([]);
-  const [loading, setLoading]     = useState(false);
-  const [showForm, setShowForm]   = useState(false);
-  const [form, setForm]           = useState(EMPTY);
-  const [saving, setSaving]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (empleadoId) load();
@@ -101,11 +101,17 @@ export default function NovedadesTab({ empleadoId, toast }) {
     );
   }
 
-  const fechaTemplate = (row) => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -117,12 +123,21 @@ export default function NovedadesTab({ empleadoId, toast }) {
         <div className="sub-form">
           <div className="form-grid">
             <div className="form-field form-field--full">
-              <label>Tipo de Novedad <span className="required">*</span></label>
+              <label>
+                Tipo de Novedad <span className="required">*</span>
+              </label>
               <InputText name="tipo_novedad" value={form.tipo_novedad} onChange={handleChange} />
             </div>
             <div className="form-field">
-              <label>Fecha <span className="required">*</span></label>
-              <Calendar value={form.fecha} onChange={e => setForm(p => ({ ...p, fecha: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <label>
+                Fecha <span className="required">*</span>
+              </label>
+              <Calendar
+                value={form.fecha}
+                onChange={e => setForm(p => ({ ...p, fecha: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>Valor</label>
@@ -130,16 +145,20 @@ export default function NovedadesTab({ empleadoId, toast }) {
             </div>
           </div>
           <div className="sub-form-actions">
-            <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
+            <Button
+              label="Cancelar"
+              icon="fa-solid fa-xmark"
+              className="p-button-text"
+              onClick={cancelForm}
+              disabled={saving}
+            />
             <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
           </div>
         </div>
       )}
 
       <div className="sub-tab-header">
-        {!showForm && (
-          <Button label="Nueva novedad" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-        )}
+        {!showForm && <Button label="Nueva novedad" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
       </div>
 
       <DataTable
@@ -149,11 +168,16 @@ export default function NovedadesTab({ empleadoId, toast }) {
         size="small"
         stripedRows
       >
-        <Column field="tipo_novedad"     header="Novedad"     style={{ width: '140px' }} />
+        <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
         <Column field="tipo_novedad_desc" header="Descripción" />
-        <Column body={fechaTemplate}     header="Fecha"       style={{ width: '110px' }} />
-        <Column field="value"            header="Valor" />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+        <Column field="value" header="Valor" />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '70px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

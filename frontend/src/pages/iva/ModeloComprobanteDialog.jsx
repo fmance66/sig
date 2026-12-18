@@ -16,7 +16,17 @@ const MODULO_OPTIONS = [
 ];
 
 const EMPTY_FORM = { id: '', descripcion: '', modulo: 'COMPRA', columna_total: '', fila_total: '', orden: '' };
-const EMPTY_LINEA = { impuesto: null, rubro: '', alicuota: null, importe: null, formula_alicuota: '', formula_importe: '', etiqueta: '', columna: '', fila: '' };
+const EMPTY_LINEA = {
+  impuesto: null,
+  rubro: '',
+  alicuota: null,
+  importe: null,
+  formula_alicuota: '',
+  formula_importe: '',
+  etiqueta: '',
+  columna: '',
+  fila: '',
+};
 
 // Modal compartido por ModeloComprobantePage. `modelo` es la fila a editar
 // (null = alta nueva). Tab "Impuestos" es un sub-recurso que se reemplaza
@@ -51,7 +61,10 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
       setLineas([]);
     }
     if (empresa) {
-      impuestosApi.getImpuestos(empresa).then(res => setImpuestosCatalogo(res.data.resultado)).catch(() => setImpuestosCatalogo([]));
+      impuestosApi
+        .getImpuestos(empresa)
+        .then(res => setImpuestosCatalogo(res.data.resultado))
+        .catch(() => setImpuestosCatalogo([]));
     }
   }, [visible, modelo, empresa]);
 
@@ -78,7 +91,12 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
 
   function handleImpuestoChange(id) {
     const imp = impuestosCatalogo.find(i => i.id === id);
-    setLineaForm(prev => ({ ...prev, impuesto: id, alicuota: imp?.alicuota ?? prev.alicuota, rubro: imp?.grupo ?? prev.rubro }));
+    setLineaForm(prev => ({
+      ...prev,
+      impuesto: id,
+      alicuota: imp?.alicuota ?? prev.alicuota,
+      rubro: imp?.grupo ?? prev.rubro,
+    }));
   }
 
   function addLinea() {
@@ -113,12 +131,26 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
       } else {
         await modelosApi.createModeloComprobante({ id, empresa, ...payload });
       }
-      await modelosApi.setImpuestosModelo(id, empresa, lineas.map(l => ({
-        impuesto: l.impuesto, rubro: l.rubro, alicuota: l.alicuota, importe: l.importe,
-        formula_alicuota: l.formula_alicuota, formula_importe: l.formula_importe,
-        etiqueta: l.etiqueta, columna: l.columna, fila: l.fila,
-      })));
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Modelo de comprobante actualizado' : 'Modelo de comprobante creado' });
+      await modelosApi.setImpuestosModelo(
+        id,
+        empresa,
+        lineas.map(l => ({
+          impuesto: l.impuesto,
+          rubro: l.rubro,
+          alicuota: l.alicuota,
+          importe: l.importe,
+          formula_alicuota: l.formula_alicuota,
+          formula_importe: l.formula_importe,
+          etiqueta: l.etiqueta,
+          columna: l.columna,
+          fila: l.fila,
+        })),
+      );
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Modelo de comprobante actualizado' : 'Modelo de comprobante creado',
+      });
       onSaved();
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'Error al guardar';
@@ -154,17 +186,25 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
           <div className="form-grid">
             {!editMode && (
               <div className="form-field">
-                <label>Código <span className="required">*</span></label>
+                <label>
+                  Código <span className="required">*</span>
+                </label>
                 <InputText name="id" value={form.id} onChange={handleChange} />
               </div>
             )}
             <div className="form-field form-field--full">
-              <label>Descripción <span className="required">*</span></label>
+              <label>
+                Descripción <span className="required">*</span>
+              </label>
               <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
             </div>
             <div className="form-field">
               <label>Módulo</label>
-              <Dropdown value={form.modulo} options={MODULO_OPTIONS} onChange={e => handleFieldChange('modulo', e.value)} />
+              <Dropdown
+                value={form.modulo}
+                options={MODULO_OPTIONS}
+                onChange={e => handleFieldChange('modulo', e.value)}
+              />
             </div>
             <div className="form-field">
               <label>Orden</label>
@@ -192,59 +232,111 @@ export default function ModeloComprobanteDialog({ visible, onHide, onSaved, empr
                 <div className="form-grid">
                   <div className="form-field">
                     <label>Impuesto</label>
-                    <Dropdown value={lineaForm.impuesto} options={impuestoOptions} filter showClear
-                      onChange={e => handleImpuestoChange(e.value)} />
+                    <Dropdown
+                      value={lineaForm.impuesto}
+                      options={impuestoOptions}
+                      filter
+                      showClear
+                      onChange={e => handleImpuestoChange(e.value)}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Rubro</label>
-                    <InputText value={lineaForm.rubro} onChange={e => setLineaForm(prev => ({ ...prev, rubro: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.rubro}
+                      onChange={e => setLineaForm(prev => ({ ...prev, rubro: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Alícuota</label>
-                    <InputNumber value={lineaForm.alicuota} suffix="%" minFractionDigits={0} maxFractionDigits={2}
-                      onValueChange={e => setLineaForm(prev => ({ ...prev, alicuota: e.value }))} />
+                    <InputNumber
+                      value={lineaForm.alicuota}
+                      suffix="%"
+                      minFractionDigits={0}
+                      maxFractionDigits={2}
+                      onValueChange={e => setLineaForm(prev => ({ ...prev, alicuota: e.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Importe</label>
-                    <InputNumber value={lineaForm.importe} mode="decimal" minFractionDigits={2} maxFractionDigits={2}
-                      onValueChange={e => setLineaForm(prev => ({ ...prev, importe: e.value }))} />
+                    <InputNumber
+                      value={lineaForm.importe}
+                      mode="decimal"
+                      minFractionDigits={2}
+                      maxFractionDigits={2}
+                      onValueChange={e => setLineaForm(prev => ({ ...prev, importe: e.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Etiqueta</label>
-                    <InputText value={lineaForm.etiqueta} onChange={e => setLineaForm(prev => ({ ...prev, etiqueta: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.etiqueta}
+                      onChange={e => setLineaForm(prev => ({ ...prev, etiqueta: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Columna</label>
-                    <InputText value={lineaForm.columna} onChange={e => setLineaForm(prev => ({ ...prev, columna: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.columna}
+                      onChange={e => setLineaForm(prev => ({ ...prev, columna: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Fila</label>
-                    <InputText value={lineaForm.fila} onChange={e => setLineaForm(prev => ({ ...prev, fila: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.fila}
+                      onChange={e => setLineaForm(prev => ({ ...prev, fila: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Fórmula Alícuota</label>
-                    <InputText value={lineaForm.formula_alicuota} onChange={e => setLineaForm(prev => ({ ...prev, formula_alicuota: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.formula_alicuota}
+                      onChange={e => setLineaForm(prev => ({ ...prev, formula_alicuota: e.target.value }))}
+                    />
                   </div>
                   <div className="form-field">
                     <label>Fórmula Importe</label>
-                    <InputText value={lineaForm.formula_importe} onChange={e => setLineaForm(prev => ({ ...prev, formula_importe: e.target.value }))} />
+                    <InputText
+                      value={lineaForm.formula_importe}
+                      onChange={e => setLineaForm(prev => ({ ...prev, formula_importe: e.target.value }))}
+                    />
                   </div>
                 </div>
                 <div className="sub-form-actions">
                   <Button label="Agregar" icon="fa-solid fa-plus" size="small" onClick={addLinea} />
                 </div>
               </div>
-              <DataTable value={lineas} loading={loadingLineas} size="small" stripedRows emptyMessage="Este modelo no tiene impuestos asignados">
+              <DataTable
+                value={lineas}
+                loading={loadingLineas}
+                size="small"
+                stripedRows
+                emptyMessage="Este modelo no tiene impuestos asignados"
+              >
                 <Column body={l => impuestoDescripcion(l.impuesto)} header="Impuesto" />
                 <Column field="rubro" header="Rubro" style={{ width: '100px' }} />
-                <Column body={l => l.alicuota != null ? `${l.alicuota}%` : '—'} header="Alícuota" style={{ width: '90px' }} />
+                <Column
+                  body={l => (l.alicuota != null ? `${l.alicuota}%` : '—')}
+                  header="Alícuota"
+                  style={{ width: '90px' }}
+                />
                 <Column field="columna" header="Columna" style={{ width: '90px' }} />
                 <Column field="fila" header="Fila" style={{ width: '80px' }} />
-                <Column body={(row, { rowIndex }) => (
-                  <div className="acciones-col">
-                    <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" onClick={() => removeLinea(rowIndex)} />
-                  </div>
-                )} header="Acciones" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />
+                <Column
+                  body={(row, { rowIndex }) => (
+                    <div className="acciones-col">
+                      <Button
+                        icon="fa-solid fa-trash"
+                        className="p-button-text p-button-sm p-button-danger"
+                        onClick={() => removeLinea(rowIndex)}
+                      />
+                    </div>
+                  )}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '80px', textAlign: 'center' }}
+                />
               </DataTable>
             </div>
           )}

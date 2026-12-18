@@ -16,7 +16,10 @@ export default function RecibosSueldoPage() {
   const [loading, setLoading] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setRecibos([]); setSeleccion([]); }, [empresa?.id]);
+  useEffect(() => {
+    setRecibos([]);
+    setSeleccion([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -51,20 +54,34 @@ export default function RecibosSueldoPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-invoice-dollar" /> Recibos de Sueldo</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-invoice-dollar" /> Recibos de Sueldo
+        </h2>
       </div>
 
       <InformeFiltro
-        filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading}
-        actions={(
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+        actions={
           <Button
             label={seleccion.length ? `Descargar PDF (${seleccion.length})` : 'Descargar PDF'}
-            icon="fa-solid fa-file-pdf" size="small" className="p-button-outlined" onClick={descargarPdf}
+            icon="fa-solid fa-file-pdf"
+            size="small"
+            className="p-button-outlined"
+            onClick={descargarPdf}
           />
-        )}
+        }
       />
 
-      <RecibosConceptosTable recibos={recibos} selection={seleccion} onSelectionChange={e => setSeleccion(e.value)} mostrarTotal />
+      <RecibosConceptosTable
+        recibos={recibos}
+        selection={seleccion}
+        onSelectionChange={e => setSeleccion(e.value)}
+        mostrarTotal
+      />
     </div>
   );
 }

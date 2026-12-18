@@ -19,22 +19,29 @@ const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
 export default function GruposDeConceptosPage() {
   const { empresa } = useEmpresa();
-  const [grupos, setGrupos]     = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [grupos, setGrupos] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
   const [expandedRows, setExpandedRows] = useState(null);
   const [conceptosPorGrupo, setConceptosPorGrupo] = useState({});
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
-  useEffect(() => { setConceptosPorGrupo({}); setExpandedRows(null); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(grupos.length); }, [grupos]);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    setConceptosPorGrupo({});
+    setExpandedRows(null);
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(grupos.length);
+  }, [grupos]);
 
   async function load() {
     setLoading(true);
@@ -42,7 +49,11 @@ export default function GruposDeConceptosPage() {
       const res = await api.getGruposDeConceptos();
       setGrupos(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de grupos de conceptos' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de grupos de conceptos',
+      });
     } finally {
       setLoading(false);
     }
@@ -134,20 +145,32 @@ export default function GruposDeConceptosPage() {
     return (
       <div className="row-expansion">
         <DataTable value={conceptos} size="small" stripedRows emptyMessage="Este grupo no tiene conceptos">
-          <Column field="concepto"      header="Concepto"    style={{ width: '110px' }} />
+          <Column field="concepto" header="Concepto" style={{ width: '110px' }} />
           <Column field="concepto_desc" header="Descripción" />
-          <Column field="unidad_manual" header="Unidad"      style={{ width: '90px' }} />
-          <Column field="importe_manual" header="Importe"    style={{ width: '110px' }} />
-          <Column field="liquidacion"   header="Liquidación" style={{ width: '130px' }} />
+          <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
+          <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
+          <Column field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
         </DataTable>
       </div>
     );
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -163,7 +186,13 @@ export default function GruposDeConceptosPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cerrar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cerrar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -175,7 +204,9 @@ export default function GruposDeConceptosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-layer-group" /> Grupos de Conceptos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-layer-group" /> Grupos de Conceptos
+        </h2>
       </div>
 
       <DataTable
@@ -187,7 +218,7 @@ export default function GruposDeConceptosPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay grupos de conceptos registrados"
         size="small"
@@ -202,7 +233,12 @@ export default function GruposDeConceptosPage() {
         <Column field="id" header="Código" sortable style={{ width: '160px' }} />
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -220,12 +256,16 @@ export default function GruposDeConceptosPage() {
             <div className="form-grid">
               {!editMode && (
                 <div className="form-field">
-                  <label>Código <span className="required">*</span></label>
+                  <label>
+                    Código <span className="required">*</span>
+                  </label>
                   <InputText name="id" value={form.id} onChange={handleChange} />
                 </div>
               )}
               <div className="form-field">
-                <label>Descripción <span className="required">*</span></label>
+                <label>
+                  Descripción <span className="required">*</span>
+                </label>
                 <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
               </div>
               <div className="form-field">

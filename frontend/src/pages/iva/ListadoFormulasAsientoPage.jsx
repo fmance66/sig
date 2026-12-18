@@ -30,8 +30,12 @@ export default function ListadoFormulasAsientoPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id, grupo]);
-  useEffect(() => { setVisibleCount(modelos.length); }, [modelos]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id, grupo]);
+  useEffect(() => {
+    setVisibleCount(modelos.length);
+  }, [modelos]);
 
   async function load() {
     setLoading(true);
@@ -47,7 +51,11 @@ export default function ListadoFormulasAsientoPage() {
       setCentrosCosto(ccRes.data.resultado);
       setProyectos(pyRes.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de fórmulas de asiento' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de fórmulas de asiento',
+      });
     } finally {
       setLoading(false);
     }
@@ -88,10 +96,22 @@ export default function ListadoFormulasAsientoPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -113,7 +133,9 @@ export default function ListadoFormulasAsientoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-flask" /> {titulo}</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-flask" /> {titulo}
+        </h2>
       </div>
 
       <DataTable
@@ -125,7 +147,7 @@ export default function ListadoFormulasAsientoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay fórmulas de asiento registradas"
         size="small"
@@ -135,7 +157,12 @@ export default function ListadoFormulasAsientoPage() {
         <Column field="id" header="Modelo" sortable style={{ width: '160px' }} />
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="leyenda" header="Leyenda" sortable />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <FormulaAsientoDialog

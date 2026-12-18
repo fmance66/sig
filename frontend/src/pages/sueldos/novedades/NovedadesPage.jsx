@@ -34,10 +34,25 @@ export default function NovedadesPage() {
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { if (empresa) empleadosApi.getEmpleados(empresa.id, 'activo').then(res => setEmpleados(res.data.resultado)).catch(() => {}); }, [empresa?.id]);
-  useEffect(() => { tiposApi.getAll().then(res => setTipos(res.data.resultado)).catch(() => {}); }, []);
-  useEffect(() => { setVisibleCount(novedades.length); }, [novedades]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    if (empresa)
+      empleadosApi
+        .getEmpleados(empresa.id, 'activo')
+        .then(res => setEmpleados(res.data.resultado))
+        .catch(() => {});
+  }, [empresa?.id]);
+  useEffect(() => {
+    tiposApi
+      .getAll()
+      .then(res => setTipos(res.data.resultado))
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    setVisibleCount(novedades.length);
+  }, [novedades]);
 
   async function load() {
     setLoading(true);
@@ -94,7 +109,11 @@ export default function NovedadesPage() {
       } else {
         await api.createNovedad({ empleado: form.empleado, tipo_novedad: form.tipo_novedad, fecha, value: form.value });
       }
-      toast.current.show({ severity: 'success', summary: 'OK', detail: editMode ? 'Novedad actualizada' : 'Novedad creada' });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: editMode ? 'Novedad actualizada' : 'Novedad creada',
+      });
       setDialogVisible(false);
       load();
     } catch (err) {
@@ -129,12 +148,24 @@ export default function NovedadesPage() {
   const tipoOptions = tipos.map(t => ({ label: `${t.id} - ${t.descripcion ?? ''}`, value: t.id }));
 
   const nombreTemplate = row => `${row.apellido ?? ''}${row.apellido && row.nombre ? ', ' : ''}${row.nombre ?? ''}`;
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -147,13 +178,18 @@ export default function NovedadesPage() {
 
   const hasPaginator = novedades.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && novedades.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && novedades.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -165,7 +201,9 @@ export default function NovedadesPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-bell" /> Novedades</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-bell" /> Novedades
+        </h2>
       </div>
 
       <DataTable
@@ -177,7 +215,7 @@ export default function NovedadesPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo_novedad', 'tipo_novedad_desc']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay novedades registradas"
@@ -191,7 +229,12 @@ export default function NovedadesPage() {
         <Column field="tipo_novedad_desc" header="Descripción" />
         <Column body={fechaTemplate} header="Fecha" sortField="fecha" sortable style={{ width: '110px' }} />
         <Column field="value" header="Valor" style={{ width: '120px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '90px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '90px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -206,19 +249,46 @@ export default function NovedadesPage() {
       >
         <div className="form-grid">
           <div className="form-field form-field--full">
-            <label>Empleado <span className="required">*</span></label>
-            <Dropdown name="empleado" value={form.empleado} options={empleadoOptions}
-              onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+            <label>
+              Empleado <span className="required">*</span>
+            </label>
+            <Dropdown
+              name="empleado"
+              value={form.empleado}
+              options={empleadoOptions}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
           </div>
           <div className="form-field form-field--full">
-            <label>Novedad <span className="required">*</span></label>
-            <Dropdown name="tipo_novedad" value={form.tipo_novedad} options={tipoOptions}
-              onChange={handleChange} placeholder="Seleccionar" filter showClear disabled={editMode} />
+            <label>
+              Novedad <span className="required">*</span>
+            </label>
+            <Dropdown
+              name="tipo_novedad"
+              value={form.tipo_novedad}
+              options={tipoOptions}
+              onChange={handleChange}
+              placeholder="Seleccionar"
+              filter
+              showClear
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
-            <label>Fecha <span className="required">*</span></label>
-            <Calendar value={form.fecha} onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
-              dateFormat="dd/mm/yy" showIcon disabled={editMode} />
+            <label>
+              Fecha <span className="required">*</span>
+            </label>
+            <Calendar
+              value={form.fecha}
+              onChange={e => setForm(prev => ({ ...prev, fecha: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+              disabled={editMode}
+            />
           </div>
           <div className="form-field">
             <label>Valor</label>

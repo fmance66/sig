@@ -11,20 +11,24 @@ import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 
-const SI_NO = (v) => v ? 'Sí' : 'No';
+const SI_NO = v => (v ? 'Sí' : 'No');
 
 export default function ListadoCuentasPage() {
   const { empresa } = useEmpresa();
-  const [cuentas, setCuentas]   = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [cuentas, setCuentas] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(cuentas.length); }, [cuentas]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(cuentas.length);
+  }, [cuentas]);
 
   async function load() {
     setLoading(true);
@@ -74,10 +78,22 @@ export default function ListadoCuentasPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -98,7 +114,9 @@ export default function ListadoCuentasPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-list" /> Listado de Cuentas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-list" /> Listado de Cuentas
+        </h2>
       </div>
 
       <DataTable
@@ -110,7 +128,7 @@ export default function ListadoCuentasPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay cuentas registradas"
         size="small"
@@ -121,11 +139,28 @@ export default function ListadoCuentasPage() {
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="saldo" header="Saldo" sortable style={{ width: '90px' }} />
         <Column field="naturaleza" header="Naturaleza" sortable style={{ width: '120px' }} />
-        <Column field="imputable" header="Imputable" sortable style={{ width: '100px' }} body={row => SI_NO(row.imputable)} />
-        <Column field="monetaria" header="Monetaria" sortable style={{ width: '100px' }} body={row => SI_NO(row.monetaria)} />
+        <Column
+          field="imputable"
+          header="Imputable"
+          sortable
+          style={{ width: '100px' }}
+          body={row => SI_NO(row.imputable)}
+        />
+        <Column
+          field="monetaria"
+          header="Monetaria"
+          sortable
+          style={{ width: '100px' }}
+          body={row => SI_NO(row.monetaria)}
+        />
         <Column field="id_padre" header="Cuenta Padre" sortable style={{ width: '130px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <CuentaDialog

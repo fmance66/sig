@@ -1,5 +1,7 @@
 /* Reset base */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -79,7 +81,9 @@ body {
   background: rgba(0, 0, 0, 0.15);
   cursor: pointer;
   color: rgba(255, 255, 255, 0.8);
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
   text-align: center;
   margin-bottom: 6px;
 }
@@ -135,7 +139,10 @@ body {
   background: transparent;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.55);
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
   text-align: center;
 }
 
@@ -309,4 +316,3 @@ body {
   overflow: auto;
   padding: 1.5rem;
 }
-

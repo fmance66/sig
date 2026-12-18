@@ -45,7 +45,11 @@ export default function EliminarHistorialesPage() {
 
   function handleEliminar() {
     if (!registros.length) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'No hay historiales para eliminar con este filtro' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'No hay historiales para eliminar con este filtro',
+      });
       return;
     }
     confirmDialog({
@@ -71,7 +75,7 @@ export default function EliminarHistorialesPage() {
     });
   }
 
-  const fechaTemplate = (field) => (row) => row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = field => row => (row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—');
 
   return (
     <div className="page-novedades">
@@ -79,7 +83,9 @@ export default function EliminarHistorialesPage() {
       <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-trash" /> Eliminar Historiales</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-trash" /> Eliminar Historiales
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
@@ -89,21 +95,52 @@ export default function EliminarHistorialesPage() {
         </div>
         <div className="form-field">
           <label>Fecha Desde</label>
-          <Calendar value={fechaDesde} onChange={e => setFechaDesde(e.value)} dateFormat="dd/mm/yy" showIcon showButtonBar />
+          <Calendar
+            value={fechaDesde}
+            onChange={e => setFechaDesde(e.value)}
+            dateFormat="dd/mm/yy"
+            showIcon
+            showButtonBar
+          />
         </div>
-        <Button label="Vista previa" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Vista previa"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={buscar}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <div className="candidatos-actions">
         <span className="total-registros">Total: {registros.length} registros</span>
-        <Button label="Eliminar" icon="fa-solid fa-trash" size="small" className="p-button-danger" onClick={handleEliminar} loading={eliminando} />
+        <Button
+          label="Eliminar"
+          icon="fa-solid fa-trash"
+          size="small"
+          className="p-button-danger"
+          onClick={handleEliminar}
+          loading={eliminando}
+        />
       </div>
 
-      <DataTable value={registros} loading={loading} size="small" stripedRows
-        paginator={registros.length > 15} rows={15}
+      <DataTable
+        value={registros}
+        loading={loading}
+        size="small"
+        stripedRows
+        paginator={registros.length > 15}
+        rows={15}
         paginatorRight={<span className="total-registros">Total: {registros.length} registros</span>}
-        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar">
+        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar"
+      >
         <Column field="campo" header="Campo" style={{ width: '140px' }} />
         <Column field="campo_desc" header="Descripción" />
         <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" style={{ width: '110px' }} />

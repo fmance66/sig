@@ -21,11 +21,23 @@ export const MODULES = [
         items: [
           { label: 'Ejercicios', icon: 'fa-solid fa-table-cells', path: '/contabilidad/ejercicios' },
           { separator: true },
-          { label: 'Asiento de Apertura', icon: 'fa-solid fa-door-open', path: '/contabilidad/ejercicios/asiento-apertura' },
-          { label: 'Asiento de Cierre', icon: 'fa-solid fa-door-closed', path: '/contabilidad/ejercicios/asiento-cierre' },
+          {
+            label: 'Asiento de Apertura',
+            icon: 'fa-solid fa-door-open',
+            path: '/contabilidad/ejercicios/asiento-apertura',
+          },
+          {
+            label: 'Asiento de Cierre',
+            icon: 'fa-solid fa-door-closed',
+            path: '/contabilidad/ejercicios/asiento-cierre',
+          },
           { separator: true },
           { label: 'Coeficientes', icon: 'fa-solid fa-percent', path: '/contabilidad/ejercicios/coeficientes' },
-          { label: 'Ajuste por Inflación', icon: 'fa-solid fa-arrow-trend-up', path: '/contabilidad/ejercicios/ajuste-inflacion' },
+          {
+            label: 'Ajuste por Inflación',
+            icon: 'fa-solid fa-arrow-trend-up',
+            path: '/contabilidad/ejercicios/ajuste-inflacion',
+          },
         ],
       },
       {
@@ -35,9 +47,17 @@ export const MODULES = [
           { label: 'Listado de Asientos', icon: 'fa-solid fa-file-invoice', path: '/contabilidad/asientos' },
           { label: 'Unión de Asientos', icon: 'fa-solid fa-code-merge', path: '/contabilidad/union-asientos' },
           { separator: true },
-          { label: 'Renumeración de Asientos', icon: 'fa-solid fa-arrow-down-1-9', path: '/contabilidad/asientos-renumeracion' },
+          {
+            label: 'Renumeración de Asientos',
+            icon: 'fa-solid fa-arrow-down-1-9',
+            path: '/contabilidad/asientos-renumeracion',
+          },
           { label: 'Asientos Modelo', icon: 'fa-solid fa-copy', path: '/contabilidad/asientos-modelo' },
-          { label: 'Asientos Desbalanceados', icon: 'fa-solid fa-scale-unbalanced', path: '/contabilidad/asientos-desbalanceados' },
+          {
+            label: 'Asientos Desbalanceados',
+            icon: 'fa-solid fa-scale-unbalanced',
+            path: '/contabilidad/asientos-desbalanceados',
+          },
         ],
       },
       {
@@ -46,12 +66,28 @@ export const MODULES = [
         items: [
           { label: 'Mayor de Cuentas', icon: 'fa-solid fa-book', path: '/contabilidad/informes/mayor-cuentas' },
           { label: 'Balance General', icon: 'fa-solid fa-sitemap', path: '/contabilidad/informes/balance-general' },
-          { label: 'Balance de Sumas y Saldos', icon: 'fa-solid fa-scale-balanced', path: '/contabilidad/informes/balance-sumas-saldos' },
+          {
+            label: 'Balance de Sumas y Saldos',
+            icon: 'fa-solid fa-scale-balanced',
+            path: '/contabilidad/informes/balance-sumas-saldos',
+          },
           { label: 'Libro Diario', icon: 'fa-solid fa-file-invoice', path: '/contabilidad/asientos' },
-          { label: 'Libro Diario Acumulado', icon: 'fa-solid fa-layer-group', path: '/contabilidad/informes/libro-diario-acumulado' },
+          {
+            label: 'Libro Diario Acumulado',
+            icon: 'fa-solid fa-layer-group',
+            path: '/contabilidad/informes/libro-diario-acumulado',
+          },
           { separator: true },
-          { label: 'Libro de Centros de Costo', icon: 'fa-solid fa-layer-group', path: '/contabilidad/informes/libro-centros-costo' },
-          { label: 'Balance de Centros de Costo', icon: 'fa-solid fa-scale-balanced', path: '/contabilidad/informes/balance-centros-costo' },
+          {
+            label: 'Libro de Centros de Costo',
+            icon: 'fa-solid fa-layer-group',
+            path: '/contabilidad/informes/libro-centros-costo',
+          },
+          {
+            label: 'Balance de Centros de Costo',
+            icon: 'fa-solid fa-scale-balanced',
+            path: '/contabilidad/informes/balance-centros-costo',
+          },
         ],
       },
     ],
@@ -78,7 +114,11 @@ export const MODULES = [
           { label: 'Fórmulas', icon: 'fa-solid fa-flask', path: '/sueldos/conceptos/formulas' },
           { separator: true },
           { label: 'Grupos de conceptos', icon: 'fa-solid fa-layer-group', path: '/sueldos/conceptos/grupos' },
-          { label: 'Grupo general de conceptos', icon: 'fa-solid fa-earth-americas', path: '/sueldos/conceptos/general' },
+          {
+            label: 'Grupo general de conceptos',
+            icon: 'fa-solid fa-earth-americas',
+            path: '/sueldos/conceptos/general',
+          },
           { label: 'Clases de concepto', icon: 'fa-solid fa-lock', path: '/sueldos/conceptos/clases' },
           { separator: true },
           { label: 'Tablas', icon: 'fa-solid fa-table', path: '/sueldos/conceptos/tablas' },
@@ -91,11 +131,23 @@ export const MODULES = [
         items: [
           { label: 'Liquidaciones', icon: 'fa-solid fa-calendar-days', path: '/sueldos/liquidaciones' },
           { label: 'Nuevo Recibo', icon: 'fa-solid fa-file-invoice-dollar', path: '/sueldos/liquidaciones/recibo' },
-          { label: 'Recibos Automáticos', icon: 'fa-solid fa-bolt', path: '/sueldos/liquidaciones/recibos-automaticos' },
-          { label: 'Recibos Recalculados', icon: 'fa-solid fa-rotate', path: '/sueldos/liquidaciones/recibos-recalculados' },
+          {
+            label: 'Recibos Automáticos',
+            icon: 'fa-solid fa-bolt',
+            path: '/sueldos/liquidaciones/recibos-automaticos',
+          },
+          {
+            label: 'Recibos Recalculados',
+            icon: 'fa-solid fa-rotate',
+            path: '/sueldos/liquidaciones/recibos-recalculados',
+          },
           { separator: true },
           { label: 'Listado de recibos', icon: 'fa-solid fa-list', path: '/sueldos/liquidaciones/recibos' },
-          { label: 'Listado de contribuciones', icon: 'fa-solid fa-building-columns', path: '/sueldos/liquidaciones/contribuciones' },
+          {
+            label: 'Listado de contribuciones',
+            icon: 'fa-solid fa-building-columns',
+            path: '/sueldos/liquidaciones/contribuciones',
+          },
           { label: 'Listado de auxiliares', icon: 'fa-solid fa-list-check', path: '/sueldos/liquidaciones/auxiliares' },
           { separator: true },
           { label: 'Eliminación masiva', icon: 'fa-solid fa-trash', path: '/sueldos/liquidaciones/eliminacion-masiva' },
@@ -122,19 +174,31 @@ export const MODULES = [
           { label: 'Historiales', icon: 'fa-solid fa-clock-rotate-left', path: '/sueldos/historial' },
           { separator: true },
           { label: 'Historiales de Empleado', icon: 'fa-solid fa-user-clock', path: '/sueldos/historial/empleado' },
-          { label: 'Historiales Automáticos de empleados', icon: 'fa-solid fa-bolt', path: '/sueldos/historial/automaticos' },
+          {
+            label: 'Historiales Automáticos de empleados',
+            icon: 'fa-solid fa-bolt',
+            path: '/sueldos/historial/automaticos',
+          },
           { separator: true },
           { label: 'Campo de Historial', icon: 'fa-solid fa-tags', path: '/sueldos/historial/campos' },
           { separator: true },
           { label: 'Eliminar historiales', icon: 'fa-solid fa-trash', path: '/sueldos/historial/eliminar' },
-          { label: 'Eliminar historiales de empleados', icon: 'fa-solid fa-trash', path: '/sueldos/historial/empleado/eliminar' },
+          {
+            label: 'Eliminar historiales de empleados',
+            icon: 'fa-solid fa-trash',
+            path: '/sueldos/historial/empleado/eliminar',
+          },
         ],
       },
       {
         label: 'Asistencia',
         icon: 'fa-solid fa-calendar-check',
         items: [
-          { label: 'Motivos de Ausentismo', icon: 'fa-solid fa-file-circle-exclamation', path: '/sueldos/asistencia/motivos-ausentismo' },
+          {
+            label: 'Motivos de Ausentismo',
+            icon: 'fa-solid fa-file-circle-exclamation',
+            path: '/sueldos/asistencia/motivos-ausentismo',
+          },
           { separator: true },
           { label: 'Ausentismo', icon: 'fa-solid fa-user-slash', path: '/sueldos/asistencia/ausentismo' },
           { separator: true },
@@ -150,14 +214,26 @@ export const MODULES = [
         label: 'Informes',
         icon: 'fa-solid fa-chart-bar',
         items: [
-          { label: 'Recibos de Sueldo', icon: 'fa-solid fa-file-invoice-dollar', path: '/sueldos/informes/recibos-sueldo' },
+          {
+            label: 'Recibos de Sueldo',
+            icon: 'fa-solid fa-file-invoice-dollar',
+            path: '/sueldos/informes/recibos-sueldo',
+          },
           { label: 'Libro de Sueldos', icon: 'fa-solid fa-book', path: '/sueldos/informes/libro-sueldos' },
           {
             label: 'Diseño de Recibos y Libro',
             icon: 'fa-solid fa-pen-ruler',
             items: [
-              { label: 'Diseño de Recibos de Sueldo', icon: 'fa-solid fa-file-pen', path: '/sueldos/informes/diseno-recibos-sueldo' },
-              { label: 'Diseño de Libro de Sueldos', icon: 'fa-solid fa-book-open', path: '/sueldos/informes/diseno-libro-sueldos' },
+              {
+                label: 'Diseño de Recibos de Sueldo',
+                icon: 'fa-solid fa-file-pen',
+                path: '/sueldos/informes/diseno-recibos-sueldo',
+              },
+              {
+                label: 'Diseño de Libro de Sueldos',
+                icon: 'fa-solid fa-book-open',
+                path: '/sueldos/informes/diseno-libro-sueldos',
+              },
             ],
           },
           { separator: true },
@@ -165,8 +241,16 @@ export const MODULES = [
             label: 'Recibos Agrupados',
             icon: 'fa-solid fa-calendar-days',
             items: [
-              { label: 'Recibos Agrupados por Período', icon: 'fa-solid fa-calendar-days', path: '/sueldos/informes/recibos-agrupados-periodo' },
-              { label: 'Recibos Agrupados por Empleado', icon: 'fa-solid fa-user-clock', path: '/sueldos/informes/recibos-agrupados-empleado' },
+              {
+                label: 'Recibos Agrupados por Período',
+                icon: 'fa-solid fa-calendar-days',
+                path: '/sueldos/informes/recibos-agrupados-periodo',
+              },
+              {
+                label: 'Recibos Agrupados por Empleado',
+                icon: 'fa-solid fa-user-clock',
+                path: '/sueldos/informes/recibos-agrupados-empleado',
+              },
             ],
           },
           { separator: true },
@@ -174,9 +258,21 @@ export const MODULES = [
             label: 'Remuneración',
             icon: 'fa-solid fa-sack-dollar',
             items: [
-              { label: 'Remuneración por Conceptos', icon: 'fa-solid fa-sack-dollar', path: '/sueldos/informes/remuneracion-por-conceptos' },
-              { label: 'Remuneración por Empleados', icon: 'fa-solid fa-users', path: '/sueldos/informes/remuneracion-por-empleados' },
-              { label: 'Remuneración por Grupos', icon: 'fa-solid fa-people-group', path: '/sueldos/informes/remuneracion-por-grupos' },
+              {
+                label: 'Remuneración por Conceptos',
+                icon: 'fa-solid fa-sack-dollar',
+                path: '/sueldos/informes/remuneracion-por-conceptos',
+              },
+              {
+                label: 'Remuneración por Empleados',
+                icon: 'fa-solid fa-users',
+                path: '/sueldos/informes/remuneracion-por-empleados',
+              },
+              {
+                label: 'Remuneración por Grupos',
+                icon: 'fa-solid fa-people-group',
+                path: '/sueldos/informes/remuneracion-por-grupos',
+              },
             ],
           },
           { separator: true },
@@ -184,15 +280,39 @@ export const MODULES = [
             label: 'Conceptos Agrupados',
             icon: 'fa-solid fa-layer-group',
             items: [
-              { label: 'Conceptos por Grupos', icon: 'fa-solid fa-object-group', path: '/sueldos/informes/conceptos-por-grupo' },
-              { label: 'Conceptos Acumulados', icon: 'fa-solid fa-sitemap', path: '/sueldos/informes/conceptos-acumulados' },
-              { label: 'Conceptos por Empleado', icon: 'fa-solid fa-user-tag', path: '/sueldos/informes/conceptos-por-empleado' },
-              { label: 'Conceptos por Recibo', icon: 'fa-solid fa-receipt', path: '/sueldos/informes/conceptos-por-recibo' },
+              {
+                label: 'Conceptos por Grupos',
+                icon: 'fa-solid fa-object-group',
+                path: '/sueldos/informes/conceptos-por-grupo',
+              },
+              {
+                label: 'Conceptos Acumulados',
+                icon: 'fa-solid fa-sitemap',
+                path: '/sueldos/informes/conceptos-acumulados',
+              },
+              {
+                label: 'Conceptos por Empleado',
+                icon: 'fa-solid fa-user-tag',
+                path: '/sueldos/informes/conceptos-por-empleado',
+              },
+              {
+                label: 'Conceptos por Recibo',
+                icon: 'fa-solid fa-receipt',
+                path: '/sueldos/informes/conceptos-por-recibo',
+              },
             ],
           },
           { separator: true },
-          { label: 'Informes Personalizados', icon: 'fa-solid fa-table-list', path: '/sueldos/informes/personalizados' },
-          { label: 'Diseño de Informes Personalizados', icon: 'fa-solid fa-drafting-compass', path: '/sueldos/informes/diseno-personalizados' },
+          {
+            label: 'Informes Personalizados',
+            icon: 'fa-solid fa-table-list',
+            path: '/sueldos/informes/personalizados',
+          },
+          {
+            label: 'Diseño de Informes Personalizados',
+            icon: 'fa-solid fa-drafting-compass',
+            path: '/sueldos/informes/diseno-personalizados',
+          },
           { separator: true },
           {
             label: 'Acumulados',
@@ -227,7 +347,11 @@ export const MODULES = [
             className: 'submenu-flip-left',
             items: [
               { label: 'Archivo de Conceptos', icon: 'fa-solid fa-tags', path: '/sueldos/exportacion/lsd-conceptos' },
-              { label: 'Archivo de Liquidación', icon: 'fa-solid fa-file-invoice-dollar', path: '/sueldos/exportacion/lsd-liquidacion' },
+              {
+                label: 'Archivo de Liquidación',
+                icon: 'fa-solid fa-file-invoice-dollar',
+                path: '/sueldos/exportacion/lsd-liquidacion',
+              },
               { label: 'Topes Previsionales', icon: 'fa-solid fa-gauge-high', path: '/sueldos/exportacion/lsd-topes' },
             ],
           },
@@ -288,7 +412,11 @@ export const MODULES = [
         label: 'Compras',
         icon: 'fa-solid fa-cart-arrow-down',
         items: [
-          { label: 'Comprobantes de Compra', icon: 'fa-solid fa-file-invoice-dollar', path: '/iva/compras/comprobantes' },
+          {
+            label: 'Comprobantes de Compra',
+            icon: 'fa-solid fa-file-invoice-dollar',
+            path: '/iva/compras/comprobantes',
+          },
           { separator: true },
           { label: 'Proveedores', icon: 'fa-solid fa-truck-field', path: '/iva/compras/proveedores' },
           { separator: true },
@@ -309,9 +437,7 @@ export const MODULES = [
       {
         label: 'Períodos',
         icon: 'fa-solid fa-calendar-days',
-        items: [
-          { label: 'Períodos', icon: 'fa-solid fa-calendar-days', path: '/iva/periodos' },
-        ],
+        items: [{ label: 'Períodos', icon: 'fa-solid fa-calendar-days', path: '/iva/periodos' }],
       },
       {
         label: 'Informes',
@@ -325,7 +451,11 @@ export const MODULES = [
           { label: 'Informe de Rubros', icon: 'fa-solid fa-tags', path: '/iva/informes/rubros' },
           { label: 'Informe de Provincias', icon: 'fa-solid fa-map-location-dot', path: '/iva/informes/provincias' },
           { label: 'Informe de Ítems', icon: 'fa-solid fa-box', path: '/iva/informes/items' },
-          { label: 'Informe de Ítems por Comprobante', icon: 'fa-solid fa-list-check', path: '/iva/informes/items-por-comprobante' },
+          {
+            label: 'Informe de Ítems por Comprobante',
+            icon: 'fa-solid fa-list-check',
+            path: '/iva/informes/items-por-comprobante',
+          },
         ],
       },
       {
@@ -344,11 +474,27 @@ export const MODULES = [
         label: 'Fórmulas de Asiento',
         icon: 'fa-solid fa-flask',
         items: [
-          { label: 'Fórmula de Asiento de Venta', icon: 'fa-solid fa-cash-register', path: '/iva/formulas-asiento?grupo=IVA_VENTA' },
-          { label: 'Fórmula de Asiento de Compra', icon: 'fa-solid fa-cart-arrow-down', path: '/iva/formulas-asiento?grupo=IVA_COMPRA' },
+          {
+            label: 'Fórmula de Asiento de Venta',
+            icon: 'fa-solid fa-cash-register',
+            path: '/iva/formulas-asiento?grupo=IVA_VENTA',
+          },
+          {
+            label: 'Fórmula de Asiento de Compra',
+            icon: 'fa-solid fa-cart-arrow-down',
+            path: '/iva/formulas-asiento?grupo=IVA_COMPRA',
+          },
           { separator: true },
-          { label: 'Fórmula de Asiento de Cobro', icon: 'fa-solid fa-hand-holding-dollar', path: '/iva/formulas-asiento?grupo=COBRO' },
-          { label: 'Fórmula de Asiento de Pago', icon: 'fa-solid fa-money-bill-transfer', path: '/iva/formulas-asiento?grupo=PAGO' },
+          {
+            label: 'Fórmula de Asiento de Cobro',
+            icon: 'fa-solid fa-hand-holding-dollar',
+            path: '/iva/formulas-asiento?grupo=COBRO',
+          },
+          {
+            label: 'Fórmula de Asiento de Pago',
+            icon: 'fa-solid fa-money-bill-transfer',
+            path: '/iva/formulas-asiento?grupo=PAGO',
+          },
         ],
       },
     ],
@@ -373,14 +519,26 @@ export const ADMIN_MODULES = [
         icon: 'fa-solid fa-building',
         items: [
           { label: 'Administrar empresas', icon: 'fa-solid fa-list', path: '/configuracion/empresas' },
-          { label: 'Copiar Configuración', icon: 'fa-solid fa-copy', path: '/configuracion/empresas/copiar-configuracion' },
+          {
+            label: 'Copiar Configuración',
+            icon: 'fa-solid fa-copy',
+            path: '/configuracion/empresas/copiar-configuracion',
+          },
           { separator: true },
           {
             label: 'Copia de Seguridad',
             icon: 'fa-solid fa-database',
             items: [
-              { label: 'Generar copia de seguridad', icon: 'fa-solid fa-download', path: '/configuracion/empresas/backup' },
-              { label: 'Restaurar copia de seguridad', icon: 'fa-solid fa-upload', path: '/configuracion/empresas/backup' },
+              {
+                label: 'Generar copia de seguridad',
+                icon: 'fa-solid fa-download',
+                path: '/configuracion/empresas/backup',
+              },
+              {
+                label: 'Restaurar copia de seguridad',
+                icon: 'fa-solid fa-upload',
+                path: '/configuracion/empresas/backup',
+              },
               { separator: true },
               { label: 'Copia de seguridad en la nube', icon: 'fa-solid fa-cloud-arrow-up' },
               { label: 'Programar copia de seguridad', icon: 'fa-solid fa-clock' },

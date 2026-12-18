@@ -16,28 +16,47 @@ import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
 
 const EMPTY_FORM = {
-  razon_social: '', nombre_comercial: '', cuit: '',
-  condicion_iva: '', actividad: '', direccion: '', localidad: '',
-  provincia: '', cpa: '', zona: '', telefono: '', email: '',
-  webpage: '', observaciones: '', orden: '',
-  mail_address: '', mail_account: '', mail_username: '', mail_password: '',
-  smtp_host: '', smtp_port: '',
+  razon_social: '',
+  nombre_comercial: '',
+  cuit: '',
+  condicion_iva: '',
+  actividad: '',
+  direccion: '',
+  localidad: '',
+  provincia: '',
+  cpa: '',
+  zona: '',
+  telefono: '',
+  email: '',
+  webpage: '',
+  observaciones: '',
+  orden: '',
+  mail_address: '',
+  mail_account: '',
+  mail_username: '',
+  mail_password: '',
+  smtp_host: '',
+  smtp_port: '',
 };
 
 export default function EmpresasPage() {
-  const [empresas, setEmpresas]       = useState([]);
-  const [loading, setLoading]         = useState(false);
+  const [empresas, setEmpresas] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [editMode, setEditMode]       = useState(false);
-  const [form, setForm]               = useState(EMPTY_FORM);
-  const [saving, setSaving]           = useState(false);
-  const [activeTab, setActiveTab]     = useState(0);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
-  useEffect(() => { setVisibleCount(empresas.length); }, [empresas]);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    setVisibleCount(empresas.length);
+  }, [empresas]);
 
   async function load() {
     setLoading(true);
@@ -60,28 +79,28 @@ export default function EmpresasPage() {
 
   function openEdit(empresa) {
     setForm({
-      id:              empresa.id              ?? '',
-      razon_social:    empresa.razon_social    ?? '',
-      nombre_comercial:empresa.nombre_comercial?? '',
-      cuit:            empresa.cuit            ?? '',
-      condicion_iva:   empresa.condicion_iva   ?? '',
-      actividad:       empresa.actividad       ?? '',
-      direccion:       empresa.direccion       ?? '',
-      localidad:       empresa.localidad       ?? '',
-      provincia:       empresa.provincia       ?? '',
-      cpa:             empresa.cpa             ?? '',
-      zona:            empresa.zona            ?? '',
-      telefono:        empresa.telefono        ?? '',
-      email:           empresa.email           ?? '',
-      webpage:         empresa.webpage         ?? '',
-      observaciones:   empresa.observaciones   ?? '',
-      orden:           empresa.orden           ?? '',
-      mail_address:    empresa.mail_address    ?? '',
-      mail_account:    empresa.mail_account    ?? '',
-      mail_username:   empresa.mail_username   ?? '',
-      mail_password:   empresa.mail_password   ?? '',
-      smtp_host:       empresa.smtp_host       ?? '',
-      smtp_port:       empresa.smtp_port       ?? '',
+      id: empresa.id ?? '',
+      razon_social: empresa.razon_social ?? '',
+      nombre_comercial: empresa.nombre_comercial ?? '',
+      cuit: empresa.cuit ?? '',
+      condicion_iva: empresa.condicion_iva ?? '',
+      actividad: empresa.actividad ?? '',
+      direccion: empresa.direccion ?? '',
+      localidad: empresa.localidad ?? '',
+      provincia: empresa.provincia ?? '',
+      cpa: empresa.cpa ?? '',
+      zona: empresa.zona ?? '',
+      telefono: empresa.telefono ?? '',
+      email: empresa.email ?? '',
+      webpage: empresa.webpage ?? '',
+      observaciones: empresa.observaciones ?? '',
+      orden: empresa.orden ?? '',
+      mail_address: empresa.mail_address ?? '',
+      mail_account: empresa.mail_account ?? '',
+      mail_username: empresa.mail_username ?? '',
+      mail_password: empresa.mail_password ?? '',
+      smtp_host: empresa.smtp_host ?? '',
+      smtp_port: empresa.smtp_port ?? '',
     });
     setEditMode(true);
     setActiveTab(0);
@@ -146,11 +165,10 @@ export default function EmpresasPage() {
 
   const hasPaginator = empresas.length > 10;
   const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
-  const tableFooter = !hasPaginator && empresas.length > 0
-    ? <div className="table-footer-right">{totalRegistros}</div>
-    : null;
+  const tableFooter =
+    !hasPaginator && empresas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
       <Button
         icon="fa-solid fa-pen"
@@ -178,12 +196,7 @@ export default function EmpresasPage() {
         onClick={() => setDialogVisible(false)}
         disabled={saving}
       />
-      <Button
-        label="Aceptar"
-        icon="fa-solid fa-check"
-        onClick={handleSave}
-        loading={saving}
-      />
+      <Button label="Aceptar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
 
@@ -194,7 +207,9 @@ export default function EmpresasPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-building" /> Empresas</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-building" /> Empresas
+        </h2>
       </div>
 
       <DataTable
@@ -206,7 +221,7 @@ export default function EmpresasPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['cuit', 'razon_social', 'telefono']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage="No hay empresas registradas"
@@ -214,11 +229,16 @@ export default function EmpresasPage() {
         stripedRows
         removableSort
       >
-        <Column field="cuit"             header="CUIT"             sortable style={{ width: '160px' }} />
-        <Column field="razon_social"     header="Razón Social"     sortable />
+        <Column field="cuit" header="CUIT" sortable style={{ width: '160px' }} />
+        <Column field="razon_social" header="Razón Social" sortable />
         <Column field="nombre_comercial" header="Nombre Comercial" sortable />
-        <Column field="telefono"         header="Teléfono"         sortable style={{ width: '150px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column field="telefono" header="Teléfono" sortable style={{ width: '150px' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -232,12 +252,13 @@ export default function EmpresasPage() {
         resizable={false}
       >
         <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)} className="empresa-tabs">
-
           <TabPanel header="Empresa">
             <LogoEmpresaField key={form.id ?? 'new'} empresaId={editMode ? form.id : null} toast={toast} />
             <div className="form-grid">
               <div className="form-field form-field--full">
-                <label>Razón Social <span className="required">*</span></label>
+                <label>
+                  Razón Social <span className="required">*</span>
+                </label>
                 <InputText name="razon_social" value={form.razon_social} onChange={handleChange} />
               </div>
               <div className="form-field">
@@ -302,7 +323,6 @@ export default function EmpresasPage() {
           <TabPanel header="E-mail">
             <MailTab form={form} onChange={handleChange} />
           </TabPanel>
-
         </TabView>
       </Dialog>
     </div>

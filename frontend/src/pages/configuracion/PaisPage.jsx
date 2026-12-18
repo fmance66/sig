@@ -15,9 +15,7 @@ export default function PaisPage() {
         { field: 'id', header: 'Código', style: { width: '120px' } },
         { field: 'pais', header: 'País' },
       ]}
-      fields={[
-        { name: 'pais', label: 'País', required: true },
-      ]}
+      fields={[{ name: 'pais', label: 'País', required: true }]}
     />
   );
 }

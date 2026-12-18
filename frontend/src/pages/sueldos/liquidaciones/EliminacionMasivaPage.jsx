@@ -12,7 +12,10 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '' };
 
 export default function EliminacionMasivaPage() {
@@ -24,7 +27,9 @@ export default function EliminacionMasivaPage() {
   const [eliminando, setEliminando] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setRegistros([]); }, [empresa?.id]);
+  useEffect(() => {
+    setRegistros([]);
+  }, [empresa?.id]);
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -50,15 +55,24 @@ export default function EliminacionMasivaPage() {
 
   function handleEliminar() {
     if (!registros.length) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'No hay recibos para eliminar con este filtro' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'No hay recibos para eliminar con este filtro',
+      });
       return;
     }
-    const mensaje = modo === 'liquidacion'
-      ? `Se eliminarán todos los recibos de esta empresa en el período "${filtro.periodo}" (el período en sí solo se borra si ninguna otra empresa le quedó recibos ahí). ¿Confirma?`
-      : `Se eliminarán ${registros.length} recibo(s) que matchean el filtro. La liquidación se mantiene. ¿Confirma?`;
+    const mensaje =
+      modo === 'liquidacion'
+        ? `Se eliminarán todos los recibos de esta empresa en el período "${filtro.periodo}" (el período en sí solo se borra si ninguna otra empresa le quedó recibos ahí). ¿Confirma?`
+        : `Se eliminarán ${registros.length} recibo(s) que matchean el filtro. La liquidación se mantiene. ¿Confirma?`;
 
     if (modo === 'liquidacion' && !filtro.periodo.trim()) {
-      toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Para eliminar la liquidación completa indicá un período exacto' });
+      toast.current.show({
+        severity: 'warn',
+        summary: 'Atención',
+        detail: 'Para eliminar la liquidación completa indicá un período exacto',
+      });
       return;
     }
 
@@ -97,13 +111,21 @@ export default function EliminacionMasivaPage() {
       <ConfirmDialog />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-triangle-exclamation" /> Eliminación Masiva</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-triangle-exclamation" /> Eliminación Masiva
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Período</label>
-          <PeriodoSelect value={filtro.periodo} onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))} empresa={empresa?.id} placeholder="" style={{ width: '220px' }} />
+          <PeriodoSelect
+            value={filtro.periodo}
+            onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+            empresa={empresa?.id}
+            placeholder=""
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Legajo</label>
@@ -121,30 +143,74 @@ export default function EliminacionMasivaPage() {
           <label>Grupo</label>
           <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
         </div>
-        <Button label="Vista previa" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Vista previa"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={buscar}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <div className="candidatos-actions">
         <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
           <div className="form-field form-field--checkbox">
-            <RadioButton inputId="modoRecibos" value="recibos" onChange={e => setModo(e.value)} checked={modo === 'recibos'} />
-            <label htmlFor="modoRecibos" style={{ marginLeft: '0.4rem' }}>Solo recibos</label>
+            <RadioButton
+              inputId="modoRecibos"
+              value="recibos"
+              onChange={e => setModo(e.value)}
+              checked={modo === 'recibos'}
+            />
+            <label htmlFor="modoRecibos" style={{ marginLeft: '0.4rem' }}>
+              Solo recibos
+            </label>
           </div>
           <div className="form-field form-field--checkbox">
-            <RadioButton inputId="modoLiquidacion" value="liquidacion" onChange={e => setModo(e.value)} checked={modo === 'liquidacion'} />
-            <label htmlFor="modoLiquidacion" style={{ marginLeft: '0.4rem' }}>Liquidación completa (requiere período exacto)</label>
+            <RadioButton
+              inputId="modoLiquidacion"
+              value="liquidacion"
+              onChange={e => setModo(e.value)}
+              checked={modo === 'liquidacion'}
+            />
+            <label htmlFor="modoLiquidacion" style={{ marginLeft: '0.4rem' }}>
+              Liquidación completa (requiere período exacto)
+            </label>
           </div>
         </div>
-        <Button label="Eliminar" icon="fa-solid fa-trash" size="small" className="p-button-danger" onClick={handleEliminar} loading={eliminando} />
+        <Button
+          label="Eliminar"
+          icon="fa-solid fa-trash"
+          size="small"
+          className="p-button-danger"
+          onClick={handleEliminar}
+          loading={eliminando}
+        />
       </div>
 
-      <DataTable value={registros} loading={loading} size="small" stripedRows paginator={registros.length > 15} rows={15}
+      <DataTable
+        value={registros}
+        loading={loading}
+        size="small"
+        stripedRows
+        paginator={registros.length > 15}
+        rows={15}
         paginatorRight={<span className="total-registros">Total: {registros.length} registros</span>}
-        footer={registros.length > 0 && registros.length <= 15
-          ? <div className="table-footer-right"><span className="total-registros">Total: {registros.length} registros</span></div>
-          : null}
-        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar">
+        footer={
+          registros.length > 0 && registros.length <= 15 ? (
+            <div className="table-footer-right">
+              <span className="total-registros">Total: {registros.length} registros</span>
+            </div>
+          ) : null
+        }
+        emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar"
+      >
         <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" />
         <Column field="periodo" header="Período" style={{ width: '110px' }} />

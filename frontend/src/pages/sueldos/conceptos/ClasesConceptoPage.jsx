@@ -15,25 +15,29 @@ const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 const EMPTY_GRUPO = { grupo: '', orden: '' };
 
 export default function ClasesConceptoPage() {
-  const [clases, setClases]     = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [clases, setClases] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
 
-  const [grupos, setGrupos]         = useState([]);
+  const [grupos, setGrupos] = useState([]);
   const [loadingGrupos, setLoadingGrupos] = useState(false);
   const [showGrupoForm, setShowGrupoForm] = useState(false);
-  const [grupoForm, setGrupoForm]   = useState(EMPTY_GRUPO);
+  const [grupoForm, setGrupoForm] = useState(EMPTY_GRUPO);
   const [savingGrupo, setSavingGrupo] = useState(false);
 
   const toast = useRef(null);
 
-  useEffect(() => { load(); }, []);
-  useEffect(() => { setVisibleCount(clases.length); }, [clases]);
+  useEffect(() => {
+    load();
+  }, []);
+  useEffect(() => {
+    setVisibleCount(clases.length);
+  }, [clases]);
 
   async function load() {
     setLoading(true);
@@ -48,13 +52,20 @@ export default function ClasesConceptoPage() {
   }
 
   async function loadGrupos(claseId) {
-    if (!claseId) { setGrupos([]); return; }
+    if (!claseId) {
+      setGrupos([]);
+      return;
+    }
     setLoadingGrupos(true);
     try {
       const res = await api.getGruposDeClase(claseId);
       setGrupos(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los grupos de la clase' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudieron cargar los grupos de la clase',
+      });
     } finally {
       setLoadingGrupos(false);
     }
@@ -175,16 +186,34 @@ export default function ClasesConceptoPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
-  const accionesGrupoTemplate = (row) => (
+  const accionesGrupoTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDeleteGrupo(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDeleteGrupo(row)}
+      />
     </div>
   );
 
@@ -200,7 +229,13 @@ export default function ClasesConceptoPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cerrar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cerrar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -212,7 +247,9 @@ export default function ClasesConceptoPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-lock" /> Clases de Concepto</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-lock" /> Clases de Concepto
+        </h2>
       </div>
 
       <DataTable
@@ -224,7 +261,7 @@ export default function ClasesConceptoPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['id', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay clases de concepto registradas"
         size="small"
@@ -234,7 +271,12 @@ export default function ClasesConceptoPage() {
         <Column field="id" header="Clase" sortable style={{ width: '180px' }} />
         <Column field="descripcion" header="Descripción" sortable />
         <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -250,12 +292,16 @@ export default function ClasesConceptoPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Clase <span className="required">*</span></label>
+              <label>
+                Clase <span className="required">*</span>
+              </label>
               <InputText name="id" value={form.id} onChange={handleChange} />
             </div>
           )}
           <div className="form-field">
-            <label>Descripción <span className="required">*</span></label>
+            <label>
+              Descripción <span className="required">*</span>
+            </label>
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">
@@ -277,7 +323,9 @@ export default function ClasesConceptoPage() {
               <div className="sub-form">
                 <div className="form-grid">
                   <div className="form-field">
-                    <label>Grupo <span className="required">*</span></label>
+                    <label>
+                      Grupo <span className="required">*</span>
+                    </label>
                     <InputText name="grupo" value={grupoForm.grupo} onChange={handleGrupoChange} />
                   </div>
                   <div className="form-field">
@@ -286,21 +334,46 @@ export default function ClasesConceptoPage() {
                   </div>
                 </div>
                 <div className="sub-form-actions">
-                  <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => { setShowGrupoForm(false); setGrupoForm(EMPTY_GRUPO); }} disabled={savingGrupo} />
+                  <Button
+                    label="Cancelar"
+                    icon="fa-solid fa-xmark"
+                    className="p-button-text"
+                    onClick={() => {
+                      setShowGrupoForm(false);
+                      setGrupoForm(EMPTY_GRUPO);
+                    }}
+                    disabled={savingGrupo}
+                  />
                   <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSaveGrupo} loading={savingGrupo} />
                 </div>
               </div>
             )}
             <div className="sub-tab-header">
               {!showGrupoForm && (
-                <Button label="Nuevo grupo" icon="fa-solid fa-plus" size="small" onClick={() => setShowGrupoForm(true)} />
+                <Button
+                  label="Nuevo grupo"
+                  icon="fa-solid fa-plus"
+                  size="small"
+                  onClick={() => setShowGrupoForm(true)}
+                />
               )}
             </div>
-            <DataTable value={grupos} loading={loadingGrupos} emptyMessage="Esta clase no tiene grupos asignados" size="small" stripedRows>
+            <DataTable
+              value={grupos}
+              loading={loadingGrupos}
+              emptyMessage="Esta clase no tiene grupos asignados"
+              size="small"
+              stripedRows
+            >
               <Column field="grupo" header="Grupo" style={{ width: '160px' }} />
               <Column field="descripcion" header="Descripción" />
               <Column field="orden" header="Orden" style={{ width: '100px' }} />
-              <Column body={accionesGrupoTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+              <Column
+                body={accionesGrupoTemplate}
+                header="Acciones"
+                alignHeader="center"
+                style={{ width: '70px', textAlign: 'center' }}
+              />
             </DataTable>
           </div>
         )}

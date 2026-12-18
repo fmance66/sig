@@ -10,7 +10,10 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const ORDEN_OPTIONS = [
   { label: 'Empleado', value: 'empleado' },
@@ -25,7 +28,9 @@ export default function ConceptosPorReciboPage() {
   const [loading, setLoading] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setLineas([]); }, [empresa?.id]);
+  useEffect(() => {
+    setLineas([]);
+  }, [empresa?.id]);
 
   async function buscar(f = filtro) {
     setLoading(true);
@@ -49,24 +54,41 @@ export default function ConceptosPorReciboPage() {
 
   const hasPaginator = lineas.length > 20;
   const totalRegistros = <span className="total-registros">Total: {lineas.length} registros</span>;
-  const tableFooter = !hasPaginator && lineas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
+  const tableFooter =
+    !hasPaginator && lineas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
   return (
     <div className="page-informes">
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-receipt" /> Conceptos por Recibo</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-receipt" /> Conceptos por Recibo
+        </h2>
       </div>
 
-      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={() => buscar()} onLimpiar={limpiar} loading={loading}>
+      <InformeFiltro
+        filtro={filtro}
+        onChange={setFiltro}
+        onBuscar={() => buscar()}
+        onLimpiar={limpiar}
+        loading={loading}
+      >
         <div className="form-field informe-toolbar-extra">
           <label>Concepto</label>
-          <FiltroTexto name="concepto" value={filtro.concepto} onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))} />
+          <FiltroTexto
+            name="concepto"
+            value={filtro.concepto}
+            onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))}
+          />
         </div>
         <div className="form-field informe-toolbar-extra">
           <label>Orden</label>
-          <Dropdown value={filtro.orden} options={ORDEN_OPTIONS} onChange={e => setFiltro(prev => ({ ...prev, orden: e.value }))} />
+          <Dropdown
+            value={filtro.orden}
+            options={ORDEN_OPTIONS}
+            onChange={e => setFiltro(prev => ({ ...prev, orden: e.value }))}
+          />
         </div>
       </InformeFiltro>
 

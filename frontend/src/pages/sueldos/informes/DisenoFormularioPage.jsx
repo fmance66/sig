@@ -14,7 +14,10 @@ import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 
-const ORIENTACION_OPTIONS = [{ label: 'Vertical', value: 'VERTICAL' }, { label: 'Horizontal', value: 'HORIZONTAL' }];
+const ORIENTACION_OPTIONS = [
+  { label: 'Vertical', value: 'VERTICAL' },
+  { label: 'Horizontal', value: 'HORIZONTAL' },
+];
 const PAGINA_OPTIONS = ['A4', 'A5', 'TICKET', 'LEGAL', 'LETTER', 'CUSTOM'].map(v => ({ label: v, value: v }));
 
 const ALIGNMENT_OPTIONS = [
@@ -29,7 +32,10 @@ const FONT_FAMILIA_OPTIONS = [
   { label: 'Courier', value: 'COURIER' },
   { label: 'Times', value: 'TIMES' },
 ];
-const FONT_PESO_OPTIONS = [{ label: 'Normal', value: '' }, { label: 'Negrita', value: 'BOLD' }];
+const FONT_PESO_OPTIONS = [
+  { label: 'Normal', value: '' },
+  { label: 'Negrita', value: 'BOLD' },
+];
 const CONDICION_SUGERENCIAS = ['TIENE_CATEGORIA', 'ORIGINAL', 'DUPLICADO'];
 const MODELO_FIJO_OPTIONS = [
   { label: 'Motor de cajas (posiciones configurables)', value: '' },
@@ -38,14 +44,41 @@ const MODELO_FIJO_OPTIONS = [
 ];
 
 const EMPTY_FORM = {
-  nombre: '', descripcion: '', orientacion: 'VERTICAL', pagina: 'A4',
-  margen_superior: '', margen_inferior: '', margen_izquierdo: '', margen_derecho: '',
-  columnas: '', filas: '', copias: '', propiedad: '', etiquetas: false, orden: '', modelo_fijo: '',
+  nombre: '',
+  descripcion: '',
+  orientacion: 'VERTICAL',
+  pagina: 'A4',
+  margen_superior: '',
+  margen_inferior: '',
+  margen_izquierdo: '',
+  margen_derecho: '',
+  columnas: '',
+  filas: '',
+  copias: '',
+  propiedad: '',
+  etiquetas: false,
+  orden: '',
+  modelo_fijo: '',
 };
 const EMPTY_PARAM = {
-  parametro: '', descripcion: '', texto: '', x: '', y: '', ancho: '', alto: '', orden: '',
-  alignment: '', fontFamilia: '', fontPeso: '', fontTamano: '', fontColor: '',
-  borderColor: '', backgroundColor: '', auto_height: false, print: true, condicion: '',
+  parametro: '',
+  descripcion: '',
+  texto: '',
+  x: '',
+  y: '',
+  ancho: '',
+  alto: '',
+  orden: '',
+  alignment: '',
+  fontFamilia: '',
+  fontPeso: '',
+  fontTamano: '',
+  fontColor: '',
+  borderColor: '',
+  backgroundColor: '',
+  auto_height: false,
+  print: true,
+  condicion: '',
 };
 
 // "r,g,b" (formato legacy, columnas border_color/background_color/color de fuente) <-> hex
@@ -104,8 +137,12 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   const toast = useRef(null);
   const paramFormRef = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(formularios.length); }, [formularios]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(formularios.length);
+  }, [formularios]);
 
   // Al abrir el formulario de un parámetro (nuevo o editar), el modal puede estar
   // scrolleado más abajo (la sub-tabla de parámetros) — sin esto, el form aparece
@@ -127,7 +164,10 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   }
 
   async function loadParametros(id) {
-    if (!id) { setParametros([]); return; }
+    if (!id) {
+      setParametros([]);
+      return;
+    }
     setLoadingParametros(true);
     try {
       const res = await api.getParametros(id);
@@ -150,11 +190,20 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
 
   function openEdit(row) {
     setForm({
-      nombre: row.nombre, descripcion: row.descripcion ?? '', orientacion: row.orientacion ?? 'VERTICAL', pagina: row.pagina ?? 'A4',
-      margen_superior: row.margen_superior ?? '', margen_inferior: row.margen_inferior ?? '',
-      margen_izquierdo: row.margen_izquierdo ?? '', margen_derecho: row.margen_derecho ?? '',
-      columnas: row.columnas ?? '', filas: row.filas ?? '', copias: row.copias ?? '',
-      propiedad: row.propiedad ?? '', etiquetas: row.etiquetas ?? false, orden: row.orden ?? '',
+      nombre: row.nombre,
+      descripcion: row.descripcion ?? '',
+      orientacion: row.orientacion ?? 'VERTICAL',
+      pagina: row.pagina ?? 'A4',
+      margen_superior: row.margen_superior ?? '',
+      margen_inferior: row.margen_inferior ?? '',
+      margen_izquierdo: row.margen_izquierdo ?? '',
+      margen_derecho: row.margen_derecho ?? '',
+      columnas: row.columnas ?? '',
+      filas: row.filas ?? '',
+      copias: row.copias ?? '',
+      propiedad: row.propiedad ?? '',
+      etiquetas: row.etiquetas ?? false,
+      orden: row.orden ?? '',
       modelo_fijo: row.modelo_fijo ?? '',
     });
     setEditMode(true);
@@ -239,11 +288,21 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
 
   function openEditParam(row) {
     setParamForm({
-      parametro: row.parametro, descripcion: row.descripcion ?? '', texto: row.texto ?? '',
-      x: row.x ?? '', y: row.y ?? '', ancho: row.ancho ?? '', alto: row.alto ?? '', orden: row.orden ?? '',
-      alignment: row.alignment ?? '', ...parseFontString(row.font),
-      borderColor: rgbToHex(row.border_color), backgroundColor: rgbToHex(row.background_color),
-      auto_height: row.auto_height ?? false, print: row.print ?? true, condicion: row.condicion ?? '',
+      parametro: row.parametro,
+      descripcion: row.descripcion ?? '',
+      texto: row.texto ?? '',
+      x: row.x ?? '',
+      y: row.y ?? '',
+      ancho: row.ancho ?? '',
+      alto: row.alto ?? '',
+      orden: row.orden ?? '',
+      alignment: row.alignment ?? '',
+      ...parseFontString(row.font),
+      borderColor: rgbToHex(row.border_color),
+      backgroundColor: rgbToHex(row.background_color),
+      auto_height: row.auto_height ?? false,
+      print: row.print ?? true,
+      condicion: row.condicion ?? '',
     });
     setEditParamMode(true);
     setEditParamKey(row.parametro);
@@ -256,11 +315,21 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
       return;
     }
     const payload = {
-      parametro: paramForm.parametro, descripcion: paramForm.descripcion, texto: paramForm.texto,
-      x: paramForm.x, y: paramForm.y, ancho: paramForm.ancho, alto: paramForm.alto, orden: paramForm.orden,
-      alignment: paramForm.alignment, font: composeFontString(paramForm),
-      border_color: hexToRgb(paramForm.borderColor), background_color: hexToRgb(paramForm.backgroundColor),
-      auto_height: paramForm.auto_height, print: paramForm.print, condicion: paramForm.condicion,
+      parametro: paramForm.parametro,
+      descripcion: paramForm.descripcion,
+      texto: paramForm.texto,
+      x: paramForm.x,
+      y: paramForm.y,
+      ancho: paramForm.ancho,
+      alto: paramForm.alto,
+      orden: paramForm.orden,
+      alignment: paramForm.alignment,
+      font: composeFontString(paramForm),
+      border_color: hexToRgb(paramForm.borderColor),
+      background_color: hexToRgb(paramForm.backgroundColor),
+      auto_height: paramForm.auto_height,
+      print: paramForm.print,
+      condicion: paramForm.condicion,
     };
     setSavingParam(true);
     try {
@@ -285,7 +354,11 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     setActivando(row.id);
     try {
       await api.activar(row.id);
-      toast.current.show({ severity: 'success', summary: 'OK', detail: `"${row.descripcion || row.nombre}" ahora es el diseño en uso` });
+      toast.current.show({
+        severity: 'success',
+        summary: 'OK',
+        detail: `"${row.descripcion || row.nombre}" ahora es el diseño en uso`,
+      });
       load();
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo activar el diseño' });
@@ -314,25 +387,45 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
-  const enUsoTemplate = (row) => (
-    <Checkbox
-      checked={row.activo}
-      disabled={row.activo || activando === row.id}
-      onChange={() => handleActivar(row)}
-    />
+  const enUsoTemplate = row => (
+    <Checkbox checked={row.activo} disabled={row.activo || activando === row.id} onChange={() => handleActivar(row)} />
   );
 
-  const accionesParamTemplate = (row) => (
+  const accionesParamTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEditParam(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDeleteParam(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEditParam(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDeleteParam(row)}
+      />
     </div>
   );
 
@@ -348,7 +441,13 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cerrar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cerrar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -360,7 +459,9 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className={icono} /> {titulo}</h2>
+        <h2 className="page-title">
+          <i className={icono} /> {titulo}
+        </h2>
       </div>
 
       <DataTable
@@ -372,7 +473,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['nombre', 'descripcion']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay formularios registrados"
         size="small"
@@ -381,11 +482,23 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
       >
         <Column field="nombre" header="Formulario" sortable style={{ width: '160px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        {soportaActivo && <Column body={enUsoTemplate} header="Activo" alignHeader="center" style={{ width: '80px', textAlign: 'center' }} />}
+        {soportaActivo && (
+          <Column
+            body={enUsoTemplate}
+            header="Activo"
+            alignHeader="center"
+            style={{ width: '80px', textAlign: 'center' }}
+          />
+        )}
         <Column field="orientacion" header="Orientación" style={{ width: '120px' }} />
         <Column field="pagina" header="Página" style={{ width: '100px' }} />
         <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -401,20 +514,32 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
       >
         <div className="form-grid">
           <div className="form-field">
-            <label>Nombre <span className="required">*</span></label>
+            <label>
+              Nombre <span className="required">*</span>
+            </label>
             <InputText name="nombre" value={form.nombre} onChange={handleChange} />
           </div>
           <div className="form-field">
-            <label>Descripción <span className="required">*</span></label>
+            <label>
+              Descripción <span className="required">*</span>
+            </label>
             <InputText name="descripcion" value={form.descripcion} onChange={handleChange} />
           </div>
           <div className="form-field">
             <label>Orientación</label>
-            <Dropdown value={form.orientacion} options={ORIENTACION_OPTIONS} onChange={e => setForm(p => ({ ...p, orientacion: e.value }))} />
+            <Dropdown
+              value={form.orientacion}
+              options={ORIENTACION_OPTIONS}
+              onChange={e => setForm(p => ({ ...p, orientacion: e.value }))}
+            />
           </div>
           <div className="form-field">
             <label>Página</label>
-            <Dropdown value={form.pagina} options={PAGINA_OPTIONS} onChange={e => setForm(p => ({ ...p, pagina: e.value }))} />
+            <Dropdown
+              value={form.pagina}
+              options={PAGINA_OPTIONS}
+              onChange={e => setForm(p => ({ ...p, pagina: e.value }))}
+            />
           </div>
           <div className="form-row-12">
             <div className="form-field" style={{ gridColumn: 'span 3' }}>
@@ -448,7 +573,11 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
               <InputText name="copias" value={form.copias} onChange={handleChange} type="number" />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-              <Checkbox inputId="etiquetas" checked={form.etiquetas} onChange={e => setForm(p => ({ ...p, etiquetas: e.checked }))} />
+              <Checkbox
+                inputId="etiquetas"
+                checked={form.etiquetas}
+                onChange={e => setForm(p => ({ ...p, etiquetas: e.checked }))}
+              />
               <label htmlFor="etiquetas">Etiquetas</label>
             </div>
           </div>
@@ -463,7 +592,11 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
           {soportaActivo && (
             <div className="form-field form-field--full">
               <label>Modelo</label>
-              <Dropdown value={form.modelo_fijo} options={MODELO_FIJO_OPTIONS} onChange={e => setForm(p => ({ ...p, modelo_fijo: e.value }))} />
+              <Dropdown
+                value={form.modelo_fijo}
+                options={MODELO_FIJO_OPTIONS}
+                onChange={e => setForm(p => ({ ...p, modelo_fijo: e.value }))}
+              />
             </div>
           )}
         </div>
@@ -486,7 +619,9 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
               <div className="sub-form" ref={paramFormRef}>
                 <div className="form-grid">
                   <div className="form-field">
-                    <label>Parámetro <span className="required">*</span></label>
+                    <label>
+                      Parámetro <span className="required">*</span>
+                    </label>
                     <InputText name="parametro" value={paramForm.parametro} onChange={handleParamChange} />
                   </div>
                   <div className="form-field">
@@ -518,53 +653,105 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
                   <div className="form-row-12">
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Alineación</label>
-                      <Dropdown value={paramForm.alignment} options={ALIGNMENT_OPTIONS} onChange={e => setParamForm(p => ({ ...p, alignment: e.value }))} />
+                      <Dropdown
+                        value={paramForm.alignment}
+                        options={ALIGNMENT_OPTIONS}
+                        onChange={e => setParamForm(p => ({ ...p, alignment: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Fuente</label>
-                      <Dropdown value={paramForm.fontFamilia} options={FONT_FAMILIA_OPTIONS} onChange={e => setParamForm(p => ({ ...p, fontFamilia: e.value }))} />
+                      <Dropdown
+                        value={paramForm.fontFamilia}
+                        options={FONT_FAMILIA_OPTIONS}
+                        onChange={e => setParamForm(p => ({ ...p, fontFamilia: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Peso</label>
-                      <Dropdown value={paramForm.fontPeso} options={FONT_PESO_OPTIONS} onChange={e => setParamForm(p => ({ ...p, fontPeso: e.value }))} />
+                      <Dropdown
+                        value={paramForm.fontPeso}
+                        options={FONT_PESO_OPTIONS}
+                        onChange={e => setParamForm(p => ({ ...p, fontPeso: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Tamaño</label>
-                      <InputText name="fontTamano" value={paramForm.fontTamano} onChange={handleParamChange} type="number" />
+                      <InputText
+                        name="fontTamano"
+                        value={paramForm.fontTamano}
+                        onChange={handleParamChange}
+                        type="number"
+                      />
                     </div>
                   </div>
                   <div className="form-row-12">
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Color de texto</label>
-                      <ColorPicker value={paramForm.fontColor} onChange={e => setParamForm(p => ({ ...p, fontColor: e.value }))} />
+                      <ColorPicker
+                        value={paramForm.fontColor}
+                        onChange={e => setParamForm(p => ({ ...p, fontColor: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Color de borde</label>
-                      <ColorPicker value={paramForm.borderColor} onChange={e => setParamForm(p => ({ ...p, borderColor: e.value }))} />
+                      <ColorPicker
+                        value={paramForm.borderColor}
+                        onChange={e => setParamForm(p => ({ ...p, borderColor: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Color de fondo</label>
-                      <ColorPicker value={paramForm.backgroundColor} onChange={e => setParamForm(p => ({ ...p, backgroundColor: e.value }))} />
+                      <ColorPicker
+                        value={paramForm.backgroundColor}
+                        onChange={e => setParamForm(p => ({ ...p, backgroundColor: e.value }))}
+                      />
                     </div>
                     <div className="form-field" style={{ gridColumn: 'span 3' }}>
                       <label>Condición</label>
-                      <Dropdown value={paramForm.condicion} options={CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }))} onChange={e => setParamForm(p => ({ ...p, condicion: e.value }))} editable showClear placeholder="(siempre)" />
+                      <Dropdown
+                        value={paramForm.condicion}
+                        options={CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }))}
+                        onChange={e => setParamForm(p => ({ ...p, condicion: e.value }))}
+                        editable
+                        showClear
+                        placeholder="(siempre)"
+                      />
                     </div>
                   </div>
                   <div className="form-row-12">
                     <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-                      <Checkbox inputId="auto_height" checked={paramForm.auto_height} onChange={e => setParamForm(p => ({ ...p, auto_height: e.checked }))} />
+                      <Checkbox
+                        inputId="auto_height"
+                        checked={paramForm.auto_height}
+                        onChange={e => setParamForm(p => ({ ...p, auto_height: e.checked }))}
+                      />
                       <label htmlFor="auto_height">Alto automático</label>
                     </div>
                     <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 3' }}>
-                      <Checkbox inputId="print" checked={paramForm.print} onChange={e => setParamForm(p => ({ ...p, print: e.checked }))} />
+                      <Checkbox
+                        inputId="print"
+                        checked={paramForm.print}
+                        onChange={e => setParamForm(p => ({ ...p, print: e.checked }))}
+                      />
                       <label htmlFor="print">Imprimir</label>
                     </div>
                   </div>
                 </div>
                 <div className="sub-form-actions">
-                  <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={closeParamForm} disabled={savingParam} />
-                  <Button label={editParamMode ? 'Guardar' : 'Agregar'} icon="fa-solid fa-check" onClick={handleSaveParam} loading={savingParam} />
+                  <Button
+                    label="Cancelar"
+                    icon="fa-solid fa-xmark"
+                    className="p-button-text"
+                    onClick={closeParamForm}
+                    disabled={savingParam}
+                  />
+                  <Button
+                    label={editParamMode ? 'Guardar' : 'Agregar'}
+                    icon="fa-solid fa-check"
+                    onClick={handleSaveParam}
+                    loading={savingParam}
+                  />
                 </div>
               </div>
             )}
@@ -574,15 +761,31 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
               )}
             </div>
             <div className="table-scroll-x">
-              <DataTable value={parametros} loading={loadingParametros} emptyMessage="Este formulario no tiene parámetros" size="small" stripedRows>
+              <DataTable
+                value={parametros}
+                loading={loadingParametros}
+                emptyMessage="Este formulario no tiene parámetros"
+                size="small"
+                stripedRows
+              >
                 <Column field="parametro" header="Parámetro" style={{ width: '130px' }} />
-                <Column field="descripcion" header="Descripción" style={{ maxWidth: '160px' }} className="col-ellipsis" />
+                <Column
+                  field="descripcion"
+                  header="Descripción"
+                  style={{ maxWidth: '160px' }}
+                  className="col-ellipsis"
+                />
                 <Column field="texto" header="Texto" style={{ maxWidth: '200px' }} className="col-ellipsis" />
                 <Column field="x" header="X" style={{ width: '65px' }} />
                 <Column field="y" header="Y" style={{ width: '65px' }} />
                 <Column field="ancho" header="Ancho" style={{ width: '75px' }} />
                 <Column field="alto" header="Alto" style={{ width: '75px' }} />
-                <Column body={accionesParamTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+                <Column
+                  body={accionesParamTemplate}
+                  header="Acciones"
+                  alignHeader="center"
+                  style={{ width: '70px', textAlign: 'center' }}
+                />
               </DataTable>
             </div>
           </div>

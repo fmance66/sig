@@ -10,12 +10,23 @@ import { toIsoDate } from '../../../utils/dates';
 import * as api from '../../../api/conceptos';
 
 const LIQUIDACION_OPTIONS = [
-  'MENSUAL', 'QUINCENA_1', 'QUINCENA_2', 'AGUINALDO', 'VACACIONES', 'RENUNCIA', 'DESPIDO', 'OTROS',
+  'MENSUAL',
+  'QUINCENA_1',
+  'QUINCENA_2',
+  'AGUINALDO',
+  'VACACIONES',
+  'RENUNCIA',
+  'DESPIDO',
+  'OTROS',
 ].map(v => ({ label: v.replace('_', ' '), value: v }));
 
 const EMPTY = {
-  concepto: '', liquidacion: 'MENSUAL', unidad_manual: '', importe_manual: '',
-  vigencia_desde: null, vigencia_hasta: null,
+  concepto: '',
+  liquidacion: 'MENSUAL',
+  unidad_manual: '',
+  importe_manual: '',
+  vigencia_desde: null,
+  vigencia_hasta: null,
 };
 
 function vigenciaTemplate(row) {
@@ -27,10 +38,10 @@ function vigenciaTemplate(row) {
 
 export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
   const [conceptos, setConceptos] = useState([]);
-  const [loading, setLoading]     = useState(false);
-  const [showForm, setShowForm]   = useState(false);
-  const [form, setForm]           = useState(EMPTY);
-  const [saving, setSaving]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (grupoId && empresa) load();
@@ -42,7 +53,11 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
       const res = await api.getConceptosGrupo(grupoId, empresa);
       setConceptos(res.data.resultado);
     } catch {
-      toast.current?.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los conceptos del grupo' });
+      toast.current?.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudieron cargar los conceptos del grupo',
+      });
     } finally {
       setLoading(false);
     }
@@ -111,9 +126,15 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -134,12 +155,20 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
         <div className="sub-form">
           <div className="form-grid">
             <div className="form-field">
-              <label>Concepto <span className="required">*</span></label>
+              <label>
+                Concepto <span className="required">*</span>
+              </label>
               <InputText name="concepto" value={form.concepto} onChange={handleChange} />
             </div>
             <div className="form-field">
               <label>Liquidación</label>
-              <Dropdown name="liquidacion" value={form.liquidacion} options={LIQUIDACION_OPTIONS} onChange={handleChange} showClear />
+              <Dropdown
+                name="liquidacion"
+                value={form.liquidacion}
+                options={LIQUIDACION_OPTIONS}
+                onChange={handleChange}
+                showClear
+              />
             </div>
             <div className="form-field">
               <label>Unidad</label>
@@ -151,24 +180,38 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
             </div>
             <div className="form-field">
               <label>Desde</label>
-              <Calendar value={form.vigencia_desde} onChange={e => setForm(p => ({ ...p, vigencia_desde: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={form.vigencia_desde}
+                onChange={e => setForm(p => ({ ...p, vigencia_desde: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>Hasta</label>
-              <Calendar value={form.vigencia_hasta} onChange={e => setForm(p => ({ ...p, vigencia_hasta: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={form.vigencia_hasta}
+                onChange={e => setForm(p => ({ ...p, vigencia_hasta: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
           </div>
           <div className="sub-form-actions">
-            <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
+            <Button
+              label="Cancelar"
+              icon="fa-solid fa-xmark"
+              className="p-button-text"
+              onClick={cancelForm}
+              disabled={saving}
+            />
             <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
           </div>
         </div>
       )}
 
       <div className="sub-tab-header">
-        {!showForm && (
-          <Button label="Nuevo concepto" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-        )}
+        {!showForm && <Button label="Nuevo concepto" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
       </div>
 
       <DataTable
@@ -178,13 +221,18 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
         size="small"
         stripedRows
       >
-        <Column field="concepto"      header="Concepto"    style={{ width: '110px' }} />
+        <Column field="concepto" header="Concepto" style={{ width: '110px' }} />
         <Column field="concepto_desc" header="Descripción" />
-        <Column field="unidad_manual" header="Unidad"      style={{ width: '90px' }} />
-        <Column field="importe_manual" header="Importe"    style={{ width: '110px' }} />
-        <Column field="liquidacion"   header="Liquidación" style={{ width: '130px' }} />
-        <Column body={vigenciaTemplate} header="Vigencia"  style={{ width: '170px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+        <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
+        <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
+        <Column field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
+        <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '70px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

@@ -8,7 +8,11 @@ import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
 
-const money = v => '$' + (v === null || v === undefined ? '0,00' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const money = v =>
+  '$' +
+  (v === null || v === undefined
+    ? '0,00'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 export default function InformeDeclaracionJuradaIvaPage() {
   const { empresa } = useEmpresa();
@@ -20,24 +24,36 @@ export default function InformeDeclaracionJuradaIvaPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    periodosApi.getPeriodos(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setPeriodos(lista);
-      const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
-      setPeriodo(activo ? activo.periodo : null);
-    }).catch(() => setPeriodos([]));
+    periodosApi
+      .getPeriodos(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setPeriodos(lista);
+        const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
+        setPeriodo(activo ? activo.periodo : null);
+      })
+      .catch(() => setPeriodos([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (periodo) buscar(); }, [periodo]);
+  useEffect(() => {
+    if (periodo) buscar();
+  }, [periodo]);
 
   async function buscar() {
-    if (!periodo) { setData(null); return; }
+    if (!periodo) {
+      setData(null);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getDdjjIva({ empresa: empresa.id, periodo });
       setData(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la Declaración Jurada de IVA' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo obtener la Declaración Jurada de IVA',
+      });
       setData(null);
     } finally {
       setLoading(false);
@@ -50,7 +66,7 @@ export default function InformeDeclaracionJuradaIvaPage() {
   // sin fijar el nombre exacto (ver contrato) — se prueban alias razonables.
   const debito = data?.total_debito_fiscal ?? data?.debito_fiscal ?? data?.debitoFiscal ?? 0;
   const credito = data?.total_credito_fiscal ?? data?.credito_fiscal ?? data?.creditoFiscal ?? 0;
-  const saldo = data?.saldo_tecnico ?? data?.saldoTecnico ?? (debito - credito);
+  const saldo = data?.saldo_tecnico ?? data?.saldoTecnico ?? debito - credito;
 
   return (
     <div className="page-iva">
@@ -58,13 +74,20 @@ export default function InformeDeclaracionJuradaIvaPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-file-contract" /> Declaración Jurada IVA</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-file-contract" /> Declaración Jurada IVA
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Período</label>
-          <Dropdown value={periodo} options={periodoOptions} onChange={e => setPeriodo(e.value)} style={{ width: '150px' }} />
+          <Dropdown
+            value={periodo}
+            options={periodoOptions}
+            onChange={e => setPeriodo(e.value)}
+            style={{ width: '150px' }}
+          />
         </div>
         <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>

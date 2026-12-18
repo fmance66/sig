@@ -8,11 +8,20 @@ import { getLiquidaciones } from '../api/liquidaciones';
 // pantalla repita el fetch + el .map de "periodo — descripcion".
 // sld_liquidacion tiene PK compuesta (periodo, empresa): pasarle `empresa`
 // filtra directo por esa columna, igual que cualquier otro catálogo por empresa.
-export default function PeriodoSelect({ value, onChange, empresa, placeholder = 'Seleccionar período', style, ...props }) {
+export default function PeriodoSelect({
+  value,
+  onChange,
+  empresa,
+  placeholder = 'Seleccionar período',
+  style,
+  ...props
+}) {
   const [periodos, setPeriodos] = useState([]);
 
   useEffect(() => {
-    getLiquidaciones({ empresa }).then(res => setPeriodos(res.data.resultado)).catch(() => {});
+    getLiquidaciones({ empresa })
+      .then(res => setPeriodos(res.data.resultado))
+      .catch(() => {});
   }, [empresa]);
 
   // Más nuevo primero — se ordena por `fecha` (no por el texto de `periodo`, que

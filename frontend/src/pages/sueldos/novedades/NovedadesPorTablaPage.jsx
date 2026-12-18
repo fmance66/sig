@@ -21,7 +21,9 @@ export default function NovedadesPorTablaPage() {
   const [saving, setSaving] = useState(false);
   const toast = useRef(null);
 
-  useEffect(() => { setFilas([]); }, [empresa?.id]);
+  useEffect(() => {
+    setFilas([]);
+  }, [empresa?.id]);
 
   async function buscar() {
     if (!fecha) {
@@ -55,11 +57,11 @@ export default function NovedadesPorTablaPage() {
 
   function onCellEditComplete(e) {
     const { rowData, newValue } = e;
-    setFilas(prev => prev.map(f =>
-      f.empleado === rowData.empleado && f.tipo_novedad === rowData.tipo_novedad
-        ? { ...f, value: newValue }
-        : f
-    ));
+    setFilas(prev =>
+      prev.map(f =>
+        f.empleado === rowData.empleado && f.tipo_novedad === rowData.tipo_novedad ? { ...f, value: newValue } : f,
+      ),
+    );
   }
 
   function valorEditor(options) {
@@ -79,12 +81,16 @@ export default function NovedadesPorTablaPage() {
       <Toast ref={toast} />
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-table" /> Novedades por Tabla</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-table" /> Novedades por Tabla
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Fecha <span className="required">*</span></label>
+          <label>
+            Fecha <span className="required">*</span>
+          </label>
           <Calendar value={fecha} onChange={e => setFecha(e.value)} dateFormat="dd/mm/yy" showIcon />
         </div>
         <div className="form-field">
@@ -100,7 +106,14 @@ export default function NovedadesPorTablaPage() {
 
       <div className="candidatos-actions">
         <span className="total-registros">Total: {filas.length} registros</span>
-        <Button label="Guardar cambios" icon="fa-solid fa-floppy-disk" size="small" onClick={guardarCambios} loading={saving} disabled={!filas.length} />
+        <Button
+          label="Guardar cambios"
+          icon="fa-solid fa-floppy-disk"
+          size="small"
+          onClick={guardarCambios}
+          loading={saving}
+          disabled={!filas.length}
+        />
       </div>
 
       <DataTable
@@ -117,8 +130,13 @@ export default function NovedadesPorTablaPage() {
         <Column body={nombreTemplate} header="Apellido y Nombre" />
         <Column field="tipo_novedad" header="Novedad" style={{ width: '160px' }} />
         <Column field="tipo_novedad_desc" header="Descripción" />
-        <Column field="value" header="Valor" style={{ width: '140px' }}
-          editor={valorEditor} onCellEditComplete={onCellEditComplete} />
+        <Column
+          field="value"
+          header="Valor"
+          style={{ width: '140px' }}
+          editor={valorEditor}
+          onCellEditComplete={onCellEditComplete}
+        />
       </DataTable>
     </div>
   );

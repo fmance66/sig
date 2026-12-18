@@ -18,7 +18,10 @@ export default function ConveniosPage() {
       fields={[
         { name: 'descripcion', label: 'Descripción', required: true, full: true },
         {
-          name: 'liquidacion', label: 'Liquidación', type: 'select', options: [
+          name: 'liquidacion',
+          label: 'Liquidación',
+          type: 'select',
+          options: [
             { label: 'Mensual', value: 'MENSUAL' },
             { label: 'Jornal', value: 'JORNAL' },
           ],

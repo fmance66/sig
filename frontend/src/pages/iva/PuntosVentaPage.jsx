@@ -14,26 +14,35 @@ import BotonVolver from '../../components/BotonVolver';
 import './iva.css';
 
 const EMPTY_FORM = {
-  punto: '', nombre: '', rubro: '', rubro_auto: false,
-  condicion: '', condicion_auto: false, activo: true,
+  punto: '',
+  nombre: '',
+  rubro: '',
+  rubro_auto: false,
+  condicion: '',
+  condicion_auto: false,
+  activo: true,
 };
 
-const SI_NO = v => v ? 'Sí' : 'No';
+const SI_NO = v => (v ? 'Sí' : 'No');
 
 export default function PuntosVentaPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
-  const [loading, setLoading]   = useState(false);
+  const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
-  const [form, setForm]         = useState(EMPTY_FORM);
-  const [saving, setSaving]     = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const toast = useRef(null);
 
-  useEffect(() => { if (empresa) load(); }, [empresa?.id]);
-  useEffect(() => { setVisibleCount(registros.length); }, [registros]);
+  useEffect(() => {
+    if (empresa) load();
+  }, [empresa?.id]);
+  useEffect(() => {
+    setVisibleCount(registros.length);
+  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -41,7 +50,11 @@ export default function PuntosVentaPage() {
       const res = await api.getPuntosVenta(empresa.id);
       setRegistros(res.data.resultado);
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar el listado de puntos de venta' });
+      toast.current.show({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No se pudo cargar el listado de puntos de venta',
+      });
     } finally {
       setLoading(false);
     }
@@ -132,10 +145,22 @@ export default function PuntosVentaPage() {
     });
   }
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-pen" className="p-button-text p-button-sm" tooltip="Modificar" tooltipOptions={{ position: 'top' }} onClick={() => openEdit(row)} />
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-pen"
+        className="p-button-text p-button-sm"
+        tooltip="Modificar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => openEdit(row)}
+      />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -151,7 +176,13 @@ export default function PuntosVentaPage() {
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
-      <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={() => setDialogVisible(false)} disabled={saving} />
+      <Button
+        label="Cancelar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+        disabled={saving}
+      />
       <Button label="Guardar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
     </div>
   );
@@ -163,7 +194,9 @@ export default function PuntosVentaPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-store" /> Punto de Venta</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-store" /> Punto de Venta
+        </h2>
       </div>
 
       <DataTable
@@ -175,7 +208,7 @@ export default function PuntosVentaPage() {
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={['punto', 'nombre']}
-        onValueChange={(data) => setVisibleCount(data.length)}
+        onValueChange={data => setVisibleCount(data.length)}
         header={tableHeader}
         emptyMessage="No hay puntos de venta registrados"
         size="small"
@@ -187,7 +220,12 @@ export default function PuntosVentaPage() {
         <Column field="rubro" header="Rubro" style={{ width: '140px' }} />
         <Column field="condicion" header="Condición" style={{ width: '140px' }} />
         <Column body={r => SI_NO(r.activo)} header="Activo" style={{ width: '90px' }} />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '100px', textAlign: 'center' }} />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '100px', textAlign: 'center' }}
+        />
       </DataTable>
 
       <Dialog
@@ -203,12 +241,16 @@ export default function PuntosVentaPage() {
         <div className="form-grid">
           {!editMode && (
             <div className="form-field">
-              <label>Punto <span className="required">*</span></label>
+              <label>
+                Punto <span className="required">*</span>
+              </label>
               <InputText name="punto" value={form.punto} onChange={handleChange} type="number" />
             </div>
           )}
           <div className="form-field form-field--full">
-            <label>Nombre <span className="required">*</span></label>
+            <label>
+              Nombre <span className="required">*</span>
+            </label>
             <InputText name="nombre" value={form.nombre} onChange={handleChange} />
           </div>
           <div className="form-row-12">
@@ -217,7 +259,11 @@ export default function PuntosVentaPage() {
               <InputText name="rubro" value={form.rubro} onChange={handleChange} />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="rubro_auto" checked={!!form.rubro_auto} onChange={e => handleFieldChange('rubro_auto', e.checked)} />
+              <Checkbox
+                inputId="rubro_auto"
+                checked={!!form.rubro_auto}
+                onChange={e => handleFieldChange('rubro_auto', e.checked)}
+              />
               <label htmlFor="rubro_auto">Auto</label>
             </div>
           </div>
@@ -227,11 +273,19 @@ export default function PuntosVentaPage() {
               <InputText name="condicion" value={form.condicion} onChange={handleChange} />
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 2' }}>
-              <Checkbox inputId="condicion_auto" checked={!!form.condicion_auto} onChange={e => handleFieldChange('condicion_auto', e.checked)} />
+              <Checkbox
+                inputId="condicion_auto"
+                checked={!!form.condicion_auto}
+                onChange={e => handleFieldChange('condicion_auto', e.checked)}
+              />
               <label htmlFor="condicion_auto">Auto</label>
             </div>
             <div className="form-field form-field--checkbox" style={{ gridColumn: 'span 4' }}>
-              <Checkbox inputId="activo" checked={!!form.activo} onChange={e => handleFieldChange('activo', e.checked)} />
+              <Checkbox
+                inputId="activo"
+                checked={!!form.activo}
+                onChange={e => handleFieldChange('activo', e.checked)}
+              />
               <label htmlFor="activo">Activo</label>
             </div>
           </div>

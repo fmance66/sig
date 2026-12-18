@@ -26,13 +26,13 @@ La base (Docker) tiene que estar levantada. Si el backend (:3001) o el frontend 
 
 ## Qué cubren
 
-| Archivo | Circuito | ¿Modifica datos? |
-|---|---|---|
-| `login.spec.js` | credenciales inválidas, ingreso y cierre de sesión | no |
-| `empresa.spec.js` | elegir y cerrar empresa | no |
+| Archivo            | Circuito                                                           | ¿Modifica datos?                   |
+| ------------------ | ------------------------------------------------------------------ | ---------------------------------- |
+| `login.spec.js`    | credenciales inválidas, ingreso y cierre de sesión                 | no                                 |
+| `empresa.spec.js`  | elegir y cerrar empresa                                            | no                                 |
 | `catalogo.spec.js` | alta, modificación y baja de un convenio con código `E2E/PRUEBA 1` | crea y borra el convenio de prueba |
-| `recibo.spec.js` | listado de recibos del último período y apertura de un recibo | no |
-| `iva.spec.js` | abrir el alta de un comprobante de compra y recorrer sus pestañas | no (cierra sin guardar) |
+| `recibo.spec.js`   | listado de recibos del último período y apertura de un recibo      | no                                 |
+| `iva.spec.js`      | abrir el alta de un comprobante de compra y recorrer sus pestañas  | no (cierra sin guardar)            |
 
 A propósito, ninguna prueba liquida ni guarda comprobantes, porque corren contra la base real.
 

@@ -56,12 +56,14 @@ export default function IvaDashboard({ empresa }) {
 
   const moduloChart = {
     labels: comprobantesPorModulo.map(m => m.modulo),
-    datasets: [{
-      data: comprobantesPorModulo.map(m => m.cantidad),
-      backgroundColor: comprobantesPorModulo.map(m => m.color),
-      borderRadius: 3,
-      maxBarThickness: 28,
-    }],
+    datasets: [
+      {
+        data: comprobantesPorModulo.map(m => m.cantidad),
+        backgroundColor: comprobantesPorModulo.map(m => m.color),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+    ],
   };
 
   const moduloOptions = {
@@ -72,7 +74,11 @@ export default function IvaDashboard({ empresa }) {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} comprobante${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
     },
   };

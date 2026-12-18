@@ -15,7 +15,10 @@ import { toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 
-const money = v => v === null || v === undefined ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v =>
+  v === null || v === undefined
+    ? '—'
+    : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const EMPTY_FILTRO = { cuenta: '', leyenda: '' };
 const EMPTY_ACCION = { fecha: null, leyenda: '', unirLeyendas: false };
 
@@ -33,16 +36,21 @@ export default function UnionAsientosPage() {
 
   useEffect(() => {
     if (!empresa) return;
-    ejerciciosApi.getEjercicios(empresa.id).then(res => {
-      const lista = res.data.resultado;
-      setEjercicios(lista);
-      const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
-      const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-      setEjercicio(activo ? activo.id : null);
-    }).catch(() => setEjercicios([]));
+    ejerciciosApi
+      .getEjercicios(empresa.id)
+      .then(res => {
+        const lista = res.data.resultado;
+        setEjercicios(lista);
+        const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
+        const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
+        setEjercicio(activo ? activo.id : null);
+      })
+      .catch(() => setEjercicios([]));
   }, [empresa?.id]);
 
-  useEffect(() => { if (ejercicio) buscar(); }, [ejercicio]);
+  useEffect(() => {
+    if (ejercicio) buscar();
+  }, [ejercicio]);
 
   function handleFiltroChange(e) {
     const { name, value } = e.target;
@@ -50,7 +58,10 @@ export default function UnionAsientosPage() {
   }
 
   async function buscar(f = filtro) {
-    if (!ejercicio) { setAsientos([]); return; }
+    if (!ejercicio) {
+      setAsientos([]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.getAsientos({ empresa: empresa.id, ejercicio, cuenta: f.cuenta, leyenda: f.leyenda });
@@ -99,7 +110,7 @@ export default function UnionAsientosPage() {
     });
   }
 
-  const fechaTemplate = row => row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
   // Más nuevo primero — mismo criterio que PeriodoSelect.jsx (ordena por fecha, no por el texto de `id`).
   const ejercicioOptions = [...ejercicios]
     .sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))
@@ -112,13 +123,20 @@ export default function UnionAsientosPage() {
 
       <div className="page-header-row">
         <BotonVolver />
-        <h2 className="page-title"><i className="fa-solid fa-code-merge" /> Unión de Asientos</h2>
+        <h2 className="page-title">
+          <i className="fa-solid fa-code-merge" /> Unión de Asientos
+        </h2>
       </div>
 
       <div className="filtros-toolbar">
         <div className="form-field">
           <label>Ejercicio</label>
-          <Dropdown value={ejercicio} options={ejercicioOptions} onChange={e => setEjercicio(e.value)} style={{ width: '220px' }} />
+          <Dropdown
+            value={ejercicio}
+            options={ejercicioOptions}
+            onChange={e => setEjercicio(e.value)}
+            style={{ width: '220px' }}
+          />
         </div>
         <div className="form-field">
           <label>Cuenta</label>
@@ -128,8 +146,20 @@ export default function UnionAsientosPage() {
           <label>Leyenda</label>
           <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={() => buscar()} loading={loading} />
-        <Button label="Limpiar" icon="fa-solid fa-eraser" size="small" className="p-button-outlined" onClick={limpiarFiltros} />
+        <Button
+          label="Buscar"
+          icon="fa-solid fa-magnifying-glass"
+          size="small"
+          onClick={() => buscar()}
+          loading={loading}
+        />
+        <Button
+          label="Limpiar"
+          icon="fa-solid fa-eraser"
+          size="small"
+          className="p-button-outlined"
+          onClick={limpiarFiltros}
+        />
       </div>
 
       <DataTable
@@ -140,7 +170,9 @@ export default function UnionAsientosPage() {
         paginator={asientos.length > 15}
         rows={15}
         paginatorRight={<span className="total-registros">Total: {asientos.length} registros</span>}
-        emptyMessage={ejercicio ? 'No hay asientos para los filtros seleccionados' : 'Elegí un ejercicio para buscar asientos'}
+        emptyMessage={
+          ejercicio ? 'No hay asientos para los filtros seleccionados' : 'Elegí un ejercicio para buscar asientos'
+        }
         selection={seleccion}
         onSelectionChange={e => setSeleccion(e.value)}
         dataKey="numero"
@@ -156,22 +188,40 @@ export default function UnionAsientosPage() {
         <div className="form-grid">
           <div className="form-field">
             <label>Fecha nueva</label>
-            <Calendar value={accion.fecha} onChange={e => setAccion(prev => ({ ...prev, fecha: e.value }))} dateFormat="dd/mm/yy" showIcon showButtonBar />
+            <Calendar
+              value={accion.fecha}
+              onChange={e => setAccion(prev => ({ ...prev, fecha: e.value }))}
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar
+            />
           </div>
           <div className="form-field form-field--full">
             <label>Leyenda nueva</label>
-            <InputText value={accion.leyenda} onChange={e => setAccion(prev => ({ ...prev, leyenda: e.target.value }))} />
+            <InputText
+              value={accion.leyenda}
+              onChange={e => setAccion(prev => ({ ...prev, leyenda: e.target.value }))}
+            />
           </div>
           <div className="form-field form-field--checkbox">
             <label className="checkbox-label">
-              <Checkbox checked={accion.unirLeyendas} onChange={e => setAccion(prev => ({ ...prev, unirLeyendas: e.checked }))} />
+              <Checkbox
+                checked={accion.unirLeyendas}
+                onChange={e => setAccion(prev => ({ ...prev, unirLeyendas: e.checked }))}
+              />
               Aplicar también a los renglones de cada asiento
             </label>
           </div>
         </div>
         <div className="sub-form-actions">
-          <Button label={`Unir asientos (${seleccion.length})`} icon="fa-solid fa-code-merge" size="small"
-            onClick={handleUnir} loading={uniendo} disabled={seleccion.length < 2} />
+          <Button
+            label={`Unir asientos (${seleccion.length})`}
+            icon="fa-solid fa-code-merge"
+            size="small"
+            onClick={handleUnir}
+            loading={uniendo}
+            disabled={seleccion.length < 2}
+          />
         </div>
       </div>
     </div>

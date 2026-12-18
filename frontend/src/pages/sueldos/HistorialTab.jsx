@@ -12,10 +12,10 @@ const EMPTY = { campo: '', fecha_desde: null, fecha_hasta: null, valor: '' };
 
 export default function HistorialTab({ empleadoId, toast }) {
   const [historial, setHistorial] = useState([]);
-  const [loading, setLoading]     = useState(false);
-  const [showForm, setShowForm]   = useState(false);
-  const [form, setForm]           = useState(EMPTY);
-  const [saving, setSaving]       = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (empleadoId) load();
@@ -102,11 +102,17 @@ export default function HistorialTab({ empleadoId, toast }) {
     );
   }
 
-  const fechaTemplate = (field) => (row) => row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—';
+  const fechaTemplate = field => row => (row[field] ? new Date(row[field]).toLocaleDateString('es-AR') : '—');
 
-  const accionesTemplate = (row) => (
+  const accionesTemplate = row => (
     <div className="acciones-col">
-      <Button icon="fa-solid fa-trash" className="p-button-text p-button-sm p-button-danger" tooltip="Eliminar" tooltipOptions={{ position: 'top' }} onClick={() => handleDelete(row)} />
+      <Button
+        icon="fa-solid fa-trash"
+        className="p-button-text p-button-sm p-button-danger"
+        tooltip="Eliminar"
+        tooltipOptions={{ position: 'top' }}
+        onClick={() => handleDelete(row)}
+      />
     </div>
   );
 
@@ -118,16 +124,30 @@ export default function HistorialTab({ empleadoId, toast }) {
         <div className="sub-form">
           <div className="form-grid">
             <div className="form-field form-field--full">
-              <label>Campo <span className="required">*</span></label>
+              <label>
+                Campo <span className="required">*</span>
+              </label>
               <InputText name="campo" value={form.campo} onChange={handleChange} />
             </div>
             <div className="form-field">
-              <label>Fecha Desde <span className="required">*</span></label>
-              <Calendar value={form.fecha_desde} onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <label>
+                Fecha Desde <span className="required">*</span>
+              </label>
+              <Calendar
+                value={form.fecha_desde}
+                onChange={e => setForm(p => ({ ...p, fecha_desde: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field">
               <label>Fecha Hasta</label>
-              <Calendar value={form.fecha_hasta} onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))} dateFormat="dd/mm/yy" showIcon />
+              <Calendar
+                value={form.fecha_hasta}
+                onChange={e => setForm(p => ({ ...p, fecha_hasta: e.value }))}
+                dateFormat="dd/mm/yy"
+                showIcon
+              />
             </div>
             <div className="form-field form-field--full">
               <label>Valor</label>
@@ -135,16 +155,20 @@ export default function HistorialTab({ empleadoId, toast }) {
             </div>
           </div>
           <div className="sub-form-actions">
-            <Button label="Cancelar" icon="fa-solid fa-xmark" className="p-button-text" onClick={cancelForm} disabled={saving} />
+            <Button
+              label="Cancelar"
+              icon="fa-solid fa-xmark"
+              className="p-button-text"
+              onClick={cancelForm}
+              disabled={saving}
+            />
             <Button label="Agregar" icon="fa-solid fa-check" onClick={handleSave} loading={saving} />
           </div>
         </div>
       )}
 
       <div className="sub-tab-header">
-        {!showForm && (
-          <Button label="Nuevo registro" icon="fa-solid fa-plus" size="small" onClick={openNew} />
-        )}
+        {!showForm && <Button label="Nuevo registro" icon="fa-solid fa-plus" size="small" onClick={openNew} />}
       </div>
 
       <DataTable
@@ -154,12 +178,17 @@ export default function HistorialTab({ empleadoId, toast }) {
         size="small"
         stripedRows
       >
-        <Column field="campo"       header="Campo"        style={{ width: '130px' }} />
-        <Column field="campo_desc"  header="Descripción" />
+        <Column field="campo" header="Campo" style={{ width: '130px' }} />
+        <Column field="campo_desc" header="Descripción" />
         <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" style={{ width: '110px' }} />
         <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-        <Column field="valor"       header="Valor" />
-        <Column body={accionesTemplate} header="Acciones" alignHeader="center" style={{ width: '70px', textAlign: 'center' }} />
+        <Column field="valor" header="Valor" />
+        <Column
+          body={accionesTemplate}
+          header="Acciones"
+          alignHeader="center"
+          style={{ width: '70px', textAlign: 'center' }}
+        />
       </DataTable>
     </div>
   );

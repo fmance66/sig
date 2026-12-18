@@ -29,11 +29,7 @@ export default function EmpresaDashboard({ empresa }) {
   useEffect(() => {
     setLoading(true);
     setError(false);
-    Promise.all([
-      getDashboard(empresa.id),
-      getDashboardContabilidad(empresa.id),
-      getDashboardIva(empresa.id),
-    ])
+    Promise.all([getDashboard(empresa.id), getDashboardContabilidad(empresa.id), getDashboardIva(empresa.id)])
       .then(([sueldos, cnt, ivaRes]) => {
         setData(sueldos.data.resultado);
         setContabilidad(cnt.data.resultado);
@@ -63,14 +59,18 @@ export default function EmpresaDashboard({ empresa }) {
 
   // Cada módulo tiene su propia forma de resumen (ver getDashboard/
   // getDashboardContabilidad/getDashboardIva en backend/src/models/dashboard.js).
-  const moduloInfo = (mod) => {
+  const moduloInfo = mod => {
     if (mod.id === 'sueldos') {
-      return `${data.empleados.activos} activos`
-        + (data.ultimoPeriodo ? ` · último período ${data.ultimoPeriodo.periodo}` : ' · sin liquidar');
+      return (
+        `${data.empleados.activos} activos` +
+        (data.ultimoPeriodo ? ` · último período ${data.ultimoPeriodo.periodo}` : ' · sin liquidar')
+      );
     }
     if (mod.id === 'contabilidad' && contabilidad) {
-      return `${contabilidad.cuentas.total} cuenta${contabilidad.cuentas.total === 1 ? '' : 's'}`
-        + ` · ${contabilidad.ejercicios} ejercicio${contabilidad.ejercicios === 1 ? '' : 's'}`;
+      return (
+        `${contabilidad.cuentas.total} cuenta${contabilidad.cuentas.total === 1 ? '' : 's'}` +
+        ` · ${contabilidad.ejercicios} ejercicio${contabilidad.ejercicios === 1 ? '' : 's'}`
+      );
     }
     if (mod.id === 'iva' && iva) {
       const comprobantes = (iva.comprobantesPorModulo || []).reduce((acc, m) => acc + m.cantidad, 0);
@@ -83,7 +83,7 @@ export default function EmpresaDashboard({ empresa }) {
 
   // Un módulo construido pero sin ningún dato cargado para esta empresa no
   // aporta nada a este panorama — se oculta en vez de mostrar "0" de todo.
-  const hayActividad = (mod) => {
+  const hayActividad = mod => {
     if (mod.id === 'sueldos') return data.masaSalarial.length > 0;
     if (mod.id === 'contabilidad') return contabilidad?.cuentasPorNaturaleza.length > 0;
     if (mod.id === 'iva') return comprobantesPorModuloIva.some(m => m.cantidad > 0);
@@ -93,15 +93,30 @@ export default function EmpresaDashboard({ empresa }) {
   const masaSalarialChart = {
     labels: data.masaSalarial.map(m => m.periodo),
     datasets: [
-      { label: 'Neto', backgroundColor: COLOR_NETO, data: data.masaSalarial.map(m => m.neto), borderRadius: 3, maxBarThickness: 28 },
-      { label: 'Bruto', backgroundColor: COLOR_BRUTO, data: data.masaSalarial.map(m => m.bruto), borderRadius: 3, maxBarThickness: 28 },
+      {
+        label: 'Neto',
+        backgroundColor: COLOR_NETO,
+        data: data.masaSalarial.map(m => m.neto),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+      {
+        label: 'Bruto',
+        backgroundColor: COLOR_BRUTO,
+        data: data.masaSalarial.map(m => m.bruto),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
     ],
   };
 
   const masaSalarialOptions = {
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' } },
+      legend: {
+        position: 'bottom',
+        labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 }, color: '#64748b' },
+      },
       tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMonto(ctx.raw)}` } },
     },
     scales: {
@@ -112,12 +127,14 @@ export default function EmpresaDashboard({ empresa }) {
 
   const naturalezaChart = contabilidad && {
     labels: contabilidad.cuentasPorNaturaleza.map(n => n.naturaleza),
-    datasets: [{
-      data: contabilidad.cuentasPorNaturaleza.map(n => n.cantidad),
-      backgroundColor: contabilidad.cuentasPorNaturaleza.map(n => NATURALEZA_COLOR[n.naturaleza] || '#94a3b8'),
-      borderRadius: 3,
-      maxBarThickness: 28,
-    }],
+    datasets: [
+      {
+        data: contabilidad.cuentasPorNaturaleza.map(n => n.cantidad),
+        backgroundColor: contabilidad.cuentasPorNaturaleza.map(n => NATURALEZA_COLOR[n.naturaleza] || '#94a3b8'),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+    ],
   };
 
   const naturalezaOptions = {
@@ -128,12 +145,16 @@ export default function EmpresaDashboard({ empresa }) {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} cuenta${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
     },
   };
 
-  const cantidadPorModuloIva = (modulo) => iva?.comprobantesPorModulo?.find(r => r.modulo === modulo)?.cantidad ?? 0;
+  const cantidadPorModuloIva = modulo => iva?.comprobantesPorModulo?.find(r => r.modulo === modulo)?.cantidad ?? 0;
   const comprobantesPorModuloIva = [
     { modulo: 'Compra', cantidad: cantidadPorModuloIva('COMPRA'), color: COLOR_COMPRA },
     { modulo: 'Venta', cantidad: cantidadPorModuloIva('VENTA'), color: COLOR_VENTA },
@@ -141,12 +162,14 @@ export default function EmpresaDashboard({ empresa }) {
 
   const moduloIvaChart = {
     labels: comprobantesPorModuloIva.map(m => m.modulo),
-    datasets: [{
-      data: comprobantesPorModuloIva.map(m => m.cantidad),
-      backgroundColor: comprobantesPorModuloIva.map(m => m.color),
-      borderRadius: 3,
-      maxBarThickness: 28,
-    }],
+    datasets: [
+      {
+        data: comprobantesPorModuloIva.map(m => m.cantidad),
+        backgroundColor: comprobantesPorModuloIva.map(m => m.color),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+    ],
   };
 
   const moduloIvaOptions = {
@@ -157,7 +180,11 @@ export default function EmpresaDashboard({ empresa }) {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} comprobante${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
     },
   };
@@ -192,7 +219,9 @@ export default function EmpresaDashboard({ empresa }) {
         })}
       </div>
 
-      {(data.masaSalarial.length > 0 || contabilidad?.cuentasPorNaturaleza.length > 0 || comprobantesPorModuloIva.some(m => m.cantidad > 0)) && (
+      {(data.masaSalarial.length > 0 ||
+        contabilidad?.cuentasPorNaturaleza.length > 0 ||
+        comprobantesPorModuloIva.some(m => m.cantidad > 0)) && (
         <div className="dashboard-charts">
           {data.masaSalarial.length > 0 && (
             <div className="chart-card">

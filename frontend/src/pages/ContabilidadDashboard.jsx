@@ -42,12 +42,14 @@ export default function ContabilidadDashboard({ empresa }) {
 
   const naturalezaChart = {
     labels: data.cuentasPorNaturaleza.map(n => n.naturaleza),
-    datasets: [{
-      data: data.cuentasPorNaturaleza.map(n => n.cantidad),
-      backgroundColor: data.cuentasPorNaturaleza.map(n => COLOR_MAP[n.naturaleza] || '#94a3b8'),
-      borderRadius: 3,
-      maxBarThickness: 28,
-    }],
+    datasets: [
+      {
+        data: data.cuentasPorNaturaleza.map(n => n.cantidad),
+        backgroundColor: data.cuentasPorNaturaleza.map(n => COLOR_MAP[n.naturaleza] || '#94a3b8'),
+        borderRadius: 3,
+        maxBarThickness: 28,
+      },
+    ],
   };
 
   const naturalezaOptions = {
@@ -58,7 +60,11 @@ export default function ContabilidadDashboard({ empresa }) {
       tooltip: { callbacks: { label: ctx => `${ctx.raw} cuenta${ctx.raw === 1 ? '' : 's'}` } },
     },
     scales: {
-      x: { beginAtZero: true, ticks: { precision: 0, color: '#64748b', font: { size: 11 } }, grid: { color: '#e2e8f0' } },
+      x: {
+        beginAtZero: true,
+        ticks: { precision: 0, color: '#64748b', font: { size: 11 } },
+        grid: { color: '#e2e8f0' },
+      },
       y: { grid: { display: false }, ticks: { color: '#374151', font: { size: 11 } } },
     },
   };
