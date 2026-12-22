@@ -873,3 +873,26 @@ de IVA, sección `project_contabilizar_asientos_iva`) no tiene fuente para recon
 pierde con el `docker compose down -v`. Mismo criterio que la sección de "Restore completo
 vs ALTER+backfill" del memory: antes de un reset completo, confirmar que no hay datos
 app-native recientes que valga la pena resguardar con un `pg_dump` puntual de esas tablas.
+
+---
+
+## 19. Reset completo con el backup `2026-12-22` + scripts puntuales apuntando al backup más reciente
+
+Se repitió el reset completo de la sección 18 con `db/mysql/data/2026-12-22/`.
+
+**Cambio**: los 5 scripts de Contabilidad/IVA (`migrate-contabilidad.js`,
+`migrate-contabilidad-coeficientes.js`, `migrate-contabilidad-asientos.js`,
+`migrate-formula-asiento.js`, `migrate-iva.js`) ya no apuntan fijo a `2026-09-02`: usan
+`db/backup-dir.js`, que toma la subcarpeta de fecha más reciente (o `BACKUP_DIR` del entorno)
+y resuelve cada dump por prefijo (`dumpFile('icp sa')`). Así un reset trae también las
+novedades de asientos y comprobantes, no solo las de sueldos.
+
+**Datos app-native que el reset pierde y hubo que recuperar** (desde un `pg_dump` previo):
+- Formularios de recibo de modelo fijo (`RECIBO_LEY_27802`, `RECIBO_IPROFESIONAL`, uno por
+  empresa, sin parámetros): no tienen fuente MySQL ni seed.
+- `sld_formulario_recibo.activo`: el migrador no lo escribe (no existe en `bas_formulario`);
+  todos quedan en FALSE. Se restauró por `(empresa, nombre)`.
+- Usuarios distintos de `admin` (`sys_usuario` + `sys_usuario_grupo`).
+
+Receta: antes del `docker compose down -v`, `pg_dump -Fc`; después de cargar todo, restaurarlo
+en una base aparte y comparar conteos por tabla para detectar bajas.

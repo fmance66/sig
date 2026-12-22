@@ -15,16 +15,16 @@ const fs   = require('fs');
 const path = require('path');
 const { parseValueTokens, splitTuples, extractMysqlColumns } = require('./migrate-from-mysql');
 
-const DUMP_DIR = path.join(__dirname, 'mysql', 'data', '2026-09-02');
+const { BACKUP_DIR: DUMP_DIR, dumpFile } = require('./backup-dir');
 
 // id de sys_empresa ya asignado a cada dump (confirmado contra la DB viva).
 const DUMPS = [
-  { file: 'icp sa_2026-09-02_15-45.sql',              empresa: 1 },
-  { file: 'master_2026-09-02_15-45.sql',               empresa: 2 },
-  { file: 'minucc luis_2026-09-02_15-45.sql',           empresa: 3 },
-  { file: 'minucci pablo_2026-09-02_15-45.sql',         empresa: 4 },
-  { file: 'thompson y french sa_2026-09-02_15-45.sql',  empresa: 5 },
-  { file: 'zurawski jorge hecto_2026-09-02_15-45.sql',  empresa: 6 },
+  { file: dumpFile('icp sa'),              empresa: 1 },
+  { file: dumpFile('master'),               empresa: 2 },
+  { file: dumpFile('minucc luis'),           empresa: 3 },
+  { file: dumpFile('minucci pablo'),         empresa: 4 },
+  { file: dumpFile('thompson y french sa'),  empresa: 5 },
+  { file: dumpFile('zurawski jorge hecto'),  empresa: 6 },
 ];
 
 const TABLES = ['cnt_cuenta', 'cnt_centro_de_costo', 'cnt_prorrateo', 'cnt_leyenda', 'cnt_ejercicio'];
@@ -59,7 +59,7 @@ function boolToken(tok) {
 const outputLines = [
   '-- Generado por migrate-contabilidad.js',
   '-- Migra cnt_cuenta/cnt_centro_de_costo/cnt_prorrateo/cnt_leyenda/cnt_ejercicio',
-  '-- desde db/mysql/data/2026-09-02/ hacia las 6 empresas ya existentes en sys_empresa.',
+  `-- desde ${DUMP_DIR} hacia las 6 empresas ya existentes en sys_empresa.`,
   '',
   'BEGIN;',
   // Igual que migrate-from-mysql.js: cnt_cuenta tiene filas con id_padre

@@ -26,11 +26,11 @@ const fs   = require('fs');
 const path = require('path');
 const { parseValueTokens, splitTuples } = require('./migrate-from-mysql');
 
-const DUMP_DIR = path.join(__dirname, 'mysql', 'data', '2026-09-02');
+const { BACKUP_DIR: DUMP_DIR, dumpFile } = require('./backup-dir');
 
 const DUMPS = [
-  { file: 'icp sa_2026-09-02_15-45.sql',             empresa: 1 },
-  { file: 'thompson y french sa_2026-09-02_15-45.sql', empresa: 5 },
+  { file: dumpFile('icp sa'),             empresa: 1 },
+  { file: dumpFile('thompson y french sa'), empresa: 5 },
 ];
 
 function extractRows(content, tableName) {

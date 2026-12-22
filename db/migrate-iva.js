@@ -20,15 +20,15 @@ const fs   = require('fs');
 const path = require('path');
 const { parseValueTokens, splitTuples, extractMysqlColumns } = require('./migrate-from-mysql');
 
-const DUMP_DIR = path.join(__dirname, 'mysql', 'data', '2026-09-02');
+const { BACKUP_DIR: DUMP_DIR, dumpFile } = require('./backup-dir');
 
 const DUMPS = [
-  { file: 'icp sa_2026-09-02_15-45.sql',              empresa: 1 },
-  { file: 'master_2026-09-02_15-45.sql',               empresa: 2 },
-  { file: 'minucc luis_2026-09-02_15-45.sql',           empresa: 3 },
-  { file: 'minucci pablo_2026-09-02_15-45.sql',         empresa: 4 },
-  { file: 'thompson y french sa_2026-09-02_15-45.sql',  empresa: 5 },
-  { file: 'zurawski jorge hecto_2026-09-02_15-45.sql',  empresa: 6 },
+  { file: dumpFile('icp sa'),              empresa: 1 },
+  { file: dumpFile('master'),               empresa: 2 },
+  { file: dumpFile('minucc luis'),           empresa: 3 },
+  { file: dumpFile('minucci pablo'),         empresa: 4 },
+  { file: dumpFile('thompson y french sa'),  empresa: 5 },
+  { file: dumpFile('zurawski jorge hecto'),  empresa: 6 },
 ];
 
 // Catálogos globales: idénticos en las 6 empresas, sin columna `empresa`.
@@ -92,7 +92,7 @@ function boolToken(tok) {
 const outputLines = [
   '-- Generado por migrate-iva.js',
   '-- Migra tablas comunes + Compras + Ventas + Períodos de I.V.A. (fase 1)',
-  '-- desde db/mysql/data/2026-09-02/ hacia las 6 empresas ya existentes en sys_empresa.',
+  `-- desde ${DUMP_DIR} hacia las 6 empresas ya existentes en sys_empresa.`,
   '',
   'BEGIN;',
   'SET session_replication_role = replica;',

@@ -27,7 +27,7 @@ const fs   = require('fs');
 const path = require('path');
 const { parseValueTokens, splitTuples } = require('./migrate-from-mysql');
 
-const DUMP_FILE = path.join(__dirname, 'mysql', 'data', '2026-09-02', 'master_2026-09-02_15-45.sql');
+const DUMP_FILE = (() => { const b = require('./backup-dir'); return path.join(b.BACKUP_DIR, b.dumpFile('master')); })();
 const EMPRESA = 2; // Master
 
 const MODELOS_A_MIGRAR = new Set(['ASIENTO_COMPRA', 'ASIENTO_VENTA', 'COBRO_ASIENTO', 'PAGO_ASIENTO']);

@@ -10,7 +10,7 @@ const fs   = require('fs');
 const path = require('path');
 const { parseValueTokens, splitTuples, extractMysqlColumns } = require('./migrate-from-mysql');
 
-const INPUT_FILE = path.join(__dirname, 'mysql', 'data', '2026-09-02', 'master_2026-09-02_15-45.sql');
+const INPUT_FILE = (() => { const b = require('./backup-dir'); return path.join(b.BACKUP_DIR, b.dumpFile('master')); })();
 
 function extractTable(content, tableName) {
   const createRe = new RegExp('CREATE TABLE `' + tableName + '` \\(([\\s\\S]*?)\\) ENGINE=');
