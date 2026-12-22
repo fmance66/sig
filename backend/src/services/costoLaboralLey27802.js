@@ -60,17 +60,22 @@ async function calcularCostoLaboral(periodo, empleado, numero) {
   let totalDescuento = 0;
   let descuentoCategorizado = 0;
 
+  // Un concepto con flags de más de una categoría (dato mal cargado: los flags LSD marcan
+  // bases imponibles, no qué aporte es) va a "Otros" — sumarlo entero en cada categoría
+  // inflaría el recibo y la torta.
   for (const row of rows) {
     const importe = Number(row.importe) || 0;
     if (row.columna === 'CONTRIBUCION') {
       const cats = categoriasDeContribucion(row);
-      if (!cats.length) contribucionSinCategoria += importe;
-      cats.forEach(cat => { categorias[cat].empleador += importe; });
+      if (cats.length === 1) categorias[cats[0]].empleador += importe;
+      else contribucionSinCategoria += importe;
     } else if (row.columna === 'DESCUENTO') {
       totalDescuento += importe;
       const cats = categoriasDeAporte(row);
-      if (cats.length) descuentoCategorizado += importe;
-      cats.forEach(cat => { categorias[cat].trabajador += importe; });
+      if (cats.length === 1) {
+        categorias[cats[0]].trabajador += importe;
+        descuentoCategorizado += importe;
+      }
     }
   }
 
