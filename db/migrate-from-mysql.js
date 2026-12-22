@@ -108,6 +108,82 @@ const TABLES_NEEDING_EMPRESA_COLUMN = new Set([
 const SIMBOLOS_DIAS = new Set(['dias', 'Dias', 'días', 'Días', 'Día', 'Dia']);
 
 // ---------------------------------------------------------------------------
+// sld_concepto_lsd: categoría de costo laboral de cada descuento/contribución
+// (backend/src/services/costoLaboralLey27802.js — recibo Ley 27.802). En el
+// legacy esos flags marcan bases imponibles del LSD y vienen vacíos o con todo
+// en true (empresa thompson: Jubilación/O.S./Sepelio sumaban en 3 categorías),
+// así que se pisan con un único flag por concepto. Lo que no figura acá queda
+// sin flags y el recibo lo muestra en "Otros". Clave: canonicalId del dump, no
+// el número de empresa (que depende del orden de los archivos).
+// ---------------------------------------------------------------------------
+const FLAGS_CATEGORIA_LSD = [
+  'aporte_sipa', 'aporte_inssjyp', 'aporte_obrasocial', 'aporte_libre1', 'aporte_libre2',
+  'contribucion_sipa', 'contribucion_inssjyp', 'contribucion_obrasocial', 'contribucion_fne',
+  'contribucion_aaff', 'contribucion_lrt', 'contribucion_libre1', 'contribucion_libre2',
+];
+
+const CATEGORIAS_COSTO_LABORAL = {
+  icp_sa: {
+    aporte_sipa: ['500', '600'], aporte_inssjyp: ['510', '610'],
+    aporte_obrasocial: ['520', '525', '620'], aporte_libre1: ['530'],
+    contribucion_sipa: ['720'], contribucion_inssjyp: ['730'], contribucion_aaff: ['740'],
+    contribucion_fne: ['750'], contribucion_lrt: ['760'], contribucion_libre2: ['770'],
+    contribucion_obrasocial: ['790'], contribucion_libre1: ['800'],
+  },
+  master: {
+    aporte_sipa: ['500', '600'], aporte_inssjyp: ['510', '610'],
+    aporte_obrasocial: ['520', '525', '620'], aporte_libre1: ['530'],
+    contribucion_sipa: ['720'], contribucion_inssjyp: ['730'], contribucion_aaff: ['740'],
+    contribucion_fne: ['750'], contribucion_lrt: ['760'], contribucion_libre2: ['770'],
+  },
+  minucc_luis: {
+    aporte_sipa: ['400'], aporte_inssjyp: ['410'],
+    aporte_obrasocial: ['420', '450', '460'], aporte_libre1: ['440'],
+  },
+  minucci_pablo: {
+    aporte_sipa: ['400'], aporte_inssjyp: ['410'],
+    aporte_obrasocial: ['420', '421', '425', '450', '460'], aporte_libre1: ['440'],
+    contribucion_sipa: ['1300', '1301'], contribucion_inssjyp: ['1302'], contribucion_fne: ['1303'],
+    contribucion_aaff: ['1304'], contribucion_obrasocial: ['1305'], contribucion_libre2: ['1306'],
+    contribucion_lrt: ['1307'], contribucion_libre1: ['1308', '1309'],
+  },
+  thompson_y_french_sa: {
+    aporte_sipa: ['400'], aporte_inssjyp: ['410'],
+    aporte_obrasocial: ['420', '450', '452', '454', '455', '456', '457', '458'],
+    aporte_libre1: ['440', '442'],
+    contribucion_sipa: ['1300'], contribucion_inssjyp: ['1301'], contribucion_fne: ['1302'],
+    contribucion_aaff: ['1303'], contribucion_obrasocial: ['1304'], contribucion_libre2: ['1305'],
+    contribucion_lrt: ['1306'], contribucion_libre1: ['1307', '1308'],
+  },
+  zurawski_jorge_hecto: {
+    aporte_sipa: ['400'], aporte_inssjyp: ['410'],
+    aporte_obrasocial: ['420', '450'], aporte_libre1: ['440'],
+    contribucion_sipa: ['1300'], contribucion_inssjyp: ['1301'], contribucion_fne: ['1302'],
+    contribucion_aaff: ['1303'], contribucion_obrasocial: ['1305'], contribucion_libre2: ['1306'],
+    contribucion_lrt: ['1307'], contribucion_libre1: ['1308', '1309'],
+  },
+};
+
+function sqlCategoriasCostoLaboral(empresaStr, empresaNum) {
+  const mapa = CATEGORIAS_COSTO_LABORAL[empresaStr];
+  if (!mapa || empresaNum === undefined) return [];
+  const lines = [
+    `INSERT INTO sld_concepto_lsd (concepto, empresa)`,
+    `  SELECT id, empresa FROM sld_concepto`,
+    `  WHERE empresa = ${empresaNum} AND columna IN ('DESCUENTO','CONTRIBUCION')`,
+    `  ON CONFLICT DO NOTHING;`,
+    `UPDATE sld_concepto_lsd SET ${FLAGS_CATEGORIA_LSD.map(f => `${f} = false`).join(', ')}`,
+    `  WHERE empresa = ${empresaNum} AND concepto IN (SELECT id FROM sld_concepto`,
+    `    WHERE empresa = ${empresaNum} AND columna IN ('DESCUENTO','CONTRIBUCION'));`,
+  ];
+  for (const [flag, conceptos] of Object.entries(mapa)) {
+    lines.push(`UPDATE sld_concepto_lsd SET ${flag} = true WHERE empresa = ${empresaNum}` +
+      ` AND concepto IN (${conceptos.map(c => `'${c}'`).join(', ')});`);
+  }
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
 // VARCHAR limits a truncar (cols que tienen datos más largos que el schema)
 // ---------------------------------------------------------------------------
 const VARCHAR_LIMITS = {
@@ -895,6 +971,11 @@ function processDump(inputFile, empresaNum, empleadoIdMap) {
   outputLines.push('');
   if (empresaNum !== undefined) {
     outputLines.push(`UPDATE sld_empleado SET empresa = ${empresaNum} WHERE empresa IS NULL;`);
+    outputLines.push('');
+  }
+  const categoriasSql = sqlCategoriasCostoLaboral(empresaStr, empresaNum);
+  if (categoriasSql.length) {
+    outputLines.push(...categoriasSql);
     outputLines.push('');
   }
   outputLines.push('SET session_replication_role = DEFAULT;');
