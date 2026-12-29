@@ -2,6 +2,7 @@ import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { MODULES, ADMIN_MODULES } from './modules';
 import AppHeader from './AppHeader';
+import BotonArriba from './BotonArriba';
 import BuscadorPantallas from './BuscadorPantallas';
 import MenuLateral from './MenuLateral';
 import { EsqueletoPagina } from '../components/esqueletos/Esqueletos';
@@ -22,6 +23,7 @@ export default function AppLayout() {
   const { empresa } = useEmpresa();
   const { hasPermiso } = useAuth();
   const location = useLocation();
+  const contenido = useRef(null);
   const [buscadorVisible, setBuscadorVisible] = useState(false);
   const pantallaActual = pantallaDeRuta(location.pathname + location.search);
 
@@ -119,12 +121,13 @@ export default function AppLayout() {
         />
 
         <div className="app-main">
-          <main className="app-content">
+          <main className="app-content" ref={contenido}>
             {/* Las páginas se cargan bajo demanda (React.lazy en App.jsx): el layout queda visible mientras llega cada una. */}
             <Suspense fallback={<EsqueletoPagina />}>
               <Outlet context={{ modulos, modulosAdmin, abrirModulo }} />
             </Suspense>
           </main>
+          <BotonArriba contenedor={contenido} />
         </div>
       </div>
     </div>

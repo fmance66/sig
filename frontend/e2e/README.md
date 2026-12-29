@@ -32,6 +32,7 @@ La base (Docker) tiene que estar levantada. Si el backend (:3001) o el frontend 
 | `empresa.spec.js`         | elegir y cerrar empresa                                            | no                                 |
 | `filtros.spec.js`         | filtros plegados de las grillas de Sueldos                         | no                                 |
 | `inicio.spec.js`          | tarjetas del Inicio, entrada a un módulo y Estadísticas            | no                                 |
+| `volver-arriba.spec.js`   | botón para volver arriba en páginas largas                         | no                                 |
 | `empresas-inicio.spec.js` | tilde "Mostrar en Inicio" y orden por último uso                   | cambia un tilde y lo restaura      |
 | `catalogo.spec.js`        | alta, modificación y baja de un convenio con código `E2E/PRUEBA 1` | crea y borra el convenio de prueba |
 | `recibo.spec.js`          | listado de recibos del último período y apertura de un recibo      | no                                 |
