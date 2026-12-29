@@ -95,7 +95,7 @@ export default function RenumeracionAsientosPage() {
             value={ejercicio}
             options={ejercicioOptions}
             onChange={e => setEjercicio(e.value)}
-            style={{ width: '220px' }}
+            style={{ width: '374px' }}
           />
         </div>
         <div className="form-field">

@@ -245,7 +245,7 @@ export default function ListadoAsientosPage() {
             value={ejercicio}
             options={ejercicioOptions}
             onChange={e => setEjercicio(e.value)}
-            style={{ width: '220px' }}
+            style={{ width: '374px' }}
           />
         </div>
         <Button
