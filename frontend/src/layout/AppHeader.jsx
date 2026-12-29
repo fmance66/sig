@@ -44,9 +44,7 @@ export default function AppHeader({ onBuscar }) {
           <span className="header-system-name">Sistema Integrado de Gestión</span>
         </div>
 
-        <div className="header-center" />
-
-        {/* Derecha: empresa activa */}
+        {/* Centro: empresa activa */}
         <div className="header-empresa">
           {empresa ? (
             <>
@@ -80,30 +78,32 @@ export default function AppHeader({ onBuscar }) {
           )}
         </div>
 
-        <button className="header-buscar" onClick={onBuscar} title="Buscar pantalla (Ctrl+K)">
-          <i className="fa-solid fa-magnifying-glass" />
-          <span>Buscar pantalla</span>
-          <kbd>Ctrl K</kbd>
-        </button>
+        {/* Derecha: buscador y usuario logueado */}
+        <div className="header-derecha">
+          <button className="header-buscar" onClick={onBuscar} title="Buscar pantalla (Ctrl+K)">
+            <i className="fa-solid fa-magnifying-glass" />
+            <span>Buscar pantalla</span>
+            <kbd>Ctrl K</kbd>
+          </button>
 
-        {/* Usuario logueado */}
-        {usuario && (
-          <div className="header-usuario">
-            <i className="fa-solid fa-circle-user header-usuario-icon" />
-            <span className="header-usuario-nombre">{usuario.nombre}</span>
-            <button
-              className="header-empresa-btn"
-              onClick={() => cambiarTema(usuario.tema === 'oscuro' ? 'claro' : 'oscuro')}
-              title={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
-              aria-label={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
-            >
-              <i className={usuario.tema === 'oscuro' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} />
-            </button>
-            <button className="header-empresa-btn" onClick={logout} title="Cerrar sesión">
-              <i className="fa-solid fa-right-from-bracket" />
-            </button>
-          </div>
-        )}
+          {usuario && (
+            <div className="header-usuario">
+              <i className="fa-solid fa-circle-user header-usuario-icon" />
+              <span className="header-usuario-nombre">{usuario.nombre}</span>
+              <button
+                className="header-empresa-btn"
+                onClick={() => cambiarTema(usuario.tema === 'oscuro' ? 'claro' : 'oscuro')}
+                title={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
+                aria-label={usuario.tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}
+              >
+                <i className={usuario.tema === 'oscuro' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} />
+              </button>
+              <button className="header-empresa-btn" onClick={logout} title="Cerrar sesión">
+                <i className="fa-solid fa-right-from-bracket" />
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
       <Dialog
