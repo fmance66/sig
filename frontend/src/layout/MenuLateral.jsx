@@ -110,10 +110,6 @@ export default function MenuLateral({ modulos, modulosAdmin, moduloActivo, onIni
     <aside className={`app-sidebar${colapsado ? ' colapsado' : ''}`}>
       <nav className="sidebar-nav" aria-label="Menú principal">
         <div className="sidebar-top">
-          <button className="sidebar-home-btn" onClick={onInicio} title="Inicio">
-            <i className="fa-solid fa-house sidebar-home-icon" />
-            <span className="sidebar-home-label">Inicio</span>
-          </button>
           <button
             className="sidebar-colapsar"
             onClick={() => alternarColapsado(!colapsado)}
@@ -121,6 +117,10 @@ export default function MenuLateral({ modulos, modulosAdmin, moduloActivo, onIni
             aria-label={colapsado ? 'Expandir menú' : 'Colapsar menú'}
           >
             <i className={`fa-solid ${colapsado ? 'fa-angles-right' : 'fa-angles-left'}`} />
+          </button>
+          <button className="sidebar-home-btn" onClick={onInicio} title="Inicio">
+            <i className="fa-solid fa-house sidebar-home-icon" />
+            <span className="sidebar-home-label">Inicio</span>
           </button>
         </div>
 

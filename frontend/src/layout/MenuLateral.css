@@ -32,6 +32,11 @@
   flex-direction: column;
 }
 
+/* Expandido, la flecha va a la derecha de Inicio; colapsado, queda arriba. */
+.app-sidebar:not(.colapsado) .sidebar-colapsar {
+  order: 1;
+}
+
 .sidebar-scroll {
   flex: 1;
   display: flex;
