@@ -53,6 +53,8 @@ export default function ListadoAsientosPage() {
   }
 
   async function buscar(f = filtro) {
+    // Los números de asiento se repiten entre ejercicios: una selección vieja borraría otros.
+    setSeleccion([]);
     if (!ejercicio) {
       setAsientos([]);
       return;
