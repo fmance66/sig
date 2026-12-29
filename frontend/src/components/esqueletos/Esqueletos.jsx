@@ -4,13 +4,6 @@ import './Esqueletos.css';
 export function EsqueletoDashboard() {
   return (
     <div className="dashboard" aria-busy="true" aria-label="Cargando estadísticas">
-      <div className="esq-encabezado">
-        <Skeleton shape="circle" size="2.5rem" />
-        <div className="esq-columna">
-          <Skeleton width="16rem" height="1.4rem" />
-          <Skeleton width="10rem" height="0.8rem" />
-        </div>
-      </div>
       <div className="esq-kpis">
         {[0, 1, 2, 3].map(i => (
           <Skeleton key={i} height="4.5rem" />

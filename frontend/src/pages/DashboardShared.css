@@ -1,7 +1,5 @@
 .dashboard {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0.15rem 0.85rem 3rem;
+  padding-bottom: 1.5rem;
 }
 
 .dashboard-status {
@@ -24,33 +22,8 @@
   margin: 0;
 }
 
-/* Header */
-.dashboard-header {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--sig-borde);
-}
-
-.dashboard-header-icon {
-  font-size: 2rem;
-  color: var(--sig-titulo);
-  opacity: 0.7;
-}
-
-.dashboard-title {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--sig-titulo);
-  margin: 0;
-}
-
-.dashboard-subtitle {
-  font-size: 0.78rem;
-  color: var(--sig-texto-suave);
-  margin: 0.1rem 0 0;
+.page-estadisticas {
+  padding: 0 1.25rem 1.25rem;
 }
 
 /* KPIs */
@@ -71,7 +44,8 @@
   background: var(--sig-superficie);
 }
 
-.kpi-icon {
+/* Con .kpi-card para ganarle al display que Font Awesome le da a todo ícono. */
+.kpi-card .kpi-icon {
   flex-shrink: 0;
   width: 2.2rem;
   height: 2.2rem;
@@ -84,7 +58,7 @@
   font-size: 1rem;
 }
 
-.kpi-icon-muted {
+.kpi-card .kpi-icon-muted {
   background: var(--sig-fondo-suave);
   color: var(--sig-texto-suave);
 }
@@ -173,7 +147,7 @@
   background: var(--sig-fondo);
 }
 
-.modulo-strip-icon {
+.modulo-strip-card .modulo-strip-icon {
   flex-shrink: 0;
   width: 2.2rem;
   height: 2.2rem;

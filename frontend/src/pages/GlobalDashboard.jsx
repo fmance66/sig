@@ -184,14 +184,6 @@ export default function GlobalDashboard() {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <i className="fa-solid fa-building-columns dashboard-header-icon" />
-        <div>
-          <h2 className="dashboard-title">Sistema Integrado de Gestión</h2>
-          <p className="dashboard-subtitle">Resumen general de todas las empresas</p>
-        </div>
-      </div>
-
       <div className="dashboard-kpis">
         <div className="kpi-card">
           <i className="fa-solid fa-building kpi-icon" />

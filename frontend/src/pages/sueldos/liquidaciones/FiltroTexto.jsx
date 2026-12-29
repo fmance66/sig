@@ -1,6 +1,7 @@
 import { InputText } from 'primereact/inputtext';
 import { IconField } from 'primereact/iconfield';
 import { InputIcon } from 'primereact/inputicon';
+import './FiltroTexto.css';
 
 // InputText de filtro con una "x" a la derecha para vaciar el campo,
 // visible solo cuando tiene contenido. Dispara el mismo shape de evento

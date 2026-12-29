@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
+import { Checkbox } from 'primereact/checkbox';
 import { Dialog } from 'primereact/dialog';
 import { confirmDialog } from 'primereact/confirmdialog';
 import { TabView, TabPanel } from 'primereact/tabview';
@@ -10,7 +11,7 @@ import MailTab from './MailTab';
 import LogoEmpresaField from './LogoEmpresaField';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empresas';
-import { useEmpresas, useInvalidarEmpresas } from '../../api/empresas';
+import { useEmpresas, useInvalidarEmpresas, useMostrarEnInicio } from '../../api/empresas';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpresasPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -18,7 +19,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
-import { CampoTexto } from '../../components/form/Campos';
+import { CampoCheckbox, CampoTexto } from '../../components/form/Campos';
 
 const EMPTY_FORM = {
   razon_social: '',
@@ -36,6 +37,7 @@ const EMPTY_FORM = {
   webpage: '',
   observaciones: '',
   orden: '',
+  mostrar_inicio: true,
   mail_address: '',
   mail_account: '',
   mail_username: '',
@@ -55,6 +57,7 @@ export default function EmpresasPage() {
     errorMessage: 'No se pudieron cargar las empresas',
   });
   const invalidar = useInvalidarEmpresas();
+  const mostrarEnInicio = useMostrarEnInicio();
   const [globalFilter, setGlobalFilter] = useState('');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -90,6 +93,7 @@ export default function EmpresasPage() {
       webpage: empresa.webpage ?? '',
       observaciones: empresa.observaciones ?? '',
       orden: empresa.orden ?? '',
+      mostrar_inicio: empresa.mostrar_inicio ?? true,
       mail_address: empresa.mail_address ?? '',
       mail_account: empresa.mail_account ?? '',
       mail_username: empresa.mail_username ?? '',
@@ -110,7 +114,9 @@ export default function EmpresasPage() {
     setSaving(true);
     try {
       if (editMode) {
-        await api.updateEmpresa(valores.id, valores);
+        // La API no devuelve la clave de mail: vacía significa "sin cambios", no borrarla.
+        const { mail_password, ...datos } = valores;
+        await api.updateEmpresa(valores.id, mail_password ? valores : datos);
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Empresa actualizada' });
       } else {
         await api.createEmpresa(valores);
@@ -161,6 +167,22 @@ export default function EmpresasPage() {
   );
   const tableFooter =
     !hasPaginator && empresas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
+
+  const inicioTemplate = row => (
+    <Checkbox
+      checked={row.mostrar_inicio}
+      aria-label={`Mostrar ${row.razon_social} en Inicio`}
+      onChange={e =>
+        mostrarEnInicio.mutate(
+          { id: row.id, mostrar: e.checked },
+          {
+            onError: () =>
+              toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar el cambio' }),
+          },
+        )
+      }
+    />
+  );
 
   const accionesTemplate = row => (
     <div className="acciones-col">
@@ -226,6 +248,12 @@ export default function EmpresasPage() {
           <Column field="nombre_comercial" header="Nombre Comercial" sortable />
           <Column field="telefono" header="Teléfono" sortable style={{ width: '150px' }} />
           <Column
+            body={inicioTemplate}
+            header="Mostrar en Inicio"
+            alignHeader="center"
+            style={{ width: '150px', textAlign: 'center' }}
+          />
+          <Column
             body={accionesTemplate}
             header="Acciones"
             alignHeader="center"
@@ -260,6 +288,7 @@ export default function EmpresasPage() {
                 <CampoTexto name="webpage" label="Página Web" placeholder="https://..." />
                 <CampoTexto name="actividad" label="Actividad" />
                 <CampoTexto name="orden" label="Orden" type="number" />
+                <CampoCheckbox name="mostrar_inicio" label="Mostrar en Inicio" />
                 <CampoTexto name="observaciones" label="Observaciones" full />
               </div>
             </TabPanel>

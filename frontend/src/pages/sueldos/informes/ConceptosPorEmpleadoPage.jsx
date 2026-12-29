@@ -75,16 +75,17 @@ export default function ConceptosPorEmpleadoPage() {
         onLimpiar={limpiar}
         loading={loading}
         ocultar={['periodo', 'estado']}
-      >
-        <div className="form-field informe-toolbar-extra">
-          <label>Concepto</label>
-          <FiltroTexto
-            name="concepto"
-            value={filtro.concepto}
-            onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))}
-          />
-        </div>
-      </InformeFiltro>
+        principal={
+          <div className="form-field informe-toolbar-extra">
+            <label>Concepto</label>
+            <FiltroTexto
+              name="concepto"
+              value={filtro.concepto}
+              onChange={e => setFiltro(prev => ({ ...prev, concepto: e.target.value }))}
+            />
+          </div>
+        }
+      />
 
       <DataTable
         value={empleados}

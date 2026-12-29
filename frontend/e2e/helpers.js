@@ -23,6 +23,9 @@ export async function abrirConEmpresa(page, empresa = EMPRESA) {
 // irA(page, 'Sueldos', 'Liquidaciones', 'Listado de recibos')
 export async function irA(page, modulo, ...menu) {
   const menuLateral = page.locator('.app-sidebar');
+  // El menú arranca contraído, sin el árbol.
+  const expandir = menuLateral.getByRole('button', { name: 'Expandir menú' });
+  if (await expandir.isVisible()) await expandir.click();
   const boton = menuLateral.locator('.module-btn', { hasText: modulo });
   if (!(await boton.getAttribute('class')).includes('active')) await boton.click();
   const arbol = menuLateral.locator('.menu-modulo.activo');

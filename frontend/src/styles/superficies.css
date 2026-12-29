@@ -1,0 +1,154 @@
+/* Aspecto general de la app: contenido sobre tarjetas blancas de borde fino,
+   tablas con líneas horizontales, etiquetas pastel y pestañas tipo carpeta.
+   Los tamaños compactos siguen en compact-inputs.css y global-tables.css. */
+
+/* ── Tarjetas ── */
+/* Solo la tabla principal de la página: las que están dentro de otra tabla
+   (fila expandida) o de una pestaña ya tienen su propio marco, y las de los
+   modales se montan fuera de .app-content. */
+.app-content .p-datatable:not(.p-datatable .p-datatable, .p-tabview .p-datatable),
+.app-content .p-treetable:not(.p-tabview .p-treetable),
+.app-content .filtros-toolbar:not(.p-tabview .filtros-toolbar),
+.app-content .informe-filtro:not(.p-tabview .informe-filtro) {
+  background: var(--sig-superficie);
+  border: 1px solid var(--sig-borde);
+  border-radius: var(--sig-radio);
+  padding: 1rem 1.25rem;
+}
+
+.app-content .filtros-toolbar,
+.app-content .informe-filtro {
+  margin: 0 0 1rem;
+}
+
+/* ── Tablas ── */
+.p-datatable .p-datatable-header,
+.p-datatable .p-datatable-footer,
+.p-treetable .p-treetable-header,
+.p-treetable .p-treetable-footer {
+  background: transparent;
+  border-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.p-datatable .p-datatable-thead > tr > th,
+.p-treetable .p-treetable-thead > tr > th {
+  background: var(--sig-superficie);
+  color: var(--sig-texto);
+  border-color: var(--sig-borde);
+  border-width: 1px 0;
+}
+
+.p-datatable .p-datatable-tbody > tr > td,
+.p-treetable .p-treetable-tbody > tr > td {
+  border-color: var(--sig-borde);
+}
+
+.p-datatable .p-sortable-column .p-sortable-column-icon,
+.p-treetable .p-sortable-column .p-sortable-column-icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd:not(.p-highlight),
+.p-treetable .p-treetable-tbody > tr:not(.p-highlight) {
+  background: var(--sig-superficie);
+}
+
+.p-datatable .p-datatable-tbody > tr:not(.p-highlight, .p-datatable-emptymessage, .p-datatable-row-expansion):hover,
+.p-treetable .p-treetable-tbody > tr:not(.p-highlight, .p-treetable-emptymessage):hover {
+  background: var(--sig-resaltado);
+}
+
+.p-paginator {
+  background: transparent;
+  border-width: 0;
+}
+
+/* ── Botones ── */
+.p-button .p-button-label {
+  font-weight: 500;
+}
+
+/* El botón del calendario es parte del campo, no una acción principal. */
+.p-calendar .p-datepicker-trigger.p-button,
+.p-calendar .p-datepicker-trigger.p-button:not(:disabled):hover {
+  background: var(--sig-superficie);
+  color: var(--sig-texto-suave);
+  border-color: var(--surface-300);
+  border-left-width: 0;
+}
+
+.p-calendar .p-datepicker-trigger.p-button:not(:disabled):hover {
+  color: var(--sig-primario);
+}
+
+/* ── Pestañas tipo carpeta ── */
+.p-tabview .p-tabview-nav {
+  background: transparent;
+  border-width: 0 0 1px;
+  border-color: var(--sig-borde);
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background: transparent;
+  color: var(--sig-texto);
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  margin: 0 0 -1px;
+}
+
+.p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+  background: transparent;
+  color: var(--sig-primario);
+}
+
+.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background: var(--sig-superficie);
+  color: var(--sig-primario);
+  border-color: var(--sig-borde);
+}
+
+.p-tabview .p-tabview-ink-bar {
+  display: none;
+}
+
+/* ── Etiquetas ── */
+.p-tag {
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+}
+
+.p-tag,
+.p-tag.p-tag-info {
+  background: var(--sig-info-fondo);
+  color: var(--sig-info-texto);
+}
+
+.p-tag.p-tag-success {
+  background: var(--sig-exito-fondo);
+  color: var(--sig-exito-texto);
+}
+
+.p-tag.p-tag-warning {
+  background: var(--sig-aviso-fondo);
+  color: var(--sig-aviso-texto);
+}
+
+.p-tag.p-tag-danger {
+  background: var(--sig-peligro-fondo);
+  color: var(--sig-peligro-texto);
+}
+
+/* ── Modales ── */
+.p-dialog .p-dialog-header .p-dialog-title {
+  font-size: 1.2rem;
+  color: var(--sig-texto);
+}
+
+.app-content .p-datatable .p-datatable {
+  background: transparent;
+}

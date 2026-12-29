@@ -75,17 +75,3 @@
   color: var(--sig-texto-suave);
   cursor: default;
 }
-
-.app-migas {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  color: var(--sig-texto-suave);
-  padding: 0 1.25rem;
-}
-
-.app-migas-actual {
-  color: var(--sig-texto);
-  font-weight: 600;
-}

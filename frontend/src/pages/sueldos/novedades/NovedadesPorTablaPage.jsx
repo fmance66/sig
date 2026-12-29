@@ -5,6 +5,7 @@ import { Button } from 'primereact/button';
 import { InputText } from 'primereact/inputtext';
 import { Calendar } from 'primereact/calendar';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
+import Filtros from '../../../components/Filtros';
 import * as api from '../../../api/novedades';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
@@ -92,15 +93,29 @@ export default function NovedadesPorTablaPage() {
           </label>
           <Calendar value={fecha} onChange={e => setFecha(e.value)} dateFormat="dd/mm/yy" showIcon />
         </div>
-        <div className="form-field">
-          <label>Empleado</label>
-          <FiltroTexto name="empleado" value={empleado} onChange={e => setEmpleado(e.target.value)} />
-        </div>
-        <div className="form-field">
-          <label>Tipo de Novedad</label>
-          <FiltroTexto name="tipoNovedad" value={tipoNovedad} onChange={e => setTipoNovedad(e.target.value)} />
-        </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={buscar}
+                loading={loading}
+              />
+            </>
+          }
+          valores={{ empleado, tipoNovedad }}
+        >
+          <div className="form-field">
+            <label>Empleado</label>
+            <FiltroTexto name="empleado" value={empleado} onChange={e => setEmpleado(e.target.value)} />
+          </div>
+          <div className="form-field">
+            <label>Tipo de Novedad</label>
+            <FiltroTexto name="tipoNovedad" value={tipoNovedad} onChange={e => setTipoNovedad(e.target.value)} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 
+import '@fontsource-variable/roboto';
 import 'primeicons/primeicons.css';
 import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
 import '@fortawesome/fontawesome-free/css/solid.min.css';
@@ -9,6 +10,7 @@ import './styles/tokens.css';
 import './styles/tailwind.css';
 import './styles/compact-inputs.css';
 import './styles/global-tables.css';
+import './styles/superficies.css';
 
 // Las páginas se cargan bajo demanda: si se publicó una versión nueva mientras
 // la pestaña estaba abierta, los archivos viejos ya no existen y el import falla.

@@ -190,14 +190,6 @@ export default function EmpresaDashboard({ empresa }) {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <i className="fa-solid fa-building dashboard-header-icon" />
-        <div>
-          <h2 className="dashboard-title">{empresa.razon_social}</h2>
-          <p className="dashboard-subtitle">Resumen general de la empresa</p>
-        </div>
-      </div>
-
       <div className="modulos-strip">
         {MODULES.filter(mod => mod.menu.length === 0 || hayActividad(mod)).map(mod => {
           const construido = mod.menu.length > 0;

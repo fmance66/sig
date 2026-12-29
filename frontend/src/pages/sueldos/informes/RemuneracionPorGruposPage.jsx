@@ -83,16 +83,17 @@ export default function RemuneracionPorGruposPage() {
         onBuscar={() => buscar()}
         onLimpiar={limpiar}
         loading={loading}
-      >
-        <div className="form-field informe-toolbar-extra">
-          <label>Agrupado por</label>
-          <Dropdown
-            value={filtro.agrupadoPor}
-            options={AGRUPADO_POR_OPTIONS}
-            onChange={e => setFiltro(prev => ({ ...prev, agrupadoPor: e.value }))}
-          />
-        </div>
-      </InformeFiltro>
+        principal={
+          <div className="form-field informe-toolbar-extra">
+            <label>Agrupado por</label>
+            <Dropdown
+              value={filtro.agrupadoPor}
+              options={AGRUPADO_POR_OPTIONS}
+              onChange={e => setFiltro(prev => ({ ...prev, agrupadoPor: e.value }))}
+            />
+          </div>
+        }
+      />
 
       <DataTable
         value={grupos}

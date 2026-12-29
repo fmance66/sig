@@ -6,6 +6,7 @@ import { Button } from 'primereact/button';
 import { InputSwitch } from 'primereact/inputswitch';
 import * as api from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
+import Filtros from '../../../components/Filtros';
 import BotonVolver from '../../../components/BotonVolver';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { useEmpresa } from '../../../context/EmpresaContext';
@@ -112,49 +113,57 @@ export default function RecibosAutomaticosPage() {
             value={periodo}
             onChange={e => setPeriodo(e.value)}
             empresa={empresa?.id}
-            style={{ width: '280px' }}
+            style={{ width: '340px' }}
           />
         </div>
-        <div className="form-field">
-          <label>Legajo</label>
-          <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Convenio</label>
-          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Categoría</label>
-          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Provincia</label>
-          <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
-        </div>
-        <Button
-          label="Buscar"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={() => {
-            if (!periodo) {
-              toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
-              return;
-            }
-            buscar();
-          }}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => {
+                  if (!periodo) {
+                    toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
+                    return;
+                  }
+                  buscar();
+                }}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Legajo</label>
+            <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Convenio</label>
+            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Categoría</label>
+            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Grupo</label>
+            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Provincia</label>
+            <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

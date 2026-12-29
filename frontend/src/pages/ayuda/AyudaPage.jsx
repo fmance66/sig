@@ -68,10 +68,10 @@ export default function AyudaPage() {
             <li>
               <span className="step-num">3</span>
               <div>
-                <strong>Navegá por el menú superior</strong>
+                <strong>Navegá por el menú lateral</strong>
                 <p>
-                  Al seleccionar un módulo se despliega una barra de menú en la parte superior con todas las secciones
-                  disponibles.
+                  Al seleccionar un módulo se despliegan sus secciones en el panel izquierdo y como tarjetas en la
+                  pantalla. Los gráficos están en la sección Estadísticas de cada módulo.
                 </p>
               </div>
             </li>
@@ -124,8 +124,8 @@ export default function AyudaPage() {
               <div>
                 <strong>Empresas</strong>
                 <p>
-                  Accedé desde <em>Config. → Empresas → Administrar empresas</em>. Podés registrar los datos de cada
-                  empresa incluyendo CUIT, domicilio, condición IVA y configuración de correo saliente.
+                  Accedé desde <em>Configuración → Empresas → Administrar empresas</em>. Podés registrar los datos de
+                  cada empresa incluyendo CUIT, domicilio, condición IVA y configuración de correo saliente.
                 </p>
               </div>
             </div>

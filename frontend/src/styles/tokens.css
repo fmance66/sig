@@ -1,7 +1,8 @@
 /* Tokens de diseño. Los de color apuntan a las variables del tema de
    PrimeReact (lara-light-blue / lara-dark-blue), que cambian solas al pasar a
    modo oscuro: los estilos propios usan estos tokens en lugar de colores fijos.
-   Solo la marca (encabezado y menú azul) define su versión oscura acá. */
+   Esos temas se recolorean en vite.config.js. Solo la marca (barra de migas,
+   portada) y los estados definen su versión oscura acá. */
 :root {
   --sig-texto: var(--text-color);
   --sig-texto-suave: var(--text-color-secondary);
@@ -14,17 +15,29 @@
   --sig-resaltado: var(--highlight-bg);
   --sig-resaltado-texto: var(--highlight-text-color);
 
+  --sig-encabezado: #0f2744;
   --sig-marca: #1a365d;
   --sig-marca-2: #2c5282;
   --sig-marca-3: #2b6cb0;
   --sig-marca-texto: #ffffff;
   /* Títulos en color de marca sobre fondo de página (no sirve --sig-marca, que en oscuro es fondo). */
-  --sig-titulo: #1a365d;
+  --sig-titulo: #242c4f;
 
   --sig-exito: #22c55e;
   --sig-peligro: #ef4444;
   --sig-aviso: #d97706;
-  --sig-aviso-fondo: #fef3c7;
+
+  /* Etiquetas de estado: fondo pastel + texto oscuro del mismo tono. */
+  --sig-exito-fondo: #cfe7dc;
+  --sig-exito-texto: #0f5138;
+  --sig-peligro-fondo: #f8d7da;
+  --sig-peligro-texto: #842029;
+  --sig-aviso-fondo: #fff0c2;
+  --sig-aviso-texto: #664d03;
+  --sig-info-fondo: #d6e8f1;
+  --sig-info-texto: #0b4561;
+  --sig-neutro-fondo: #e7ebee;
+  --sig-neutro-texto: #495057;
 
   --sig-radio: var(--border-radius);
   --sig-esp-1: 0.25rem;
@@ -39,8 +52,17 @@
   --sig-marca: #0b1626;
   --sig-marca-2: #13243d;
   --sig-marca-3: #1d3a63;
-  --sig-titulo: #93c5fd;
+  --sig-titulo: #b9dfee;
+  --sig-exito-fondo: #123c2c;
+  --sig-exito-texto: #9fdcc0;
+  --sig-peligro-fondo: #4a1c22;
+  --sig-peligro-texto: #f5b5bb;
   --sig-aviso-fondo: #3b2f12;
+  --sig-aviso-texto: #f3d684;
+  --sig-info-fondo: #12384b;
+  --sig-info-texto: #a9d8eb;
+  --sig-neutro-fondo: #374151;
+  --sig-neutro-texto: #d1d5db;
   --sig-sombra: 0 1px 3px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }

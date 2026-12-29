@@ -7,6 +7,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
 import { useInvalidarLiquidaciones } from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
+import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
@@ -125,39 +126,52 @@ export default function EliminacionMasivaPage() {
             onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
             empresa={empresa?.id}
             placeholder=""
-            style={{ width: '220px' }}
+            style={{ width: '340px' }}
           />
         </div>
-        <div className="form-field">
-          <label>Legajo</label>
-          <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Convenio</label>
-          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Categoría</label>
-          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-        </div>
-        <Button
-          label="Vista previa"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={buscar}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Vista previa"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={buscar}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={{
+            legajo: filtro.legajo,
+            convenio: filtro.convenio,
+            categoria: filtro.categoria,
+            grupo: filtro.grupo,
+          }}
+        >
+          <div className="form-field">
+            <label>Legajo</label>
+            <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Convenio</label>
+            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Categoría</label>
+            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Grupo</label>
+            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

@@ -8,6 +8,7 @@ import { InputText } from 'primereact/inputtext';
 import { useCatalogo } from '../../../api/catalogo';
 import * as api from '../../../api/novedadesAutomaticas';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
+import Filtros from '../../../components/Filtros';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
@@ -133,40 +134,48 @@ export default function NovedadesAutomaticasPage() {
       </div>
 
       <div className="filtros-toolbar">
-        <div className="form-field">
-          <label>Legajo</label>
-          <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Convenio</label>
-          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Categoría</label>
-          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Provincia</label>
-          <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
-        </div>
-        <Button
-          label="Buscar"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={() => buscar()}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Legajo</label>
+            <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Convenio</label>
+            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Categoría</label>
+            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Grupo</label>
+            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Provincia</label>
+            <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

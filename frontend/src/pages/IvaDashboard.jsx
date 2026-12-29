@@ -81,14 +81,6 @@ export default function IvaDashboard({ empresa }) {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <i className="fa-solid fa-percent dashboard-header-icon" />
-        <div>
-          <h2 className="dashboard-title">I.V.A.</h2>
-          <p className="dashboard-subtitle">{empresa.razon_social}</p>
-        </div>
-      </div>
-
       <div className="dashboard-kpis">
         <div className="kpi-card">
           <i className="fa-solid fa-file-invoice kpi-icon" />

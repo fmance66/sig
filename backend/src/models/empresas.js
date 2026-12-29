@@ -6,7 +6,7 @@ const SELECT_COLS = `
   condicion_iva, actividad, inicio, direccion, localidad, provincia, cpa,
   zona, telefono, email, webpage, observaciones,
   mail_address, mail_account, mail_username, smtp_host, smtp_port,
-  empresa, login, cloud, workspace, cloudspace, orden
+  empresa, login, cloud, workspace, cloudspace, orden, mostrar_inicio
 `;
 
 // Columnas de tipo numérico — string vacío se convierte a null
@@ -24,7 +24,7 @@ const MUTABLE = [
   'condicion_iva','actividad','inicio','direccion','localidad','provincia','cpa',
   'zona','telefono','email','webpage','observaciones',
   'mail_address','mail_account','mail_username','mail_password','smtp_host','smtp_port',
-  'empresa','login','cloud','workspace','cloudspace','orden',
+  'empresa','login','cloud','workspace','cloudspace','orden','mostrar_inicio',
 ];
 
 async function list() {

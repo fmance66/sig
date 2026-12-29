@@ -40,7 +40,6 @@
 
 .filtros-toolbar .p-button,
 .concepto-add-form .p-button,
-.candidatos-actions .p-button,
 .recibo-header-form ~ .dialog-footer-btns .p-button {
   font-size: 0.85rem;
   padding: 0.5rem 0.9rem;
@@ -50,13 +49,6 @@
 .concepto-add-form .form-field,
 .recibo-header-form .form-field {
   gap: 3px;
-}
-
-/* El padding parejo de arriba (0.5rem 0.7rem) pisaba el padding-right que
-   el tema reserva para el ícono de limpiar (FiltroTexto) — se lo devuelve
-   acá, para que el texto largo no quede debajo de la "x". */
-.filtro-texto .p-inputtext {
-  padding-right: 1.9rem;
 }
 
 /* El panel de un Dropdown con "filter" se monta con un portal fuera de
@@ -73,28 +65,6 @@
   padding: 0.45rem 0.9rem;
 }
 
-.filtro-texto-clear {
-  cursor: pointer;
-  color: var(--sig-texto-suave);
-  font-size: 0.75rem;
-  /* El tema de PrimeReact centra el ícono con "margin-top: -0.5rem" fijo,
-     calibrado para un ícono de ~1rem. Como acá es más chico (0.75rem) por
-     la compactación del módulo, queda descentrado — se recalcula el
-     centrado según la altura real en vez de depender de ese valor fijo. */
-  margin-top: 0 !important;
-  top: 50% !important;
-  transform: translateY(-50%);
-}
-
-.filtro-texto-clear:hover {
-  color: var(--sig-texto-suave);
-}
-
-.filtro-texto-clear--hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .estado-badge {
   display: inline-flex;
   align-items: center;
@@ -102,20 +72,20 @@
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  border-radius: 3px;
 }
 
 .estado-badge--abierta {
-  color: var(--sig-primario);
-  background: var(--sig-resaltado);
+  color: var(--sig-info-texto);
+  background: var(--sig-info-fondo);
 }
 .estado-badge--cerrada {
-  color: #b45309;
+  color: var(--sig-aviso-texto);
   background: var(--sig-aviso-fondo);
 }
 .estado-badge--activa {
-  color: #15803d;
-  background: #dcfce7;
+  color: var(--sig-exito-texto);
+  background: var(--sig-exito-fondo);
 }
 
 /* .row-expansion: ver styles/global-tables.css */
@@ -209,35 +179,4 @@
 }
 .ok-icon {
   color: #16a34a;
-}
-
-.candidatos-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0.75rem 0;
-}
-
-.candidatos-actions label,
-.candidatos-actions .p-radiobutton-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--sig-texto);
-}
-
-.candidatos-actions .p-inputswitch {
-  width: 2.75rem;
-  height: 1.35rem;
-}
-
-.candidatos-actions .p-inputswitch .p-inputswitch-slider:before {
-  width: 1rem;
-  height: 1rem;
-  margin-top: -0.5rem;
-}
-
-.candidatos-actions .p-radiobutton,
-.candidatos-actions .p-radiobutton .p-radiobutton-box {
-  width: 1.25rem;
-  height: 1.25rem;
 }

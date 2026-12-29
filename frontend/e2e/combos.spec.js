@@ -8,7 +8,7 @@ test('el combo de ejercicio arranca elegido y se reutiliza entre pantallas', asy
   await irA(page, 'Contabilidad', 'Asientos', 'Listado de Asientos');
 
   const comboEjercicio = page.locator('.p-dropdown').first();
-  await expect(comboEjercicio.locator('.p-dropdown-label')).not.toHaveClass(/p-placeholder/);
+  await expect(comboEjercicio.locator('.p-dropdown-label')).toHaveText(/Ejercicio/);
   const ejercicio = await comboEjercicio.locator('.p-dropdown-label').innerText();
   await expect(page.locator('.p-datatable-tbody tr:not(.p-datatable-emptymessage)').first()).toBeVisible();
 

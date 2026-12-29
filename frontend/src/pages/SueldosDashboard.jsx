@@ -32,14 +32,6 @@ export default function SueldosDashboard({ empresa }) {
 
   return (
     <div className="dashboard">
-      <div className="dashboard-header">
-        <i className="fa-solid fa-briefcase dashboard-header-icon" />
-        <div>
-          <h2 className="dashboard-title">Sueldos</h2>
-          <p className="dashboard-subtitle">{empresa.razon_social}</p>
-        </div>
-      </div>
-
       <EstadisticasSueldos data={data} />
     </div>
   );

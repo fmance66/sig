@@ -6,7 +6,7 @@ const CODIGO = 'E2E/PRUEBA 1';
 
 test('alta, modificación y baja de un convenio', async ({ page }) => {
   await abrirConEmpresa(page);
-  await irA(page, 'Config.', 'Tablas Generales', 'Convenios');
+  await irA(page, 'Configuración', 'Tablas Generales', 'Convenios');
   await expect(page.locator('.catalogo-page-title', { hasText: 'Convenios' })).toBeVisible();
 
   const buscador = page.getByPlaceholder('Buscar...');

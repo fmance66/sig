@@ -9,6 +9,7 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificacionesProvider } from './context/NotificacionesContext';
 import { QueryProvider } from './context/QueryProvider';
 
+const EstadisticasPage = lazy(() => import('./pages/EstadisticasPage'));
 const AyudaPage = lazy(() => import('./pages/ayuda/AyudaPage'));
 const EmpleadosPage = lazy(() => import('./pages/sueldos/EmpleadosPage'));
 const ConceptosPage = lazy(() => import('./pages/sueldos/conceptos/ConceptosPage'));
@@ -134,6 +135,10 @@ export default function App() {
                 <Route element={<RequireAuth />}>
                   <Route path="/" element={<AppLayout />}>
                     <Route index element={<Home />} />
+                    <Route path="estadisticas" element={<EstadisticasPage />} />
+                    <Route path="sueldos/estadisticas" element={<EstadisticasPage modulo="sueldos" />} />
+                    <Route path="contabilidad/estadisticas" element={<EstadisticasPage modulo="contabilidad" />} />
+                    <Route path="iva/estadisticas" element={<EstadisticasPage modulo="iva" />} />
                     {/* sueldos */}
                     <Route path="sueldos/empleados" element={<EmpleadosPage />} />
                     <Route path="sueldos/empleados/:id" element={<div>Ficha de empleado</div>} />

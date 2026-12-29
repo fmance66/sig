@@ -1,0 +1,28 @@
+/* El padding parejo de compact-inputs.css pisaba el padding-right que
+   el tema reserva para el ícono de limpiar (FiltroTexto) — se lo devuelve
+   acá, para que el texto largo no quede debajo de la "x". */
+.form-field .filtro-texto .p-inputtext {
+  padding-right: 1.9rem;
+}
+
+.filtro-texto-clear {
+  cursor: pointer;
+  color: var(--sig-texto-suave);
+  font-size: 0.75rem;
+  /* El tema de PrimeReact centra el ícono con "margin-top: -0.5rem" fijo,
+     calibrado para un ícono de ~1rem. Como acá es más chico (0.75rem) por
+     la compactación del módulo, queda descentrado — se recalcula el
+     centrado según la altura real en vez de depender de ese valor fijo. */
+  margin-top: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+
+.filtro-texto-clear:hover {
+  color: var(--sig-texto-suave);
+}
+
+.filtro-texto-clear--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}

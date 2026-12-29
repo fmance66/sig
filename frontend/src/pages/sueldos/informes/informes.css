@@ -47,7 +47,7 @@
 .informe-fila-grupo > td {
   background: var(--sig-resaltado) !important;
   font-weight: 700;
-  color: #1e3a8a;
+  color: var(--sig-titulo);
 }
 
 /* Fila de total general, al pie de la tabla. */
@@ -55,7 +55,7 @@
   background: var(--sig-resaltado) !important;
   font-weight: 700;
   color: var(--sig-primario);
-  border-top: 2px solid #93c5fd !important;
+  border-top: 2px solid var(--sig-primario) !important;
 }
 
 .informe-toolbar-extra {

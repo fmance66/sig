@@ -1,0 +1,144 @@
+/* Ocupa todo el ancho: compensa el padding de .app-content. */
+.inicio {
+  margin: -1.5rem;
+  min-height: calc(100% + 3rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.portada {
+  padding: 1.5rem 2.75rem 0;
+}
+
+/* Mismo tamaño que .page-title del resto de las pantallas. */
+.portada-titulo {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--sig-texto);
+  margin: 0 0 0.3rem;
+}
+
+.portada-texto {
+  font-size: 0.9rem;
+  color: var(--sig-texto-suave);
+  margin: 0;
+}
+
+.portada + .inicio-cuerpo {
+  padding-top: 1.25rem;
+}
+
+.inicio-cuerpo {
+  flex: 1;
+  padding: 1.75rem 2.75rem 2.5rem;
+}
+
+.inicio-seccion {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--sig-texto-suave);
+  margin: 0 0 0.9rem;
+}
+
+.inicio-ver-todas {
+  margin-top: 0.6rem;
+}
+
+.inicio-seccion--siguiente {
+  margin-top: 2rem;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.4rem 1.25rem;
+  background: var(--sig-superficie);
+  border: 1px solid var(--sig-borde);
+  border-radius: 8px;
+  box-shadow: var(--sig-sombra);
+  color: var(--sig-texto);
+  font-family: inherit;
+  text-align: left;
+}
+
+.tarjeta--accion {
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+
+.tarjeta--accion:hover,
+.tarjeta--accion:focus-visible {
+  border-color: var(--sig-primario);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+
+.tarjeta-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.tarjeta-titulo i {
+  width: 1.4rem;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--sig-primario);
+}
+
+.tarjeta-texto {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--sig-texto-suave);
+}
+
+.tarjeta-enlaces {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 2.1rem;
+}
+
+.tarjeta-enlaces a {
+  display: block;
+  padding: 0.22rem 0;
+  font-size: 0.86rem;
+  color: var(--sig-primario);
+  text-decoration: none;
+}
+
+.tarjeta-enlaces a:hover,
+.tarjeta-enlaces a:focus-visible {
+  text-decoration: underline;
+}
+
+.inicio-pie {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 1rem 2.75rem;
+  background: var(--sig-encabezado);
+  color: var(--sig-marca-texto);
+  font-size: 0.8rem;
+}
+
+.inicio-pie-version {
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+.inicio-pie strong {
+  font-size: 1.05rem;
+}

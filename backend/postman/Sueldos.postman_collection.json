@@ -113,7 +113,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"razon_social\": \"Nueva Empresa S.R.L.\",\n  \"cuit\": \"30-12345678-9\",\n  \"condicion_iva\": \"INSCRIPTO\",\n  \"direccion\": \"Av. Corrientes 1234\",\n  \"localidad\": \"CABA\",\n  \"provincia\": \"Buenos Aires\",\n  \"cpa\": \"1043\",\n  \"telefono\": \"11-1234-5678\",\n  \"email\": \"info@nueva.com\",\n  \"login\": true,\n  \"orden\": 10\n}"
+                  "raw": "{\n  \"razon_social\": \"Nueva Empresa S.R.L.\",\n  \"cuit\": \"30-12345678-9\",\n  \"condicion_iva\": \"INSCRIPTO\",\n  \"direccion\": \"Av. Corrientes 1234\",\n  \"localidad\": \"CABA\",\n  \"provincia\": \"Buenos Aires\",\n  \"cpa\": \"1043\",\n  \"telefono\": \"11-1234-5678\",\n  \"email\": \"info@nueva.com\",\n  \"login\": true,\n  \"orden\": 10,\n  \"mostrar_inicio\": true\n}"
                 }
               }
             },

@@ -43,8 +43,13 @@ function aplanarModulo(modulo) {
 }
 
 export const PANTALLAS_MODULOS = MODULES.flatMap(aplanarModulo);
-export const PANTALLAS_ADMIN = ADMIN_MODULES.flatMap(aplanarModulo);
-const TODAS = [...PANTALLAS_MODULOS, ...PANTALLAS_ADMIN];
+// Estadísticas generales no pertenece a ningún módulo: se llega desde el Inicio
+// y desde el submenú Estadísticas de cada uno.
+export const PANTALLAS_ADMIN = [
+  { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-column', path: '/estadisticas', modulo: null, ruta: [] },
+  ...ADMIN_MODULES.flatMap(aplanarModulo),
+];
+const TODAS = [...PANTALLAS_ADMIN, ...PANTALLAS_MODULOS];
 
 // Varias entradas del menú comparten ruta (Libro Diario → Listado de Asientos):
 // gana la primera, que es la que está en el menú "natural" de la pantalla.

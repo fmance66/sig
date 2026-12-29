@@ -62,12 +62,13 @@ function Arbol({ items, nivel, prefijo, abiertos, alternar }) {
 }
 
 export default function MenuLateral({ modulos, modulosAdmin, moduloActivo, onInicio, onModulo }) {
-  const [colapsado, setColapsado] = useState(() => localStorage.getItem('menuColapsado') === '1');
+  // Arranca contraído, salvo que se lo haya dejado abierto con la flecha.
+  const [colapsado, setColapsado] = useState(() => localStorage.getItem('menuFijado') !== '1');
   const [abiertos, setAbiertos] = useState({});
 
   function alternarColapsado(valor) {
     setColapsado(valor);
-    localStorage.setItem('menuColapsado', valor ? '1' : '0');
+    localStorage.setItem('menuFijado', valor ? '0' : '1');
   }
 
   function alternar(clave, valor) {
@@ -75,9 +76,10 @@ export default function MenuLateral({ modulos, modulosAdmin, moduloActivo, onIni
   }
 
   function handleModulo(mod) {
-    // Colapsado no hay lugar para el árbol: elegir un módulo abre el menú.
+    // Colapsado no hay lugar para el árbol: elegir un módulo abre el menú, sin
+    // cambiar la preferencia guardada.
     if (colapsado) {
-      alternarColapsado(false);
+      setColapsado(false);
       if (moduloActivo === mod.id) return;
     }
     onModulo(mod.id);

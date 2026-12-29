@@ -1,16 +1,3 @@
-.esq-encabezado {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.esq-columna {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .esq-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

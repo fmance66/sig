@@ -1,11 +1,8 @@
 import { useLocation } from 'react-router-dom';
 import { useEmpresa } from '../context/EmpresaContext';
 import { MODULES, ADMIN_MODULES } from '../layout/modules';
-import GlobalDashboard from './GlobalDashboard';
-import EmpresaDashboard from './EmpresaDashboard';
-import SueldosDashboard from './SueldosDashboard';
-import ContabilidadDashboard from './ContabilidadDashboard';
-import IvaDashboard from './IvaDashboard';
+import { InicioEmpresa, InicioGeneral } from './inicio/InicioGeneral';
+import InicioModulo from './inicio/InicioModulo';
 import './Home.css';
 
 const ALL_MODULES = [...MODULES, ...ADMIN_MODULES];
@@ -29,34 +26,12 @@ export default function Home() {
   const location = useLocation();
   const moduleId = location.state?.moduleId;
 
-  // Estado 1: sin empresa elegida → panorama de todo el sistema.
-  if (!empresa) {
-    return <GlobalDashboard />;
-  }
-
   const mod = moduleId ? ALL_MODULES.find(m => m.id === moduleId) : null;
 
-  // Módulo elegido pero sin contenido construido aún → pantalla de construcción.
-  if (mod && mod.menu.length === 0) {
-    return <UnderConstruction mod={mod} />;
+  // Sin empresa solo se puede entrar a los módulos de administración.
+  if (mod && (empresa || ADMIN_MODULES.includes(mod))) {
+    return mod.menu.length ? <InicioModulo mod={mod} empresa={empresa} /> : <UnderConstruction mod={mod} />;
   }
 
-  // Estado 3: módulo Sueldos elegido → estadísticas acotadas a ese módulo.
-  if (moduleId === 'sueldos') {
-    return <SueldosDashboard empresa={empresa} />;
-  }
-
-  // Estado 3: módulo Contabilidad elegido → estadísticas acotadas a ese módulo.
-  if (moduleId === 'contabilidad') {
-    return <ContabilidadDashboard empresa={empresa} />;
-  }
-
-  // Estado 3: módulo I.V.A. elegido → estadísticas acotadas a ese módulo.
-  if (moduleId === 'iva') {
-    return <IvaDashboard empresa={empresa} />;
-  }
-
-  // Estado 2: empresa elegida, sin módulo (o un módulo con menú propio pero
-  // sin pantalla puntual todavía, ej. configuración) → panorama de la empresa.
-  return <EmpresaDashboard empresa={empresa} />;
+  return empresa ? <InicioEmpresa empresa={empresa} /> : <InicioGeneral />;
 }

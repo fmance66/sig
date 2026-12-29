@@ -1,3 +1,4 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import client from './client';
 import { useInvalidar, useListaGlobal } from './consultas';
 
@@ -23,4 +24,19 @@ export const copiarConfiguracion = (id, origen, modo, incluir) =>
 
 export const useEmpresas = opciones =>
   useListaGlobal('empresas', getEmpresas, { errorMessage: 'No se pudieron cargar las empresas', ...opciones });
+
+// Tilde "Mostrar en Inicio" desde el listado: manda solo ese campo y lo refleja
+// al instante; si falla, la recarga del listado lo devuelve a su valor.
+export function useMostrarEnInicio() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, mostrar }) => updateEmpresa(id, { mostrar_inicio: mostrar }),
+    onMutate: ({ id, mostrar }) =>
+      queryClient.setQueryData(['empresas'], lista =>
+        lista?.map(e => (e.id === id ? { ...e, mostrar_inicio: mostrar } : e)),
+      ),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['empresas'] }),
+  });
+}
+
 export const useInvalidarEmpresas = () => useInvalidar('empresas');

@@ -4,6 +4,7 @@ import { Column } from 'primereact/column';
 import { Dropdown } from 'primereact/dropdown';
 import { Button } from 'primereact/button';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
+import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { informesPersonalizados, ejecutarInformePersonalizado } from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
@@ -74,20 +75,28 @@ export default function InformesPersonalizadosPage() {
           />
         </div>
         <div className="form-field">
-          <label>Legajo</label>
-          <FiltroTexto value={legajo} onChange={e => setLegajo(e.target.value)} />
-        </div>
-        <div className="form-field">
           <label>Período</label>
           <PeriodoSelect
             value={periodo}
             onChange={e => setPeriodo(e.value || '')}
             empresa={empresa?.id}
             placeholder=""
-            style={{ width: '220px' }}
+            style={{ width: '340px' }}
           />
         </div>
-        <Button label="Ejecutar" icon="fa-solid fa-play" size="small" onClick={ejecutar} loading={loading} />
+        <Filtros
+          botones={
+            <>
+              <Button label="Ejecutar" icon="fa-solid fa-play" size="small" onClick={ejecutar} loading={loading} />
+            </>
+          }
+          valores={{ legajo }}
+        >
+          <div className="form-field">
+            <label>Legajo</label>
+            <FiltroTexto value={legajo} onChange={e => setLegajo(e.target.value)} />
+          </div>
+        </Filtros>
       </div>
 
       <DataTable

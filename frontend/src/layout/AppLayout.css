@@ -31,7 +31,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--sig-fondo-suave);
+  background: var(--sig-fondo);
 }
 
 /* Content area */
@@ -39,4 +39,39 @@ body {
   flex: 1;
   overflow: auto;
   padding: 1.5rem;
+}
+
+/* ── Barra de migas ───────────────────────────────────── */
+.app-migas {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 1.5rem;
+  background: var(--sig-marca);
+  color: var(--sig-marca-texto);
+  font-size: 0.82rem;
+}
+
+.app-migas i {
+  font-size: 0.6rem;
+}
+
+.app-migas button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-migas button:hover,
+.app-migas button:focus-visible {
+  text-decoration: underline;
+}
+
+.app-migas .app-migas-actual {
+  font-weight: 700;
 }

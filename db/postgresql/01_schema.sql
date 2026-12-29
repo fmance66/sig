@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS sys_empresa (
     expired_date    BOOLEAN,
     backup_date     TIMESTAMP,
     cloud_date      TIMESTAMP,
-    orden           INTEGER
+    orden           INTEGER,
+    mostrar_inicio  BOOLEAN      NOT NULL DEFAULT true
 );
 
 CREATE TABLE IF NOT EXISTS sys_group (

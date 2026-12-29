@@ -61,6 +61,18 @@ export const MODULES = [
         ],
       },
       {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          {
+            label: 'Estadísticas de Contabilidad',
+            icon: 'fa-solid fa-chart-column',
+            path: '/contabilidad/estadisticas',
+          },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
+        ],
+      },
+      {
         label: 'Informes',
         icon: 'fa-solid fa-chart-column',
         items: [
@@ -208,6 +220,14 @@ export const MODULES = [
           { label: 'Jornada Laboral', icon: 'fa-solid fa-calendar-week', path: '/sueldos/asistencia/jornada-laboral' },
           { separator: true },
           { label: 'Feriado', icon: 'fa-solid fa-umbrella-beach', path: '/sueldos/asistencia/feriados' },
+        ],
+      },
+      {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          { label: 'Estadísticas de Sueldos', icon: 'fa-solid fa-chart-column', path: '/sueldos/estadisticas' },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
         ],
       },
       {
@@ -440,6 +460,14 @@ export const MODULES = [
         items: [{ label: 'Períodos', icon: 'fa-solid fa-calendar-days', path: '/iva/periodos' }],
       },
       {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          { label: 'Estadísticas de I.V.A.', icon: 'fa-solid fa-chart-column', path: '/iva/estadisticas' },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
+        ],
+      },
+      {
         label: 'Informes',
         icon: 'fa-solid fa-chart-column',
         items: [
@@ -511,7 +539,7 @@ export const ADMIN_MODULES = [
   },
   {
     id: 'configuracion',
-    label: 'Config.',
+    label: 'Configuración',
     icon: 'fa-solid fa-gear',
     menu: [
       {
