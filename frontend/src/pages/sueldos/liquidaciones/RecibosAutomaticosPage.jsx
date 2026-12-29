@@ -33,8 +33,8 @@ export default function RecibosAutomaticosPage() {
     if (empresa) buscar();
   }, [empresa?.id]);
 
-  async function buscar(f = filtro) {
-    if (!periodo) {
+  async function buscar(f = filtro, p = periodo) {
+    if (!p) {
       setEmpleados([]);
       return;
     }
@@ -55,10 +55,16 @@ export default function RecibosAutomaticosPage() {
     setFiltro(prev => ({ ...prev, [name]: value }));
   }
 
+  function handlePeriodoChange(e) {
+    const nuevo = e.value || null;
+    setPeriodo(nuevo);
+    buscar(filtro, nuevo);
+  }
+
   function limpiarFiltros() {
     setPeriodo(null);
     setFiltro(EMPTY_FILTRO);
-    buscar(EMPTY_FILTRO);
+    buscar(EMPTY_FILTRO, null);
   }
 
   async function handleGenerar() {
@@ -111,7 +117,8 @@ export default function RecibosAutomaticosPage() {
           </label>
           <PeriodoSelect
             value={periodo}
-            onChange={e => setPeriodo(e.value)}
+            onChange={handlePeriodoChange}
+            disabled={loading}
             empresa={empresa?.id}
             style={{ width: '340px' }}
           />

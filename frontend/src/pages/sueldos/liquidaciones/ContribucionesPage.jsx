@@ -55,6 +55,12 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
     }
   }
 
+  function handlePeriodoChange(e) {
+    const nuevo = { ...filtro, periodo: e.value || '' };
+    setFiltro(nuevo);
+    buscar(nuevo);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     buscar(EMPTY_FILTRO);
@@ -113,7 +119,8 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
           <label>Período</label>
           <PeriodoSelect
             value={filtro.periodo}
-            onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+            onChange={handlePeriodoChange}
+            disabled={loading}
             empresa={empresa?.id}
             placeholder=""
             style={{ width: '340px' }}

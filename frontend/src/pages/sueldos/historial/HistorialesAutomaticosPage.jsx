@@ -160,6 +160,7 @@ export default function HistorialesAutomaticosPage() {
             </>
           }
           valores={filtro}
+          abiertoInicial
         >
           <div className="form-field">
             <label>Legajo</label>

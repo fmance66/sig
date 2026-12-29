@@ -11,6 +11,7 @@ import * as api from '../../api/asientos';
 import { useEjercicioSeleccionado } from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import { toIsoDate } from '../../utils/dates';
+import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -120,28 +121,36 @@ export default function UnionAsientosPage() {
             style={{ width: '220px' }}
           />
         </div>
-        <div className="form-field">
-          <label>Cuenta</label>
-          <InputText name="cuenta" value={filtro.cuenta} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Leyenda</label>
-          <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
-        </div>
-        <Button
-          label="Buscar"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={() => buscar()}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Cuenta</label>
+            <InputText name="cuenta" value={filtro.cuenta} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Leyenda</label>
+            <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <DataTable

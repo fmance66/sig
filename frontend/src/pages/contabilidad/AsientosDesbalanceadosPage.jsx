@@ -95,7 +95,6 @@ export default function AsientosDesbalanceadosPage() {
             style={{ width: '220px' }}
           />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>
 
       <DataTable

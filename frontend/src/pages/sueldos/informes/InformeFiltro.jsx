@@ -9,11 +9,14 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 // convenio/categoría/grupo/estado). El campo extra de cada informe
 // va en `principal` si tiene que verse siempre (Agrupado por) o como children
 // si es un filtro más, dentro de "Filtros".
+// Elegir un período llama a onBuscar(filtroNuevo); vaciarlo llama a
+// onSinPeriodo, para las pantallas donde traer todos los períodos es excesivo.
 export default function InformeFiltro({
   filtro,
   onChange,
   onBuscar,
   onLimpiar,
+  onSinPeriodo = onBuscar,
   loading,
   principal,
   children,
@@ -25,6 +28,13 @@ export default function InformeFiltro({
   function handleChange(e) {
     const { name, value } = e.target;
     onChange(prev => ({ ...prev, [name]: value }));
+  }
+
+  function handlePeriodoChange(e) {
+    const nuevo = { ...filtro, periodo: e.value || '' };
+    onChange(nuevo);
+    if (nuevo.periodo) onBuscar(nuevo);
+    else onSinPeriodo(nuevo);
   }
 
   const { legajo, convenio, categoria, grupo, estado, concepto } = filtro;
@@ -40,7 +50,8 @@ export default function InformeFiltro({
             <label>Período</label>
             <PeriodoSelect
               value={filtro.periodo}
-              onChange={e => onChange(prev => ({ ...prev, periodo: e.value || '' }))}
+              onChange={handlePeriodoChange}
+              disabled={loading}
               empresa={empresa?.id}
               placeholder=""
               style={{ width: '340px' }}
@@ -55,7 +66,7 @@ export default function InformeFiltro({
                 label="Buscar"
                 icon="fa-solid fa-magnifying-glass"
                 size="small"
-                onClick={onBuscar}
+                onClick={() => onBuscar()}
                 loading={loading}
               />
               <Button
@@ -68,6 +79,7 @@ export default function InformeFiltro({
             </>
           }
           valores={secundarios}
+          abiertoInicial={oculto('periodo')}
         >
           <div className="form-field">
             <label>Legajo</label>

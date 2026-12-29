@@ -71,7 +71,7 @@ export default function ConceptosPorEmpleadoPage() {
       <InformeFiltro
         filtro={filtro}
         onChange={setFiltro}
-        onBuscar={() => buscar()}
+        onBuscar={buscar}
         onLimpiar={limpiar}
         loading={loading}
         ocultar={['periodo', 'estado']}

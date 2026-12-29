@@ -33,14 +33,14 @@ export default function InformesPersonalizadosPage() {
     setResultado({ columnas: [], filas: [] });
   }, [empresa?.id]);
 
-  async function ejecutar() {
-    if (!informeId) {
+  async function ejecutar(id = informeId, per = periodo) {
+    if (!id) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un informe' });
       return;
     }
     setLoading(true);
     try {
-      const res = await ejecutarInformePersonalizado(informeId, { legajo, periodo, empresa: empresa?.id });
+      const res = await ejecutarInformePersonalizado(id, { legajo, periodo: per, empresa: empresa?.id });
       setResultado(res.data.resultado);
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'No se pudo ejecutar el informe';
@@ -48,6 +48,18 @@ export default function InformesPersonalizadosPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleInformeChange(e) {
+    setInformeId(e.value);
+    if (e.value) ejecutar(e.value);
+    else setResultado({ columnas: [], filas: [] });
+  }
+
+  function handlePeriodoChange(e) {
+    const nuevo = e.value || '';
+    setPeriodo(nuevo);
+    if (informeId) ejecutar(informeId, nuevo);
   }
 
   const informeOptions = informes.map(i => ({ label: `${i.id} — ${i.descripcion ?? ''}`, value: i.id }));
@@ -67,7 +79,8 @@ export default function InformesPersonalizadosPage() {
           <Dropdown
             value={informeId}
             options={informeOptions}
-            onChange={e => setInformeId(e.value)}
+            onChange={handleInformeChange}
+            disabled={loading}
             placeholder="Seleccionar informe"
             filter
             showClear
@@ -78,7 +91,8 @@ export default function InformesPersonalizadosPage() {
           <label>Período</label>
           <PeriodoSelect
             value={periodo}
-            onChange={e => setPeriodo(e.value || '')}
+            onChange={handlePeriodoChange}
+            disabled={loading}
             empresa={empresa?.id}
             placeholder=""
             style={{ width: '340px' }}
@@ -87,7 +101,13 @@ export default function InformesPersonalizadosPage() {
         <Filtros
           botones={
             <>
-              <Button label="Ejecutar" icon="fa-solid fa-play" size="small" onClick={ejecutar} loading={loading} />
+              <Button
+                label="Ejecutar"
+                icon="fa-solid fa-play"
+                size="small"
+                onClick={() => ejecutar()}
+                loading={loading}
+              />
             </>
           }
           valores={{ legajo }}
@@ -107,7 +127,7 @@ export default function InformesPersonalizadosPage() {
         rowsPerPageOptions={[20, 50, 100]}
         size="small"
         stripedRows
-        emptyMessage="Elegí un informe y presioná Ejecutar"
+        emptyMessage={informeId ? 'Sin resultados' : 'Elegí un informe'}
       >
         {resultado.columnas.map(c => (
           <Column key={c.campo} field={c.campo} header={c.descripcion} />

@@ -154,6 +154,7 @@ export default function NovedadesAutomaticasPage() {
             </>
           }
           valores={filtro}
+          abiertoInicial
         >
           <div className="form-field">
             <label>Legajo</label>

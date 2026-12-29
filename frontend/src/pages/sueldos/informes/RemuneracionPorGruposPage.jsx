@@ -43,6 +43,12 @@ export default function RemuneracionPorGruposPage() {
     }
   }
 
+  function handleAgrupadoPorChange(e) {
+    const nuevo = { ...filtro, agrupadoPor: e.value };
+    setFiltro(nuevo);
+    if (nuevo.periodo || grupos.length) buscar(nuevo);
+  }
+
   function limpiar() {
     const vacio = { ...FILTRO_VACIO, agrupadoPor: 'proyecto' };
     setFiltro(vacio);
@@ -80,7 +86,7 @@ export default function RemuneracionPorGruposPage() {
       <InformeFiltro
         filtro={filtro}
         onChange={setFiltro}
-        onBuscar={() => buscar()}
+        onBuscar={buscar}
         onLimpiar={limpiar}
         loading={loading}
         principal={
@@ -89,7 +95,8 @@ export default function RemuneracionPorGruposPage() {
             <Dropdown
               value={filtro.agrupadoPor}
               options={AGRUPADO_POR_OPTIONS}
-              onChange={e => setFiltro(prev => ({ ...prev, agrupadoPor: e.value }))}
+              onChange={handleAgrupadoPorChange}
+              disabled={loading}
             />
           </div>
         }

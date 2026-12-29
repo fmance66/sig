@@ -11,6 +11,7 @@ import { useCuentas } from '../../api/cuentas';
 import * as modelosApi from '../../api/asientoModelo';
 import { useModelosAsiento } from '../../api/asientoModelo';
 import { useEmpresa } from '../../context/EmpresaContext';
+import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
@@ -245,28 +246,6 @@ export default function ListadoAsientosPage() {
             style={{ width: '220px' }}
           />
         </div>
-        <div className="form-field">
-          <label>Cuenta</label>
-          <InputText name="cuenta" value={filtro.cuenta} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Leyenda</label>
-          <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
-        </div>
-        <Button
-          label="Buscar"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={() => buscar()}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
         <Button
           label={`Eliminar seleccionados (${seleccion.length})`}
           icon="fa-solid fa-trash"
@@ -288,6 +267,36 @@ export default function ListadoAsientosPage() {
           />
         </div>
         <Button label="Agregar asiento" icon="fa-solid fa-plus" size="small" onClick={openNew} disabled={!ejercicio} />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Cuenta</label>
+            <InputText name="cuenta" value={filtro.cuenta} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Leyenda</label>
+            <InputText name="leyenda" value={filtro.leyenda} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <DataTable

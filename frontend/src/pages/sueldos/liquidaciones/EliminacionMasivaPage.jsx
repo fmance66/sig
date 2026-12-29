@@ -39,15 +39,22 @@ export default function EliminacionMasivaPage() {
     setFiltro(prev => ({ ...prev, [name]: value }));
   }
 
+  function handlePeriodoChange(e) {
+    const nuevo = { ...filtro, periodo: e.value || '' };
+    setFiltro(nuevo);
+    if (nuevo.periodo) buscar(nuevo);
+    else setRegistros([]);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     setRegistros([]);
   }
 
-  async function buscar() {
+  async function buscar(f = filtro) {
     setLoading(true);
     try {
-      const res = await api.getRecibos({ ...filtro, empresa: empresa?.id });
+      const res = await api.getRecibos({ ...f, empresa: empresa?.id });
       setRegistros(res.data.resultado);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la vista previa' });
@@ -123,7 +130,8 @@ export default function EliminacionMasivaPage() {
           <label>Período</label>
           <PeriodoSelect
             value={filtro.periodo}
-            onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+            onChange={handlePeriodoChange}
+            disabled={loading}
             empresa={empresa?.id}
             placeholder=""
             style={{ width: '340px' }}
@@ -136,7 +144,7 @@ export default function EliminacionMasivaPage() {
                 label="Vista previa"
                 icon="fa-solid fa-magnifying-glass"
                 size="small"
-                onClick={buscar}
+                onClick={() => buscar()}
                 loading={loading}
               />
               <Button

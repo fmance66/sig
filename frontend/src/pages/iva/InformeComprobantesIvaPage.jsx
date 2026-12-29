@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
@@ -97,7 +96,6 @@ export default function InformeComprobantesIvaPage() {
             style={{ width: '150px' }}
           />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>
 
       <DataTable

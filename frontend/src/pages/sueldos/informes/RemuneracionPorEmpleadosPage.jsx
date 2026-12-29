@@ -95,13 +95,7 @@ export default function RemuneracionPorEmpleadosPage() {
         </h2>
       </div>
 
-      <InformeFiltro
-        filtro={filtro}
-        onChange={setFiltro}
-        onBuscar={() => buscar()}
-        onLimpiar={limpiar}
-        loading={loading}
-      />
+      <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={buscar} onLimpiar={limpiar} loading={loading} />
 
       <DataTable
         value={empleados}

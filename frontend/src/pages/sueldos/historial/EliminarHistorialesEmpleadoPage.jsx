@@ -7,6 +7,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/historialEmpleado';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
+import Filtros from '../../../components/Filtros';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { useNotificar } from '../../../context/NotificacionesContext';
@@ -31,18 +32,24 @@ export default function EliminarHistorialesEmpleadoPage() {
     setFiltro(prev => ({ ...prev, [name]: value }));
   }
 
+  function handleFechaChange(e) {
+    setFechaDesde(e.value);
+    if (e.value) buscar(e.value);
+    else setRegistros([]);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     setFechaDesde(null);
     setRegistros([]);
   }
 
-  async function buscar() {
+  async function buscar(f = fechaDesde) {
     setLoading(true);
     try {
       const res = await api.getHistorialesEmpleadoList({
         ...filtro,
-        fechaDesde: toIsoDate(fechaDesde),
+        fechaDesde: toIsoDate(f),
         empresa: empresa?.id,
       });
       setRegistros(res.data.resultado);
@@ -103,37 +110,46 @@ export default function EliminarHistorialesEmpleadoPage() {
 
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Empleado</label>
-          <FiltroTexto name="empleado" value={filtro.empleado} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Campo</label>
-          <FiltroTexto name="campo" value={filtro.campo} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
           <label>Fecha Desde</label>
           <Calendar
             value={fechaDesde}
-            onChange={e => setFechaDesde(e.value)}
+            onChange={handleFechaChange}
+            disabled={loading}
             dateFormat="dd/mm/yy"
             showIcon
             showButtonBar
           />
         </div>
-        <Button
-          label="Vista previa"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={buscar}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Vista previa"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Empleado</label>
+            <FiltroTexto name="empleado" value={filtro.empleado} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Campo</label>
+            <FiltroTexto name="campo" value={filtro.campo} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

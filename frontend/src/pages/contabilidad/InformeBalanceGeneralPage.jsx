@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { TreeTable } from 'primereact/treetable';
 import { Column } from 'primereact/column';
-import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import * as api from '../../api/informesContables';
 import * as ejerciciosApi from '../../api/ejercicios';
@@ -80,7 +79,6 @@ export default function InformeBalanceGeneralPage() {
             style={{ width: '220px' }}
           />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>
 
       <TreeTable

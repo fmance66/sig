@@ -10,6 +10,7 @@ import { usePeriodosIva } from '../../api/ivaPeriodos';
 import { usePersonas } from '../../api/ivaPersonas';
 import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
 import { useEmpresa } from '../../context/EmpresaContext';
+import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
 import ComprobanteDialog from './ComprobanteDialog';
 import './iva.css';
@@ -77,6 +78,12 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
     }
   }
 
+  function handlePeriodoChange(e) {
+    const nuevo = { ...filtro, periodo: e.value };
+    setFiltro(nuevo);
+    buscar(nuevo);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     buscar(EMPTY_FILTRO);
@@ -134,54 +141,68 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
           <Dropdown
             value={filtro.periodo}
             options={periodoOptions}
-            onChange={e => setFiltro(p => ({ ...p, periodo: e.value }))}
+            onChange={handlePeriodoChange}
+            disabled={loading}
             showClear
             style={{ width: '150px' }}
           />
         </div>
-        <div className="form-field">
-          <label>Persona</label>
-          <Dropdown
-            value={filtro.persona}
-            options={personaOptions}
-            onChange={e => setFiltro(p => ({ ...p, persona: e.value }))}
-            filter
-            showClear
-            style={{ width: '220px' }}
-          />
-        </div>
-        <div className="form-field">
-          <label>Provincia</label>
-          <InputText value={filtro.provincia} onChange={e => setFiltro(p => ({ ...p, provincia: e.target.value }))} />
-        </div>
-        <div className="form-field">
-          <label>Rubro</label>
-          <InputText value={filtro.rubro} onChange={e => setFiltro(p => ({ ...p, rubro: e.target.value }))} />
-        </div>
-        <div className="form-field">
-          <label>Condición</label>
-          <Dropdown
-            value={filtro.condicionVenta}
-            options={condicionVentaOptions}
-            onChange={e => setFiltro(p => ({ ...p, condicionVenta: e.value }))}
-            showClear
-            style={{ width: '180px' }}
-          />
-        </div>
-        <Button
-          label="Buscar"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={() => buscar()}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Buscar"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={{
+            persona: filtro.persona,
+            provincia: filtro.provincia,
+            rubro: filtro.rubro,
+            condicionVenta: filtro.condicionVenta,
+          }}
+        >
+          <div className="form-field">
+            <label>Persona</label>
+            <Dropdown
+              value={filtro.persona}
+              options={personaOptions}
+              onChange={e => setFiltro(p => ({ ...p, persona: e.value }))}
+              filter
+              showClear
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="form-field">
+            <label>Provincia</label>
+            <InputText value={filtro.provincia} onChange={e => setFiltro(p => ({ ...p, provincia: e.target.value }))} />
+          </div>
+          <div className="form-field">
+            <label>Rubro</label>
+            <InputText value={filtro.rubro} onChange={e => setFiltro(p => ({ ...p, rubro: e.target.value }))} />
+          </div>
+          <div className="form-field">
+            <label>Condición</label>
+            <Dropdown
+              value={filtro.condicionVenta}
+              options={condicionVentaOptions}
+              onChange={e => setFiltro(p => ({ ...p, condicionVenta: e.value }))}
+              showClear
+              style={{ width: '100%' }}
+            />
+          </div>
+        </Filtros>
       </div>
 
       <DataTable

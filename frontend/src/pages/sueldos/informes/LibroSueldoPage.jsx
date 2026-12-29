@@ -35,10 +35,14 @@ export default function LibroSueldoPage() {
     }
   }
 
-  function limpiar() {
-    setFiltro(FILTRO_VACIO);
+  function vaciar() {
     setRecibos([]);
     setSeleccion([]);
+  }
+
+  function limpiar() {
+    setFiltro(FILTRO_VACIO);
+    vaciar();
   }
 
   function descargarPdf() {
@@ -61,8 +65,9 @@ export default function LibroSueldoPage() {
       <InformeFiltro
         filtro={filtro}
         onChange={setFiltro}
-        onBuscar={() => buscar()}
+        onBuscar={buscar}
         onLimpiar={limpiar}
+        onSinPeriodo={vaciar}
         loading={loading}
         actions={
           <Button

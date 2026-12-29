@@ -60,6 +60,12 @@ export default function RecibosPage() {
     setFiltro(prev => ({ ...prev, [name]: value }));
   }
 
+  function handlePeriodoChange(e) {
+    const nuevo = { ...filtro, periodo: e.value || '' };
+    setFiltro(nuevo);
+    load(nuevo);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     load(EMPTY_FILTRO);
@@ -148,7 +154,8 @@ export default function RecibosPage() {
         <label>Período</label>
         <PeriodoSelect
           value={filtro.periodo}
-          onChange={e => setFiltro(prev => ({ ...prev, periodo: e.value || '' }))}
+          onChange={handlePeriodoChange}
+          disabled={loading}
           empresa={empresa?.id}
           placeholder=""
           style={{ width: '340px' }}

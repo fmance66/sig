@@ -170,7 +170,6 @@ export default function AsientoTipoPage({ tipo, titulo, icono }) {
             style={{ width: '220px' }}
           />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
         <Button
           label="Agregar"
           icon="fa-solid fa-plus"

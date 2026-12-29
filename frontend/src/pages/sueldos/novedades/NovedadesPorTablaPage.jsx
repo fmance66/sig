@@ -26,20 +26,26 @@ export default function NovedadesPorTablaPage() {
     setFilas([]);
   }, [empresa?.id]);
 
-  async function buscar() {
-    if (!fecha) {
+  async function buscar(f = fecha) {
+    if (!f) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí una fecha' });
       return;
     }
     setLoading(true);
     try {
-      const res = await api.getMatriz({ fecha: toIsoDate(fecha), empleado, tipoNovedad, empresa: empresa?.id });
+      const res = await api.getMatriz({ fecha: toIsoDate(f), empleado, tipoNovedad, empresa: empresa?.id });
       setFilas(res.data.resultado);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cargar la matriz' });
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleFechaChange(e) {
+    setFecha(e.value);
+    if (e.value) buscar(e.value);
+    else setFilas([]);
   }
 
   async function guardarCambios() {
@@ -91,7 +97,7 @@ export default function NovedadesPorTablaPage() {
           <label>
             Fecha <span className="required">*</span>
           </label>
-          <Calendar value={fecha} onChange={e => setFecha(e.value)} dateFormat="dd/mm/yy" showIcon />
+          <Calendar value={fecha} onChange={handleFechaChange} disabled={loading} dateFormat="dd/mm/yy" showIcon />
         </div>
         <Filtros
           botones={
@@ -100,7 +106,7 @@ export default function NovedadesPorTablaPage() {
                 label="Buscar"
                 icon="fa-solid fa-magnifying-glass"
                 size="small"
-                onClick={buscar}
+                onClick={() => buscar()}
                 loading={loading}
               />
             </>

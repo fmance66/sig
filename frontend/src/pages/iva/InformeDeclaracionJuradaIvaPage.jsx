@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
@@ -87,7 +86,6 @@ export default function InformeDeclaracionJuradaIvaPage() {
             style={{ width: '150px' }}
           />
         </div>
-        <Button label="Buscar" icon="fa-solid fa-magnifying-glass" size="small" onClick={buscar} loading={loading} />
       </div>
 
       {!data && !loading && (

@@ -7,6 +7,7 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/novedades';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
 import { toIsoDate } from '../../../utils/dates';
+import Filtros from '../../../components/Filtros';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { useNotificar } from '../../../context/NotificacionesContext';
@@ -31,16 +32,22 @@ export default function EliminarNovedadesPage() {
     setFiltro(prev => ({ ...prev, [name]: value }));
   }
 
+  function handleFechaChange(e) {
+    setFecha(e.value);
+    if (e.value) buscar(e.value);
+    else setRegistros([]);
+  }
+
   function limpiarFiltros() {
     setFiltro(EMPTY_FILTRO);
     setFecha(null);
     setRegistros([]);
   }
 
-  async function buscar() {
+  async function buscar(f = fecha) {
     setLoading(true);
     try {
-      const res = await api.getNovedadesList({ ...filtro, fecha: toIsoDate(fecha), empresa: empresa?.id });
+      const res = await api.getNovedadesList({ ...filtro, fecha: toIsoDate(f), empresa: empresa?.id });
       setRegistros(res.data.resultado);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la vista previa' });
@@ -95,31 +102,46 @@ export default function EliminarNovedadesPage() {
 
       <div className="filtros-toolbar">
         <div className="form-field">
-          <label>Empleado</label>
-          <FiltroTexto name="empleado" value={filtro.empleado} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Tipo de Novedad</label>
-          <FiltroTexto name="tipoNovedad" value={filtro.tipoNovedad} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
           <label>Fecha</label>
-          <Calendar value={fecha} onChange={e => setFecha(e.value)} dateFormat="dd/mm/yy" showIcon showButtonBar />
+          <Calendar
+            value={fecha}
+            onChange={handleFechaChange}
+            disabled={loading}
+            dateFormat="dd/mm/yy"
+            showIcon
+            showButtonBar
+          />
         </div>
-        <Button
-          label="Vista previa"
-          icon="fa-solid fa-magnifying-glass"
-          size="small"
-          onClick={buscar}
-          loading={loading}
-        />
-        <Button
-          label="Limpiar"
-          icon="fa-solid fa-eraser"
-          size="small"
-          className="p-button-outlined"
-          onClick={limpiarFiltros}
-        />
+        <Filtros
+          botones={
+            <>
+              <Button
+                label="Vista previa"
+                icon="fa-solid fa-magnifying-glass"
+                size="small"
+                onClick={() => buscar()}
+                loading={loading}
+              />
+              <Button
+                label="Limpiar"
+                icon="fa-solid fa-eraser"
+                size="small"
+                className="p-button-outlined"
+                onClick={limpiarFiltros}
+              />
+            </>
+          }
+          valores={filtro}
+        >
+          <div className="form-field">
+            <label>Empleado</label>
+            <FiltroTexto name="empleado" value={filtro.empleado} onChange={handleFiltroChange} />
+          </div>
+          <div className="form-field">
+            <label>Tipo de Novedad</label>
+            <FiltroTexto name="tipoNovedad" value={filtro.tipoNovedad} onChange={handleFiltroChange} />
+          </div>
+        </Filtros>
       </div>
 
       <div className="candidatos-actions">

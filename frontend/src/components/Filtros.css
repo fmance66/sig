@@ -52,8 +52,3 @@
   display: flex;
   gap: 0.6rem;
 }
-
-/* Aire extra entre el campo principal y Buscar/Limpiar (se suma al gap). */
-.form-field + .p-button:has(~ .filtros-plegables) {
-  margin-left: 0.75rem;
-}
