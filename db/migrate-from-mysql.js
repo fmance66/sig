@@ -989,6 +989,32 @@ function processDump(inputFile, empresaNum, empleadoIdMap) {
 }
 
 // ---------------------------------------------------------------------------
+// Logos cargados desde la app: no están en los dumps MySQL (salvo el de
+// Thompson), así que un reset los perdía. Se toman de db/logos/<empresa>.png|jpg,
+// donde <empresa> es el mismo nombre que el *_pg.sql de su dump.
+// ---------------------------------------------------------------------------
+const LOGO_ALIAS = { minucc_luis: 'minucci_luis' };  // el dump viene con el nombre truncado
+
+function sqlLogos(logosDir, empresaNumByFile) {
+  const lineas = [];
+  for (const [dump, empresaNum] of empresaNumByFile) {
+    const empresa = canonicalId(dump);
+    const base    = LOGO_ALIAS[empresa] || empresa;
+    const archivo = ['png', 'jpg', 'jpeg']
+      .map(ext => path.join(logosDir, `${base}.${ext}`))
+      .find(f => fs.existsSync(f));
+    if (!archivo) {
+      console.error(`  AVISO: sin logo para '${empresa}' en ${logosDir}`);
+      continue;
+    }
+    const base64 = fs.readFileSync(archivo).toString('base64');
+    // IS NULL: si el dump ya trae logo, se respeta.
+    lineas.push(`UPDATE sys_empresa SET logo = decode('${base64}', 'base64') WHERE id = ${empresaNum} AND logo IS NULL;`);
+  }
+  return lineas;
+}
+
+// ---------------------------------------------------------------------------
 // Exports para scripts de migración puntuales (p.ej. migrate-contabilidad.js)
 // que reutilizan el parser de dumps MySQL sin pasar por el CLI de --all.
 // ---------------------------------------------------------------------------
@@ -1036,6 +1062,11 @@ if (process.argv[2] === '--all') {
     fs.writeFileSync(outputFile, sql, 'latin1');
     console.error(`  → ${outName}\n`);
   }
+
+  // "zzz_logos" ordena después de los *_pg.sql de cada empresa: las filas ya existen.
+  const logos = sqlLogos(path.join(__dirname, 'logos'), empresaNumByFile);
+  fs.writeFileSync(path.join(DATA_DIR, 'zzz_logos_pg.sql'), logos.join('\n') + '\n', 'utf8');
+  console.error(`  → zzz_logos_pg.sql (${logos.length} logos de empresa desde db/logos/)\n`);
 
   // Se carga después de los *_pg.sql (orden alfabético, "zzz" ordena último)
   // para que las empresas/empleados creados desde la UI sigan numerando a

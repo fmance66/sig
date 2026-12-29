@@ -896,3 +896,22 @@ novedades de asientos y comprobantes, no solo las de sueldos.
 
 Receta: antes del `docker compose down -v`, `pg_dump -Fc`; después de cargar todo, restaurarlo
 en una base aparte y comparar conteos por tabla para detectar bajas.
+
+---
+
+## 20. Logos de empresa en la regeneración (2026-12-29)
+
+Tras el reset de la sección 19 solo quedó el logo de Thompson y French, el único que viene
+en los dumps MySQL; los demás se habían cargado desde la app y se perdieron.
+
+`migrate-from-mysql.js --all` ahora genera también `zzz_logos_pg.sql` a partir de
+`db/logos/`. Se carga con el resto de los `*_pg.sql` (paso 5 de la sección 6), después de
+los archivos de empresa. Solo completa logos vacíos: si el dump trae uno, se respeta.
+
+- Nombre del archivo: igual al `*_pg.sql` de la empresa, en `.png`, `.jpg` o `.jpeg`
+  (ej. `icp_sa.png`). Excepción: `minucci_luis.png`, porque su dump se llama `minucc_luis`
+  (ver `LOGO_ALIAS`).
+- Si falta el archivo de una empresa, el script avisa y sigue.
+- Si se cambia un logo desde la app, hay que copiar la imagen nueva a `db/logos/`; si no,
+  el próximo reset vuelve a la anterior.
+- `db/logos/` no está en git: hay que respaldarla aparte.
