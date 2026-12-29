@@ -58,7 +58,7 @@ export default function AppHeader({ onBuscar }) {
                 }}
               />
               <div className="header-empresa-info">
-                <span className="header-empresa-nombre">{empresa.razon_social}</span>
+                <span className="header-empresa-nombre" title={empresa.razon_social}>{empresa.razon_social}</span>
                 {empresa.cuit && <span className="header-empresa-cuit">{empresa.cuit}</span>}
               </div>
               <button className="header-empresa-btn" onClick={openDialog} title="Cambiar empresa">

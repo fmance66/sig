@@ -79,12 +79,10 @@
 }
 
 .header-empresa-logo {
-  width: 30px;
-  height: 30px;
+  max-height: 44px;
+  max-width: 80px;
   border-radius: 6px;
-  background: #ffffff;
   object-fit: contain;
-  padding: 2px;
   flex-shrink: 0;
 }
 
@@ -98,7 +96,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   color: #ffffff;
-  max-width: 220px;
+  max-width: 300px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -265,6 +263,18 @@
 }
 
 @media (max-width: 1250px) {
+  .header-empresa-nombre {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .header-empresa-nombre {
+    max-width: 165px;
+  }
+}
+
+@media (max-width: 1400px) {
   .header-system-name {
     display: none;
   }
