@@ -1,28 +1,22 @@
-// Aplica las migraciones pendientes de postgresql/migrations/*.sql contra
-// DATABASE_URL (Neon en producción) o el Postgres local de Docker si no está
-// seteada — mismo criterio que backend/src/config/db.js.
+// Aplica las migraciones pendientes de postgresql/migrations/*.sql contra el
+// Postgres de Docker — mismas variables DB_* que backend/src/config/db.js.
 //
 // Lleva registro de lo ya aplicado en la tabla schema_migrations, así no hay
-// que comparar a mano qué migración le falta a cada base (lo que hubo que
-// hacer manualmente la primera vez que se sincronizó Neon, ver memoria
-// project_deploy_neon_sync).
+// que comparar a mano qué migración falta.
 //
 // Uso:
-//   node db/migrate.js                                    (contra el Docker local)
-//   DATABASE_URL="postgresql://...neon..." node db/migrate.js   (contra producción)
+//   node db/migrate.js
 const fs = require('fs');
 const path = require('path');
 const { Pool } = require('../backend/node_modules/pg');
 
-const pool = process.env.DATABASE_URL
-  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
-  : new Pool({
-      host:     process.env.DB_HOST     || 'localhost',
-      port:     process.env.DB_PORT     || 5432,
-      database: process.env.DB_NAME     || 'sueldos',
-      user:     process.env.DB_USER     || 'sueldos',
-      password: process.env.DB_PASSWORD || 'sueldos123',
-    });
+const pool = new Pool({
+  host:     process.env.DB_HOST     || 'localhost',
+  port:     process.env.DB_PORT     || 5432,
+  database: process.env.DB_NAME     || 'sueldos',
+  user:     process.env.DB_USER     || 'sueldos',
+  password: process.env.DB_PASSWORD || 'sueldos123',
+});
 
 const MIGRATIONS_DIR = path.join(__dirname, 'postgresql', 'migrations');
 

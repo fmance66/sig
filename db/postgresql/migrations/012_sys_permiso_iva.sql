@@ -1,8 +1,6 @@
--- El módulo 'iva' no tenía fila de permisos para el grupo admin (1) en
--- producción (Neon) porque el módulo no existía cuando se armó ese grupo —
--- causaba "error de permisos" al entrar a I.V.A. recién sincronizado. En
--- local ya estaba (agregado a mano en algún momento del desarrollo, nunca
--- quedó versionado). Ver memoria project_deploy_neon_sync.
+-- Permisos del módulo 'iva' para el grupo admin (1): sin esta fila, entrar a
+-- I.V.A. da "error de permisos". En algunas bases se había agregado a mano,
+-- por eso el ON CONFLICT DO NOTHING.
 
 BEGIN;
 

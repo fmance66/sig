@@ -17,21 +17,14 @@ function esErrorConexion(err) {
   return /Connection terminated|timeout exceeded when trying to connect/i.test(err.message || '');
 }
 
-// DATABASE_URL (Neon/Supabase) en producción; variables sueltas para el Postgres local de Docker.
-const pool = process.env.DATABASE_URL
-  ? new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
-      connectionTimeoutMillis: 10000,
-    })
-  : new Pool({
-      host:     process.env.DB_HOST     || 'localhost',
-      port:     process.env.DB_PORT     || 5432,
-      database: process.env.DB_NAME     || 'sueldos',
-      user:     process.env.DB_USER     || 'sueldos',
-      password: process.env.DB_PASSWORD || 'sueldos123',
-      connectionTimeoutMillis: 5000,
-    });
+const pool = new Pool({
+  host:     process.env.DB_HOST     || 'localhost',
+  port:     process.env.DB_PORT     || 5432,
+  database: process.env.DB_NAME     || 'sueldos',
+  user:     process.env.DB_USER     || 'sueldos',
+  password: process.env.DB_PASSWORD || 'sueldos123',
+  connectionTimeoutMillis: 5000,
+});
 
 // Los controllers atrapan el error y responden un 500 genérico, así que el
 // middleware dbNoDisponible necesita saber por otro lado que la causa fue la conexión.
