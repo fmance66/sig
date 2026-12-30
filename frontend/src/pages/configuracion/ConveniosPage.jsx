@@ -10,7 +10,7 @@ const PESTANA_CATEGORIAS = {
 export default function ConveniosPage() {
   return (
     <CatalogoPage
-      title="Convenios y Categorías"
+      title="Convenios y categorías"
       icon="fa-solid fa-file-contract"
       basePath="/convenios"
       entityLabel="convenio"
