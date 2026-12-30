@@ -66,7 +66,8 @@ const INFORMES = {
     const centros = await model.libroCentrosCosto(ejercicio, empresa);
     return {
       titulo: 'Libro de Centros de Costo',
-      columnas: [col('Fecha', 46), colCentrada('Asiento', 36), colCentrada('Cuenta', 64), col('Descripción'), colImporte('Debe', 62), colImporte('Haber', 62), colSaldo('Saldo Acum.', 62)],
+      fuente: 7,
+      columnas: [col('Fecha', 41), colCentrada('Asiento', 36), colCentrada('Cuenta', 57), col('Descripción'), colImporte('Debe', 59), colImporte('Haber', 59), colSaldo('Saldo Acum.', 59)],
       filas: centros.flatMap(c => [
         { tipo: 'grupo', texto: conDescripcion(c.centro_de_costo, c.descripcion) },
         ...c.movimientos.map(m => ({

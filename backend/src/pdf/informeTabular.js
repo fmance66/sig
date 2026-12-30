@@ -22,7 +22,7 @@ const colSaldo = (titulo, ancho) => ({ ...colImporte(titulo, ancho), saldo: true
 // Ancho exacto en Helvetica (algo mayor en negrita solo para el signo): los importes no se
 // parten en dos renglones, así que si no entran en la columna se achica la letra.
 const anchoNumero = t => [...t].reduce((acc, c) => acc + (/\d/.test(c) ? 0.556 : c === '-' ? 0.333 : 0.278), 0);
-const fuenteNumero = (texto, ancho) => Math.min(FUENTE, (ancho - 4.5) / (anchoNumero(texto) || 1));
+const fuenteNumero = (texto, ancho, fuente) => Math.min(fuente, (ancho - 4.5) / (anchoNumero(texto) || 1));
 
 const sangria = (fila, c) => (c.sangrar ? (fila.nivel || 0) * SANGRIA : 0);
 
@@ -36,37 +36,39 @@ function renderTitulos(columnas) {
     ...columnas.map(c => celda(c.titulo, c.ancho, alineacion(c))));
 }
 
-function renderFila(fila, columnas, ancho, key) {
+function renderFila(fila, columnas, ancho, fuente, key) {
   if (fila.tipo === 'grupo') {
     return h(View, {
       key, style: { flexDirection: 'row', marginTop: SEPARACION_GRUPO, paddingVertical: ALTO_GRUPO / 2, backgroundColor: '#f5f5f5', ...negrita },
     }, celda(fila.texto, ancho));
   }
   const esTotal = fila.tipo === 'total';
-  const estilo = { flexDirection: 'row', minHeight: LINEA, ...(esTotal || fila.destacada ? negrita : {}), ...(esTotal ? { color: COLOR.total } : {}) };
+  const estilo = { flexDirection: 'row', minHeight: LINEA, fontSize: fuente, ...(esTotal || fila.destacada ? negrita : {}), ...(esTotal ? { color: COLOR.total } : {}) };
   return h(View, { key, style: estilo },
     ...columnas.map((c, i) => {
       const texto = String(fila.celdas[i] ?? '');
       return celda(texto, c.ancho, {
         ...alineacion(c),
-        ...(c.derecha ? { fontSize: fuenteNumero(texto, c.ancho) } : {}),
+        ...(c.derecha ? { fontSize: fuenteNumero(texto, c.ancho, fuente) } : {}),
         ...(c.saldo && !esTotal ? { color: texto.startsWith('-') ? COLOR.negativo : COLOR.positivo } : {}),
         ...(c.sangrar ? { paddingLeft: 2 + sangria(fila, c) } : {}),
       });
     }));
 }
 
-function altoFila(fila, columnas, ancho) {
+function altoFila(fila, columnas, ancho, fuente) {
   if (fila.tipo === 'grupo') return SEPARACION_GRUPO + ALTO_GRUPO + altoTexto(fila.texto, ancho);
-  return Math.max(LINEA, ...columnas.map((c, i) => (c.derecha ? 0 : altoTexto(fila.celdas[i], c.ancho - sangria(fila, c)))));
+  // altoTexto mide con letra de 8 puntos: con una más chica se agranda el ancho en proporción.
+  const medida = c => 4 + (c.ancho - sangria(fila, c) - 4) * (FUENTE / fuente);
+  return Math.max(LINEA, ...columnas.map((c, i) => (c.derecha ? 0 : altoTexto(fila.celdas[i], medida(c)))));
 }
 
 // Las páginas se cortan acá y no con el salto automático de react-pdf, que en cada corte
 // vuelve a maquetar todas las filas que faltan: con un ejercicio completo tardaba 10 s y
 // bloqueaba el servidor. El alto se estima por exceso; si igual no alcanzara, react-pdf
 // parte esa página y no se pierde ninguna fila.
-function dividirEnPaginas(filas, columnas, ancho, disponible) {
-  const altos = filas.map(f => altoFila(f, columnas, ancho));
+function dividirEnPaginas(filas, columnas, ancho, fuente, disponible) {
+  const altos = filas.map(f => altoFila(f, columnas, ancho, fuente));
   const paginas = [[]];
   let usado = ALTO_TITULOS;
   let grupo = null;
@@ -80,7 +82,7 @@ function dividirEnPaginas(filas, columnas, ancho, disponible) {
       if (grupo && fila.tipo !== 'grupo') {
         const continuacion = { ...grupo, texto: `${grupo.texto} (continuación)` };
         paginas[paginas.length - 1].push(continuacion);
-        usado += altoFila(continuacion, columnas, ancho);
+        usado += altoFila(continuacion, columnas, ancho, fuente);
       }
     }
     if (fila.tipo === 'grupo') grupo = fila;
@@ -93,18 +95,19 @@ function dividirEnPaginas(filas, columnas, ancho, disponible) {
 // Documento tabular común a los informes de Contabilidad e I.V.A., con los títulos de columna
 // repetidos en cada página. Una columna sin `ancho` ocupa el espacio que sobra.
 // `libro`: márgenes amplios de las plantillas; si no, angostos (y `horizontal` para apaisar).
+// `fuente`: letra de las filas, para achicarla cuando hay muchas columnas.
 // `filas`: { tipo: 'grupo', texto } | { tipo?: 'total', celdas, nivel, destacada }.
-function InformeTabularDocument({ empresa, titulo, detalle, notas = [], columnas, filas, libro, horizontal }) {
+function InformeTabularDocument({ empresa, titulo, detalle, notas = [], columnas, filas, libro, horizontal, fuente = FUENTE }) {
   const hojaAngosta = horizontal ? HOJA_HORIZONTAL : HOJA_VERTICAL;
   const hoja = libro ? HOJA_LIBRO : hojaAngosta;
   const ancho = anchoUtil(hoja);
   const libre = ancho - columnas.reduce((acc, c) => acc + (c.ancho || 0), 0);
   const sinAncho = columnas.filter(c => !c.ancho).length || 1;
   const medidas = columnas.map(c => ({ ...c, ancho: c.ancho || libre / sinAncho }));
-  const paginas = dividirEnPaginas(filas, medidas, ancho, altoUtil(hoja, notas));
+  const paginas = dividirEnPaginas(filas, medidas, ancho, fuente, altoUtil(hoja, notas));
   return documentoContable({
     nombre: titulo, detalle, empresa, notas, hoja,
-    paginas: paginas.map(p => [renderTitulos(medidas), ...p.map((f, i) => renderFila(f, medidas, ancho, i))]),
+    paginas: paginas.map(p => [renderTitulos(medidas), ...p.map((f, i) => renderFila(f, medidas, ancho, fuente, i))]),
   });
 }
 

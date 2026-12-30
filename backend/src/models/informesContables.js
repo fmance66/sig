@@ -175,7 +175,7 @@ async function movimientosPorCentroCosto(ejercicio, empresa) {
        JOIN cnt_asiento a    ON a.ejercicio = m.ejercicio AND a.numero = m.numero AND a.empresa = m.empresa
        JOIN cnt_cuenta c     ON c.id = m.cuenta AND c.empresa = m.empresa
       WHERE p.empresa = $2 AND m.ejercicio = $1
-      ORDER BY p.centro_de_costo, a.fecha, a.numero`,
+      ORDER BY p.centro_de_costo, a.fecha, a.numero, m.linea`,
     [ejercicio, empresa]
   );
   return rows.map(r => {
