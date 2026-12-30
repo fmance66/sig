@@ -143,6 +143,42 @@
   color: var(--sig-peligro-texto);
 }
 
+/* Avisos (Toast): el tema Lara usa fondos semitransparentes (70% en claro, 20% en
+   oscuro) que sobre la barra superior se ven grises. Fondo sólido con los mismos
+   colores de estado que las etiquetas. `body` sube la especificidad sobre el tema. */
+body .p-toast .p-toast-message {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+body .p-toast .p-toast-message.p-toast-message-info {
+  background: var(--sig-info-fondo);
+  border-color: var(--sig-info-texto);
+  color: var(--sig-info-texto);
+}
+
+body .p-toast .p-toast-message.p-toast-message-success {
+  background: var(--sig-exito-fondo);
+  border-color: var(--sig-exito);
+  color: var(--sig-exito-texto);
+}
+
+body .p-toast .p-toast-message.p-toast-message-warn {
+  background: var(--sig-aviso-fondo);
+  border-color: var(--sig-aviso);
+  color: var(--sig-aviso-texto);
+}
+
+body .p-toast .p-toast-message.p-toast-message-error {
+  background: var(--sig-peligro-fondo);
+  border-color: var(--sig-peligro);
+  color: var(--sig-peligro-texto);
+}
+
+body .p-toast .p-toast-message .p-toast-message-icon,
+body .p-toast .p-toast-message .p-toast-icon-close {
+  color: inherit;
+}
+
 /* ── Modales ── */
 .p-dialog .p-dialog-header .p-dialog-title {
   font-size: 1.2rem;

@@ -10,7 +10,9 @@ export function NotificacionesProvider({ children }) {
   const toast = useRef(null);
   return (
     <NotificacionesContext.Provider value={toast}>
-      <Toast ref={toast} />
+      {/* Arriba al centro: a la derecha tapaba el buscador y el usuario, y en el
+          medio de la pantalla tapaba el formulario o la grilla en uso. */}
+      <Toast ref={toast} position="top-center" />
       <ConfirmDialog />
       {children}
     </NotificacionesContext.Provider>
