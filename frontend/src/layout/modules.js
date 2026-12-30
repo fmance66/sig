@@ -560,12 +560,12 @@ export const ADMIN_MODULES = [
               {
                 label: 'Generar copia de seguridad',
                 icon: 'fa-solid fa-download',
-                path: '/configuracion/empresas/backup',
+                path: '/configuracion/empresas/generar-copia',
               },
               {
                 label: 'Restaurar copia de seguridad',
                 icon: 'fa-solid fa-upload',
-                path: '/configuracion/empresas/backup',
+                path: '/configuracion/empresas/restaurar-copia',
               },
               { separator: true },
               { label: 'Copia de seguridad en la nube', icon: 'fa-solid fa-cloud-arrow-up' },

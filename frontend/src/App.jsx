@@ -104,7 +104,8 @@ const InformeItemsPorComprobantePage = lazy(() => import('./pages/iva/InformeIte
 const ListadoFormulasAsientoPage = lazy(() => import('./pages/iva/ListadoFormulasAsientoPage'));
 const EmpresasPage = lazy(() => import('./pages/configuracion/EmpresasPage'));
 const CopiarConfiguracionPage = lazy(() => import('./pages/configuracion/CopiarConfiguracionPage'));
-const CopiaSeguridadPage = lazy(() => import('./pages/configuracion/CopiaSeguridadPage'));
+const GenerarCopiaPage = lazy(() => import('./pages/configuracion/GenerarCopiaPage'));
+const RestaurarCopiaPage = lazy(() => import('./pages/configuracion/RestaurarCopiaPage'));
 const ConveniosPage = lazy(() => import('./pages/configuracion/ConveniosPage'));
 const ObrasSocialesPage = lazy(() => import('./pages/configuracion/ObrasSocialesPage'));
 const SindicatosPage = lazy(() => import('./pages/configuracion/SindicatosPage'));
@@ -281,7 +282,8 @@ export default function App() {
                     {/* configuracion */}
                     <Route path="configuracion/empresas" element={<EmpresasPage />} />
                     <Route path="configuracion/empresas/copiar-configuracion" element={<CopiarConfiguracionPage />} />
-                    <Route path="configuracion/empresas/backup" element={<CopiaSeguridadPage />} />
+                    <Route path="configuracion/empresas/generar-copia" element={<GenerarCopiaPage />} />
+                    <Route path="configuracion/empresas/restaurar-copia" element={<RestaurarCopiaPage />} />
                     <Route path="configuracion/convenios" element={<ConveniosPage />} />
                     <Route path="configuracion/obras-sociales" element={<ObrasSocialesPage />} />
                     <Route path="configuracion/sindicatos" element={<SindicatosPage />} />
