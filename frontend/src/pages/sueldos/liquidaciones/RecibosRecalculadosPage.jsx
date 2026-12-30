@@ -9,12 +9,18 @@ import { TabView, TabPanel } from 'primereact/tabview';
 import * as api from '../../../api/liquidaciones';
 import { useConceptos } from '../../../api/conceptos';
 import FiltroTexto from './FiltroTexto';
+import FiltrosEmpleado from './FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const money = v =>
   v === null || v === undefined
@@ -29,6 +35,8 @@ export default function RecibosRecalculadosPage() {
   const { empresa } = useEmpresa();
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [recibos, setRecibos] = useState([]);
+  // Lo que se buscó por última vez: la acción se aplica a lo que muestra la grilla, no a lo que se está escribiendo.
+  const [aplicado, setAplicado] = useState(EMPTY_FILTRO);
   const [loading, setLoading] = useState(false);
   const [recalculando, setRecalculando] = useState(false);
   const toast = useNotificar();
@@ -54,12 +62,15 @@ export default function RecibosRecalculadosPage() {
   async function buscar(f = filtro) {
     if (!f.periodo) {
       setRecibos([]);
+      setAplicado(EMPTY_FILTRO);
       return;
     }
     setLoading(true);
     try {
-      const res = await api.getRecibosRecalculados({ ...f, empresa: empresa?.id });
+      const buscado = { ...f, empresa: empresa?.id };
+      const res = await api.getRecibosRecalculados(buscado);
       setRecibos(res.data.resultado);
+      setAplicado(buscado);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudieron obtener los recibos' });
     } finally {
@@ -79,13 +90,13 @@ export default function RecibosRecalculadosPage() {
   }
 
   async function handleRecalcularLote() {
-    if (!filtro.periodo) {
+    if (!aplicado.periodo) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
       return;
     }
     setRecalculando(true);
     try {
-      const res = await api.recalcularRecibosLote({ ...filtro, empresa: empresa?.id });
+      const res = await api.recalcularRecibosLote(aplicado);
       toast.current.show({
         severity: 'success',
         summary: 'OK',
@@ -105,7 +116,7 @@ export default function RecibosRecalculadosPage() {
   }
 
   async function handleAplicarConcepto() {
-    if (!filtro.periodo) {
+    if (!aplicado.periodo) {
       toast.current.show({ severity: 'warn', summary: 'Atención', detail: 'Elegí un período' });
       return;
     }
@@ -115,7 +126,7 @@ export default function RecibosRecalculadosPage() {
     }
     setAplicando(true);
     try {
-      const res = await api.adicionarConceptoLote({ filtro: { ...filtro, empresa: empresa?.id }, ...conceptoForm });
+      const res = await api.adicionarConceptoLote({ filtro: aplicado, ...conceptoForm });
       toast.current.show({ severity: 'success', summary: 'OK', detail: res.data.mensaje });
       setConceptoForm({ concepto: null, unidad_manual: '', importe_manual: '' });
     } catch (err) {
@@ -172,18 +183,7 @@ export default function RecibosRecalculadosPage() {
           <label>Legajo</label>
           <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
         </div>
-        <div className="form-field">
-          <label>Convenio</label>
-          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Categoría</label>
-          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-        </div>
+        <FiltrosEmpleado filtro={filtro} onChange={handleFiltroChange} />
       </Filtros>
     </div>
   );
@@ -222,6 +222,7 @@ export default function RecibosRecalculadosPage() {
             />
           </div>
           <DataTable
+            removableSort
             value={recibos}
             loading={loading}
             size="small"
@@ -240,13 +241,23 @@ export default function RecibosRecalculadosPage() {
               filtro.periodo ? 'No hay recibos para los filtros seleccionados' : 'Elegí un período para buscar recibos'
             }
           >
-            <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
+            <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
             <Column
+              sortable
+              sortField="apellido"
               body={r => `${r.apellido ?? ''}${r.apellido && r.nombre ? ', ' : ''}${r.nombre ?? ''}`}
               header="Apellido y Nombre"
             />
-            <Column field="periodo" header="Período" style={{ width: '110px' }} />
             <Column
+              sortable
+              sortFunction={ordenarPeriodos}
+              field="periodo"
+              header="Período"
+              style={{ width: '110px' }}
+            />
+            <Column
+              sortable
+              sortField="fecha_recibo"
               body={r =>
                 r.fecha_recibo
                   ? new Date(r.fecha_recibo).toLocaleDateString('es-AR', {
@@ -259,8 +270,22 @@ export default function RecibosRecalculadosPage() {
               header="Fecha"
               style={{ width: '100px' }}
             />
-            <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
-            <Column body={r => money(r.sueldo_bruto)} header="Sueldo Bruto" style={{ width: '120px' }} />
+            <Column
+              sortable
+              sortField="sueldo_neto"
+              sortFunction={ordenarNumeros}
+              body={r => money(r.sueldo_neto)}
+              header="Sueldo Neto"
+              style={{ width: '120px' }}
+            />
+            <Column
+              sortable
+              sortField="sueldo_bruto"
+              sortFunction={ordenarNumeros}
+              body={r => money(r.sueldo_bruto)}
+              header="Sueldo Bruto"
+              style={{ width: '120px' }}
+            />
             <Column body={accionesTemplate} header="" style={{ width: '60px', textAlign: 'center' }} />
           </DataTable>
         </TabPanel>

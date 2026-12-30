@@ -7,12 +7,18 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
 import { useInvalidarLiquidaciones } from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
+import FiltrosEmpleado from './FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const money = v =>
   v === null || v === undefined
@@ -26,6 +32,8 @@ export default function EliminacionMasivaPage() {
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [modo, setModo] = useState('recibos'); // 'recibos' | 'liquidacion'
   const [registros, setRegistros] = useState([]);
+  // Lo que se buscó por última vez: la acción se aplica a lo que muestra la grilla, no a lo que se está escribiendo.
+  const [aplicado, setAplicado] = useState(EMPTY_FILTRO);
   const [loading, setLoading] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const toast = useNotificar();
@@ -54,8 +62,10 @@ export default function EliminacionMasivaPage() {
   async function buscar(f = filtro) {
     setLoading(true);
     try {
-      const res = await api.getRecibos({ ...f, empresa: empresa?.id });
+      const buscado = { ...f, empresa: empresa?.id };
+      const res = await api.getRecibos(buscado);
       setRegistros(res.data.resultado);
+      setAplicado(buscado);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener la vista previa' });
     } finally {
@@ -74,10 +84,10 @@ export default function EliminacionMasivaPage() {
     }
     const mensaje =
       modo === 'liquidacion'
-        ? `Se eliminarán todos los recibos de esta empresa en el período "${filtro.periodo}" (el período en sí solo se borra si ninguna otra empresa le quedó recibos ahí). ¿Confirma?`
+        ? `Se eliminarán todos los recibos de esta empresa en el período "${aplicado.periodo}" (el período en sí solo se borra si ninguna otra empresa le quedó recibos ahí). ¿Confirma?`
         : `Se eliminarán ${registros.length} recibo(s) que matchean el filtro. La liquidación se mantiene. ¿Confirma?`;
 
-    if (modo === 'liquidacion' && !filtro.periodo.trim()) {
+    if (modo === 'liquidacion' && !aplicado.periodo.trim()) {
       toast.current.show({
         severity: 'warn',
         summary: 'Atención',
@@ -97,10 +107,10 @@ export default function EliminacionMasivaPage() {
         setEliminando(true);
         try {
           if (modo === 'liquidacion') {
-            await api.deleteLiquidacion(filtro.periodo, empresa?.id);
-            invalidarLiquidaciones(empresa?.id);
+            await api.deleteLiquidacion(aplicado.periodo, aplicado.empresa);
+            invalidarLiquidaciones(aplicado.empresa);
           } else {
-            await api.deleteRecibosMasivo({ ...filtro, empresa: empresa?.id });
+            await api.deleteRecibosMasivo(aplicado);
           }
           toast.current.show({ severity: 'success', summary: 'OK', detail: 'Eliminación realizada' });
           setRegistros([]);
@@ -167,18 +177,7 @@ export default function EliminacionMasivaPage() {
             <label>Legajo</label>
             <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
           </div>
-          <div className="form-field">
-            <label>Convenio</label>
-            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Categoría</label>
-            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Grupo</label>
-            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-          </div>
+          <FiltrosEmpleado filtro={filtro} onChange={handleFiltroChange} />
         </Filtros>
       </div>
 
@@ -218,6 +217,7 @@ export default function EliminacionMasivaPage() {
       </div>
 
       <DataTable
+        removableSort
         value={registros}
         loading={loading}
         size="small"
@@ -234,10 +234,17 @@ export default function EliminacionMasivaPage() {
         }
         emptyMessage="Usá 'Vista previa' para ver qué se va a eliminar"
       >
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" />
-        <Column field="periodo" header="Período" style={{ width: '110px' }} />
-        <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+        <Column sortable sortFunction={ordenarPeriodos} field="periodo" header="Período" style={{ width: '110px' }} />
+        <Column
+          sortable
+          sortField="sueldo_neto"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
       </DataTable>
     </div>
   );
