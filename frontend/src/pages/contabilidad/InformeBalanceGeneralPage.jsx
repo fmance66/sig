@@ -6,6 +6,7 @@ import * as api from '../../api/informesContables';
 import * as ejerciciosApi from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
@@ -79,6 +80,10 @@ export default function InformeBalanceGeneralPage() {
             style={{ width: '374px' }}
           />
         </div>
+        <BotonDescargarPdf
+          url={api.getInformePdfUrl('balance-general', { empresa: empresa?.id, ejercicio })}
+          disabled={loading || !arbol.length}
+        />
       </div>
 
       <TreeTable

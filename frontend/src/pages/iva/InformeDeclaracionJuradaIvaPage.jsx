@@ -4,6 +4,7 @@ import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
@@ -61,12 +62,6 @@ export default function InformeDeclaracionJuradaIvaPage() {
 
   const periodoOptions = periodos.map(p => ({ label: p.periodo, value: p.periodo }));
 
-  // Nombres de campo defensivos: el backend los describe como "descriptivos"
-  // sin fijar el nombre exacto (ver contrato) — se prueban alias razonables.
-  const debito = data?.total_debito_fiscal ?? data?.debito_fiscal ?? data?.debitoFiscal ?? 0;
-  const credito = data?.total_credito_fiscal ?? data?.credito_fiscal ?? data?.creditoFiscal ?? 0;
-  const saldo = data?.saldo_tecnico ?? data?.saldoTecnico ?? debito - credito;
-
   return (
     <div className="page-iva">
       <div className="page-header-row">
@@ -86,6 +81,10 @@ export default function InformeDeclaracionJuradaIvaPage() {
             style={{ width: '150px' }}
           />
         </div>
+        <BotonDescargarPdf
+          url={api.getInformePdfUrl('ddjj', { empresa: empresa?.id, periodo })}
+          disabled={loading || !data}
+        />
       </div>
 
       {!data && !loading && (
@@ -98,15 +97,15 @@ export default function InformeDeclaracionJuradaIvaPage() {
         <div className="ddjj-grid">
           <div className="ddjj-card">
             <div className="ddjj-card-label">Débito Fiscal (Ventas)</div>
-            <div className="ddjj-card-value">{money(debito)}</div>
+            <div className="ddjj-card-value">{money(data.totalDebitoFiscal)}</div>
           </div>
           <div className="ddjj-card">
             <div className="ddjj-card-label">Crédito Fiscal (Compras)</div>
-            <div className="ddjj-card-value">{money(credito)}</div>
+            <div className="ddjj-card-value">{money(data.totalCreditoFiscal)}</div>
           </div>
           <div className="ddjj-card ddjj-card--saldo">
             <div className="ddjj-card-label">Saldo Técnico</div>
-            <div className="ddjj-card-value">{money(saldo)}</div>
+            <div className="ddjj-card-value">{money(data.saldoTecnico)}</div>
           </div>
         </div>
       )}

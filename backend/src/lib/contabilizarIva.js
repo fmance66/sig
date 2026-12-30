@@ -5,7 +5,8 @@
 //
 // Los 4 modelos reales (ASIENTO_COMPRA/VENTA/COBRO/PAGO) tienen unir_asientos=true
 // y combinar_cuentas=true: se genera UN asiento por (período+modelo) que agrupa
-// todos los comprobantes candidatos, sumando por cuenta. "Contabilizar" toma los
+// todos los comprobantes candidatos, sumando por cuenta (las notas de
+// crédito, con Debe y Haber invertidos). "Contabilizar" toma los
 // comprobantes sin asiento todavía; "Recalcular" borra el/los asientos ya
 // generados para el período y los rehace desde cero con todos los comprobantes.
 //
@@ -22,6 +23,8 @@ const Asiento = require('../models/asientos');
 const { evaluateAsientoFormula } = require('./formulaEngineAsiento');
 
 const GRUPO_POR_MODULO = { COMPRA: 'IVA_COMPRA', VENTA: 'IVA_VENTA' };
+
+const ladoOpuesto = lado => (lado === 'HABER' ? 'DEBE' : 'HABER');
 
 function errorHttp(mensaje, status = 400) {
   const e = new Error(mensaje);
@@ -133,8 +136,10 @@ async function generarAsientoModelo({ modeloId, empresa, grupoEsperado, periodoR
       if (!valor) continue;
       let lado = linea.saldo;
       let monto = valor;
+      // Las notas de crédito se guardan en positivo: van con Debe y Haber invertidos.
+      if (c.tipo_saldo === 'RESTA') lado = ladoOpuesto(lado);
       if (modelo.asiento_negativo === 'INVERTIR' && valor < 0) {
-        lado = lado === 'DEBE' ? 'HABER' : 'DEBE';
+        lado = ladoOpuesto(lado);
         monto = -valor;
       }
       if (!buckets.has(linea.cuenta)) buckets.set(linea.cuenta, { debe: 0, haber: 0 });
@@ -147,8 +152,10 @@ async function generarAsientoModelo({ modeloId, empresa, grupoEsperado, periodoR
   for (const [cuenta, { debe, haber }] of buckets) {
     const d = Math.round(debe * 100) / 100;
     const h = Math.round(haber * 100) / 100;
-    if (d === 0 && h === 0) continue;
-    movimientos.push({ cuenta, debe: d, haber: h });
+    // Un renglón por lado: una cuenta puede tener los dos si el período mezcla facturas y
+    // notas de crédito, y un renglón de asiento lleva Debe o Haber, no ambos.
+    if (d !== 0) movimientos.push({ cuenta, debe: d, haber: 0 });
+    if (h !== 0) movimientos.push({ cuenta, debe: 0, haber: h });
   }
   if (movimientos.length < 2) {
     throw errorHttp(`Las fórmulas del modelo "${modeloId}" no generaron movimientos para este período`);
@@ -193,7 +200,8 @@ async function contabilizarPeriodo({ periodo, empresa, modo }) {
   if (!periodoRow) throw errorHttp('Período no encontrado', 404);
 
   const { rows: comprobantes } = await pool.query(
-    `SELECT c.*, tc.modelo_asiento_cmp, tc.modelo_asiento_vta, tc.descripcion AS tipo_descripcion
+    `SELECT c.*, tc.modelo_asiento_cmp, tc.modelo_asiento_vta, tc.descripcion AS tipo_descripcion,
+            tc.saldo AS tipo_saldo
        FROM iva_comprobante c
        JOIN iva_tipo_comprobante tc ON tc.id = c.tipo AND tc.empresa = c.empresa
       WHERE c.periodo = $1 AND c.empresa = $2 AND c.anulado = false`,

@@ -203,8 +203,12 @@ async function getResumenIva(empresa) {
 
   const [comprobantes, personas] = await Promise.all([
     pool.query(
-      `SELECT modulo, count(*) AS cantidad, COALESCE(SUM(total), 0) AS total
-       FROM iva_comprobante WHERE empresa = $1 AND periodo = $2 GROUP BY modulo`,
+      // Las notas de crédito (tipo con saldo RESTA) restan, igual que en models/informesIva.js.
+      `SELECT c.modulo, count(*) AS cantidad,
+              COALESCE(SUM(CASE WHEN tc.saldo = 'RESTA' THEN -c.total ELSE c.total END), 0) AS total
+       FROM iva_comprobante c
+       LEFT JOIN iva_tipo_comprobante tc ON tc.id = c.tipo AND tc.empresa = c.empresa
+       WHERE c.empresa = $1 AND c.periodo = $2 GROUP BY c.modulo`,
       [empresa, periodoActual]
     ),
     pool.query(

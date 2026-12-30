@@ -6,6 +6,7 @@ import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
@@ -92,6 +93,10 @@ export default function InformeLibroIvaPage() {
             style={{ width: '150px' }}
           />
         </div>
+        <BotonDescargarPdf
+          url={api.getInformePdfUrl('libro', { modulo, empresa: empresa?.id, periodo })}
+          disabled={loading || !filas.length}
+        />
       </div>
 
       <DataTable
@@ -108,7 +113,7 @@ export default function InformeLibroIvaPage() {
         <Column field="tipo" header="Tipo" style={{ width: '110px' }} />
         <Column field="comprobante" header="Comprobante" style={{ width: '130px' }} />
         <Column field="razon_social" header="Razón Social" />
-        <Column field="cuit" header="CUIT" style={{ width: '130px' }} />
+        <Column field="numero_documento" header="CUIT" style={{ width: '130px' }} />
         <Column body={r => money(r.neto)} header="Neto" style={{ width: '110px' }} />
         <Column body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')} header="Alícuota" style={{ width: '90px' }} />
         <Column body={r => money(r.iva)} header="IVA" style={{ width: '110px' }} />

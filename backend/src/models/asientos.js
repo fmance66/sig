@@ -71,6 +71,23 @@ async function getMovimientos(ejercicio, numero, empresa) {
   return rows;
 }
 
+// Asientos con sus renglones ya anidados (Libro Diario en PDF). Con filtro de cuenta o
+// leyenda trae los asientos que coinciden, pero siempre completos.
+async function listConMovimientos(ejercicio, empresa, filtros) {
+  const asientos = await list(ejercicio, empresa, filtros);
+  const { rows } = await pool.query(
+    `SELECT m.numero, m.linea, m.cuenta, m.debe, m.haber, m.leyenda, c.descripcion AS cuenta_descripcion
+       FROM cnt_movimiento m
+       JOIN cnt_cuenta c ON c.id = m.cuenta AND c.empresa = m.empresa
+      WHERE m.ejercicio = $1 AND m.empresa = $2 AND m.numero = ANY($3::int[])
+      ORDER BY m.numero, m.linea`,
+    [ejercicio, empresa, asientos.map(a => a.numero)]
+  );
+  const porAsiento = new Map(asientos.map(a => [a.numero, []]));
+  for (const r of rows) porAsiento.get(r.numero).push(r);
+  return asientos.map(a => ({ ...a, movimientos: porAsiento.get(a.numero) }));
+}
+
 function validarBalance(movimientos) {
   if (!Array.isArray(movimientos) || movimientos.length < 2) {
     return 'El asiento debe tener al menos 2 líneas';
@@ -259,4 +276,4 @@ async function renumerar({ ejercicio, empresa, numeroInicial, incremento, orden 
   return list(ejercicio, empresa, {});
 }
 
-module.exports = { list, listDesbalanceados, getMovimientos, create, update, remove, union, renumerar };
+module.exports = { list, listConMovimientos, listDesbalanceados, getMovimientos, create, update, remove, union, renumerar };

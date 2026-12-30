@@ -6,6 +6,7 @@ import { InputText } from 'primereact/inputtext';
 import { Dropdown } from 'primereact/dropdown';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../api/asientos';
+import { getInformePdfUrl } from '../../api/informesContables';
 import { useEjercicioSeleccionado } from '../../api/ejercicios';
 import { useCuentas } from '../../api/cuentas';
 import * as modelosApi from '../../api/asientoModelo';
@@ -13,6 +14,7 @@ import { useModelosAsiento } from '../../api/asientoModelo';
 import { useEmpresa } from '../../context/EmpresaContext';
 import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
@@ -30,6 +32,8 @@ export default function ListadoAsientosPage() {
   const { empresa } = useEmpresa();
   const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  // El de la última búsqueda: el PDF sale con lo que muestra la grilla, no con lo que se está escribiendo.
+  const [filtroAplicado, setFiltroAplicado] = useState(EMPTY_FILTRO);
   const [asientos, setAsientos] = useState([]);
   const { data: cuentas = SIN_CUENTAS } = useCuentas(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);
@@ -63,6 +67,7 @@ export default function ListadoAsientosPage() {
     try {
       const res = await api.getAsientos({ empresa: empresa.id, ejercicio, cuenta: f.cuenta, leyenda: f.leyenda });
       setAsientos(res.data.resultado);
+      setFiltroAplicado(f);
       setExpandedRows(null);
       setMovimientosPorAsiento({});
     } catch {
@@ -245,7 +250,7 @@ export default function ListadoAsientosPage() {
             value={ejercicio}
             options={ejercicioOptions}
             onChange={e => setEjercicio(e.value)}
-            style={{ width: '374px' }}
+            style={{ width: '270px' }}
           />
         </div>
         <Button
@@ -256,6 +261,10 @@ export default function ListadoAsientosPage() {
           onClick={handleDeleteSeleccionados}
           loading={eliminando}
           disabled={!seleccion.length}
+        />
+        <BotonDescargarPdf
+          url={getInformePdfUrl('libro-diario', { empresa: empresa?.id, ejercicio, ...filtroAplicado })}
+          disabled={loading || !asientos.length}
         />
         <div className="form-field ml-auto">
           <Dropdown

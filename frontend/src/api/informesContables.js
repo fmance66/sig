@@ -1,4 +1,7 @@
-import client from './client';
+import client, { urlArchivo } from './client';
+
+// informe: mismo nombre que la ruta del backend ('mayor-cuentas', 'libro-diario', ...).
+export const getInformePdfUrl = (informe, params) => urlArchivo(`/contabilidad/informes/${informe}/pdf`, params);
 
 export const getMayorCuentas = ({ empresa, ejercicio, cuenta, leyenda }) =>
   client.get('/contabilidad/informes/mayor-cuentas', { params: { empresa, ejercicio, cuenta, leyenda } });

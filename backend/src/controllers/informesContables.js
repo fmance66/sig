@@ -1,4 +1,5 @@
 const model = require('../models/informesContables');
+const { streamInformePdf } = require('../services/pdfInformesContables');
 
 function validar(req, res) {
   const { empresa, ejercicio } = req.query;
@@ -21,7 +22,25 @@ function handler(fn, mensajeError) {
   };
 }
 
+function pdf(informe) {
+  return async (req, res) => {
+    try {
+      if (!validar(req, res)) return;
+      const { empresa, ejercicio } = req.query;
+      const stream = await streamInformePdf(informe, ejercicio, empresa, req.query);
+      if (!stream) return res.status(404).json({ estado: 'error', mensaje: 'No hay datos para los filtros seleccionados' });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${informe}.pdf"`);
+      stream.pipe(res);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ estado: 'error', mensaje: 'Error al generar el PDF' });
+    }
+  };
+}
+
 module.exports = {
+  pdf,
   mayorCuentas: handler(
     (req, ejercicio, empresa) => model.mayorCuentas(ejercicio, empresa, { cuenta: req.query.cuenta, leyenda: req.query.leyenda }),
     'Error al obtener el Mayor de Cuentas'

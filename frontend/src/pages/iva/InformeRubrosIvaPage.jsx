@@ -6,6 +6,7 @@ import * as api from '../../api/ivaInformes';
 import * as periodosApi from '../../api/ivaPeriodos';
 import { useEmpresa } from '../../context/EmpresaContext';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
@@ -92,6 +93,10 @@ export default function InformeRubrosIvaPage() {
             style={{ width: '150px' }}
           />
         </div>
+        <BotonDescargarPdf
+          url={api.getInformePdfUrl('rubros', { modulo, empresa: empresa?.id, periodo })}
+          disabled={loading || !filas.length}
+        />
       </div>
 
       <DataTable

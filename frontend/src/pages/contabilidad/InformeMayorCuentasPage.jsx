@@ -9,6 +9,7 @@ import * as ejerciciosApi from '../../api/ejercicios';
 import { useEmpresa } from '../../context/EmpresaContext';
 import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
+import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
@@ -23,6 +24,8 @@ export default function InformeMayorCuentasPage() {
   const [ejercicios, setEjercicios] = useState([]);
   const [ejercicio, setEjercicio] = useState(null);
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  // El de la última búsqueda: el PDF sale con lo que muestra la grilla, no con lo que se está escribiendo.
+  const [filtroAplicado, setFiltroAplicado] = useState(EMPTY_FILTRO);
   const [cuentas, setCuentas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
@@ -60,6 +63,7 @@ export default function InformeMayorCuentasPage() {
     try {
       const res = await api.getMayorCuentas({ empresa: empresa.id, ejercicio, cuenta: f.cuenta, leyenda: f.leyenda });
       setCuentas(res.data.resultado);
+      setFiltroAplicado(f);
       setExpandedRows(null);
     } catch {
       toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo obtener el Mayor de Cuentas' });
@@ -111,6 +115,10 @@ export default function InformeMayorCuentasPage() {
             style={{ width: '374px' }}
           />
         </div>
+        <BotonDescargarPdf
+          url={api.getInformePdfUrl('mayor-cuentas', { empresa: empresa?.id, ejercicio, ...filtroAplicado })}
+          disabled={loading || !cuentas.length}
+        />
         <Filtros
           botones={
             <>

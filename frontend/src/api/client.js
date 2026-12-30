@@ -60,4 +60,10 @@ client.interceptors.response.use(
   },
 );
 
+// Dirección completa para abrir un archivo (PDF) en otra pestaña; omite los parámetros vacíos.
+export function urlArchivo(ruta, params) {
+  const conValor = Object.fromEntries(Object.entries(params).filter(([, v]) => v));
+  return `${client.defaults.baseURL}${ruta}?${new URLSearchParams(conValor).toString()}`;
+}
+
 export default client;

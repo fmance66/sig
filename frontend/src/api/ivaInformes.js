@@ -1,4 +1,7 @@
-import client from './client';
+import client, { urlArchivo } from './client';
+
+// informe: mismo nombre que la ruta del backend ('libro', 'resumen', 'ddjj', ...).
+export const getInformePdfUrl = (informe, params) => urlArchivo(`/iva/informes/${informe}/pdf`, params);
 
 export const getLibroIva = params => client.get('/iva/informes/libro', { params });
 export const getResumenIva = params => client.get('/iva/informes/resumen', { params });
