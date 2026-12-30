@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores } from '../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../components/form/Campos';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const LIQUIDACION_OPTIONS = [
   'MENSUAL',
@@ -40,7 +41,7 @@ function vigenciaTemplate(row) {
 
 const esquemaForm = z.looseObject({});
 
-export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
+export default function ConceptosTab({ empleadoId, empresa, grupoDeConceptos, toast }) {
   const [grupales, setGrupales] = useState([]);
   const [loadingGrupales, setLoadingGrupales] = useState(false);
   const [individuales, setIndividuales] = useState([]);
@@ -55,7 +56,7 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
 
   useEffect(() => {
     loadGrupales();
-  }, [grupoDeConceptos]);
+  }, [grupoDeConceptos, empresa]);
 
   async function loadIndividuales() {
     setLoading(true);
@@ -70,13 +71,13 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
   }
 
   async function loadGrupales() {
-    if (!grupoDeConceptos) {
+    if (!grupoDeConceptos || !empresa) {
       setGrupales([]);
       return;
     }
     setLoadingGrupales(true);
     try {
-      const res = await api.getConceptosGrupo(grupoDeConceptos);
+      const res = await api.getConceptosGrupo(grupoDeConceptos, empresa);
       setGrupales(res.data.resultado);
     } catch {
       toast.current?.show({
@@ -163,6 +164,7 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
       <div className="sub-tab">
         <div className="form-section-title">Conceptos Grupales</div>
         <DataTable
+          removableSort
           value={grupales}
           loading={loadingGrupales}
           emptyMessage={
@@ -171,12 +173,24 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
           size="small"
           stripedRows
         >
-          <Column field="concepto" header="Concepto" style={{ width: '110px' }} />
-          <Column field="concepto_desc" header="Descripción" />
-          <Column field="simbolo_unidad" header="Unidad" style={{ width: '90px' }} />
-          <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
-          <Column field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
-          <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+          <Column sortable field="concepto" header="Concepto" style={{ width: '110px' }} />
+          <Column sortable field="concepto_desc" header="Descripción" />
+          <Column sortable field="simbolo_unidad" header="Unidad" style={{ width: '90px' }} />
+          <Column
+            sortable
+            sortFunction={ordenarNumeros}
+            field="importe_manual"
+            header="Importe"
+            style={{ width: '110px' }}
+          />
+          <Column sortable field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
+          <Column
+            sortable
+            sortField="vigencia_desde"
+            body={vigenciaTemplate}
+            header="Vigencia"
+            style={{ width: '170px' }}
+          />
         </DataTable>
 
         <div className="form-section-title">Conceptos Individuales</div>
@@ -234,18 +248,37 @@ export default function ConceptosTab({ empleadoId, grupoDeConceptos, toast }) {
             </div>
 
             <DataTable
+              removableSort
               value={individuales}
               loading={loading}
               emptyMessage="No hay conceptos individuales registrados"
               size="small"
               stripedRows
             >
-              <Column field="concepto" header="Concepto" style={{ width: '110px' }} />
-              <Column field="concepto_desc" header="Descripción" />
-              <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
-              <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
-              <Column field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
-              <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+              <Column sortable field="concepto" header="Concepto" style={{ width: '110px' }} />
+              <Column sortable field="concepto_desc" header="Descripción" />
+              <Column
+                sortable
+                sortFunction={ordenarNumeros}
+                field="unidad_manual"
+                header="Unidad"
+                style={{ width: '90px' }}
+              />
+              <Column
+                sortable
+                sortFunction={ordenarNumeros}
+                field="importe_manual"
+                header="Importe"
+                style={{ width: '110px' }}
+              />
+              <Column sortable field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
+              <Column
+                sortable
+                sortField="vigencia_desde"
+                body={vigenciaTemplate}
+                header="Vigencia"
+                style={{ width: '170px' }}
+              />
               <Column
                 body={accionesTemplate}
                 header="Acciones"

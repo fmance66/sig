@@ -512,6 +512,7 @@ export default function EmpleadosPage() {
             <TabPanel header="Conceptos">
               <ConceptosTab
                 empleadoId={editMode ? empleadoId : null}
+                empresa={empresa?.id}
                 grupoDeConceptos={grupoDeConceptos}
                 toast={toast}
               />
