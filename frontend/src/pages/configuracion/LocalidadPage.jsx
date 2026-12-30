@@ -8,7 +8,7 @@ export default function LocalidadPage() {
       basePath="/localidades"
       entityLabel="localidad"
       idLabel="Localidad"
-      filterFields={['id', 'provincia']}
+      filterFields={['id', 'provincia', 'zona', 'cpa']}
       columns={[
         { field: 'id', header: 'Localidad', style: { width: '220px' } },
         { field: 'provincia', header: 'Provincia' },

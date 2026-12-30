@@ -189,6 +189,7 @@ export default function SucursalesTab({ empresaId, toast }) {
         </div>
 
         <DataTable
+          removableSort
           value={sucursales}
           loading={loading}
           emptyMessage="No hay sucursales registradas"
@@ -199,7 +200,7 @@ export default function SucursalesTab({ empresaId, toast }) {
           <Column field="nombre_fantasia" header="Nombre de Fantasía" sortable />
           <Column field="localidad" header="Localidad" sortable style={{ width: '130px' }} />
           <Column field="provincia" header="Provincia" sortable style={{ width: '120px' }} />
-          <Column field="telefono" header="Teléfono" style={{ width: '110px' }} />
+          <Column field="telefono" header="Teléfono" sortable style={{ width: '110px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

@@ -15,6 +15,7 @@ import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } fro
 import { useCatalogo, useGuardarCatalogo, useEliminarCatalogo } from '../../api/catalogo';
 import './CatalogoPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
@@ -93,7 +94,6 @@ export default function CatalogoPage({
   const [editMode, setEditMode] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const form = useForm({ resolver: zodResolver(esquemaCatalogo(fields)), defaultValues: emptyForm(fields) });
-  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
   const toast = useNotificar();
 
   function openNew() {
@@ -199,6 +199,8 @@ export default function CatalogoPage({
 
   const idField = <CampoTexto name="id" label={idLabel} required={!editMode} disabled={editMode} span={idSpan} />;
 
+  const esNumero = campo => fields.some(f => f.name === campo && f.type === 'number');
+
   const formulario = (
     <form className="form-grid" onSubmit={handleSave}>
       {idSpan ? (
@@ -268,7 +270,14 @@ export default function CatalogoPage({
         removableSort
       >
         {columns.map(col => (
-          <Column key={col.field} field={col.field} header={col.header} sortable style={col.style} />
+          <Column
+            key={col.field}
+            field={col.field}
+            header={col.header}
+            sortable
+            sortFunction={esNumero(col.field) ? ordenarNumeros : undefined}
+            style={col.style}
+          />
         ))}
         {pestana?.campoCantidad && (
           <Column

@@ -87,10 +87,23 @@ export default function SesionesPage() {
         size="small"
         stripedRows
         emptyMessage="No hay sesiones activas"
-        paginatorRight={<span className="total-registros">Total: {sesiones.length} registros</span>}
+        removableSort
+        footer={
+          sesiones.length > 0 && (
+            <div className="table-footer-right">
+              <span className="total-registros">Total: {sesiones.length} registros</span>
+            </div>
+          )
+        }
       >
-        <Column body={usuarioTemplate} header="Usuario" />
-        <Column body={row => fechaTemplate(row.expire)} header="Expira" style={{ width: '200px' }} />
+        <Column body={usuarioTemplate} header="Usuario" sortable sortField="nombre" />
+        <Column
+          body={row => fechaTemplate(row.expire)}
+          header="Expira"
+          sortable
+          sortField="expire"
+          style={{ width: '200px' }}
+        />
         <Column
           body={accionesTemplate}
           header="Acciones"

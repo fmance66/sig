@@ -194,7 +194,7 @@ export default function UsuariosPage() {
         >
           <Column field="usuario" header="Usuario" sortable style={{ width: '160px' }} />
           <Column field="nombre" header="Nombre" sortable />
-          <Column body={activoTemplate} header="Estado" style={{ width: '110px' }} />
+          <Column body={activoTemplate} header="Estado" sortable sortField="activo" style={{ width: '110px' }} />
           <Column
             body={row => fechaTemplate(row.ultimo_login)}
             header="Último acceso"

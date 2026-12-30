@@ -7,6 +7,7 @@ export default function ProyectoPage() {
       icon="fa-solid fa-diagram-project"
       basePath="/proyectos"
       entityLabel="proyecto"
+      filterFields={['id', 'descripcion', 'grupo']}
       dialogWidth="720px"
       columns={[
         { field: 'id', header: 'Código', style: { width: '110px' } },

@@ -54,7 +54,7 @@ const esquemaForm = z.looseObject({
   razon_social: requerido('La razón social es requerida'),
 });
 
-const CAMPOS_BUSQUEDA = ['cuit', 'razon_social', 'telefono'];
+const CAMPOS_BUSQUEDA = ['cuit', 'razon_social', 'nombre_comercial', 'telefono'];
 
 export default function EmpresasPage() {
   const { data: empresas = SIN_REGISTROS, isLoading: loading } = useEmpresas({
@@ -250,6 +250,8 @@ export default function EmpresasPage() {
           <Column
             body={inicioTemplate}
             header="Mostrar en Inicio"
+            sortable
+            sortField="mostrar_inicio"
             alignHeader="center"
             style={{ width: '150px', textAlign: 'center' }}
           />
