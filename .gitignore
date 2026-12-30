@@ -26,6 +26,7 @@ CLAUDE.md
 db/mysql/data/
 db/postgresql/data/
 db/logos/
+db/data/
 
 # Build output
 frontend/dist/
@@ -35,6 +36,7 @@ frontend/dist-ssr/
 # Documentación original (Word, binarios pesados, no aportan al diff de Copilot)
 frontend/docs/original/**/*.docx
 frontend/docs/original/*.docx
+doc/original/
 ~$*.docx
 backend/docs/recibos-sueldo*.pdf
 
