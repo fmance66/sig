@@ -117,30 +117,75 @@
 
 .copiar-config-actions {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 1rem;
+  justify-content: flex-start;
+  margin-top: 1.25rem;
 }
 
-.copiar-config-categorias {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.copiar-config-categorias > label {
+.copiar-config-titulo {
+  margin: 1.25rem 0 0.4rem;
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--sig-texto);
-  margin-bottom: 0.2rem;
 }
 
-.copiar-config-categorias .form-field--checkbox {
-  padding-top: 0;
+.copiar-config-categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.copiar-config-tarjeta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--sig-superficie);
+  border: 1px solid var(--sig-borde);
+  border-radius: var(--sig-radio);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.copiar-config-tarjeta:hover,
+.copiar-config-tarjeta:focus-within,
+.copiar-config-tarjeta--activa {
+  border-color: var(--sig-primario);
+}
+
+.copiar-config-tarjeta-icono {
+  width: 1.4rem;
+  padding-top: 0.1rem;
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--sig-texto-suave);
+}
+
+.copiar-config-tarjeta--activa .copiar-config-tarjeta-icono {
+  color: var(--sig-primario);
+}
+
+.copiar-config-tarjeta-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.copiar-config-tarjeta-nombre {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sig-texto);
+}
+
+.copiar-config-tarjeta-detalle {
+  font-size: 0.75rem;
+  color: var(--sig-texto-suave);
 }
 
 .copiar-config-badge {
-  margin-left: 0.5rem;
+  margin-top: 0.2rem;
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--sig-aviso-texto);

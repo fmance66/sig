@@ -11,10 +11,30 @@ import './EmpresasPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 
 const CATEGORIAS = [
-  { clave: 'conceptos', label: 'Conceptos (fórmulas, aportes y asignaciones automáticas)' },
-  { clave: 'formulariosRecibo', label: 'Diseño de Recibo' },
-  { clave: 'formulariosLibro', label: 'Diseño de Libro' },
-  { clave: 'contabilidad', label: 'Plan de Cuentas (Cuentas, Centros de Costo, Asientos Modelo)' },
+  {
+    clave: 'conceptos',
+    label: 'Conceptos',
+    detalle: 'Fórmulas, aportes y asignaciones automáticas',
+    icono: 'fa-solid fa-calculator',
+  },
+  {
+    clave: 'formulariosRecibo',
+    label: 'Diseño de Recibo',
+    detalle: 'Formato del recibo de sueldo',
+    icono: 'fa-solid fa-receipt',
+  },
+  {
+    clave: 'formulariosLibro',
+    label: 'Diseño de Libro',
+    detalle: 'Formato del libro de sueldos',
+    icono: 'fa-solid fa-book',
+  },
+  {
+    clave: 'contabilidad',
+    label: 'Plan de Cuentas',
+    detalle: 'Cuentas, centros de costo y asientos modelo',
+    icono: 'fa-solid fa-sitemap',
+  },
 ];
 const INCLUIR_TODO = { conceptos: true, formulariosRecibo: true, formulariosLibro: true, contabilidad: true };
 
@@ -111,8 +131,8 @@ export default function CopiarConfiguracionPage() {
       </div>
 
       <p className="copiar-config-intro">
-        Copia conceptos (fórmulas, aportes), diseño de recibo/libro y/o plan de cuentas de una empresa hacia otra. No
-        copia empleados, recibos, ejercicios, asientos ni ningún otro dato transaccional.
+        Copia la configuración de una empresa hacia otra. No copia empleados, recibos, ejercicios, asientos ni ningún
+        otro dato transaccional.
       </p>
 
       <div className="form-grid">
@@ -142,16 +162,24 @@ export default function CopiarConfiguracionPage() {
         </div>
       </div>
 
-      <div className="copiar-config-categorias">
-        <label>Qué copiar</label>
+      <div className="copiar-config-titulo" id="copiar-config-titulo">
+        Qué copiar
+      </div>
+      <div className="copiar-config-categorias" role="group" aria-labelledby="copiar-config-titulo">
         {CATEGORIAS.map(c => (
-          <div className="form-field form-field--checkbox" key={c.clave}>
-            <Checkbox inputId={c.clave} checked={incluir[c.clave]} onChange={() => toggleCategoria(c.clave)} />
-            <label htmlFor={c.clave}>
-              {c.label}
+          <label
+            key={c.clave}
+            htmlFor={c.clave}
+            className={`copiar-config-tarjeta${incluir[c.clave] ? ' copiar-config-tarjeta--activa' : ''}`}
+          >
+            <i className={`${c.icono} copiar-config-tarjeta-icono`} aria-hidden="true" />
+            <span className="copiar-config-tarjeta-texto">
+              <span className="copiar-config-tarjeta-nombre">{c.label}</span>
+              <span className="copiar-config-tarjeta-detalle">{c.detalle}</span>
               {tieneConfig?.[c.clave] && <span className="copiar-config-badge">ya tiene datos</span>}
-            </label>
-          </div>
+            </span>
+            <Checkbox inputId={c.clave} checked={incluir[c.clave]} onChange={() => toggleCategoria(c.clave)} />
+          </label>
         ))}
       </div>
 
