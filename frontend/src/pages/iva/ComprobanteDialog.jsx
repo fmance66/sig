@@ -50,7 +50,7 @@ const EMPTY_IDENTITY = {
   persona: null,
   tipo: null,
   letra: '',
-  punto: null,
+  punto: '',
   comprobante: '',
   fecha: null,
   periodo: null,
@@ -101,12 +101,33 @@ const EMPTY_LINEA_ITEM = {
 // el formulario.
 const SIN_DATOS = [];
 
+// El comprobante se guarda como "L PPPPP NNNNNNNN" (lo arma el backend al crearlo, ver
+// backend/src/lib/numeroComprobante.js). Acá se separa para mostrar cada parte en su campo.
+function separarNumero(comprobante) {
+  const [, letra, punto, numero] = /^([A-Z]) (\d{5}) (\d{8})$/.exec(comprobante ?? '') ?? [];
+  return numero ? { letra, punto, comprobante: numero } : { letra: '', punto: '', comprobante };
+}
+
+// Para los tipos que no tienen letras cargadas en Tipos de Comprobante.
+const LETRAS_HABITUALES = ['A', 'B', 'C', 'E', 'M'];
+
+const digitos = (max, mensaje) =>
+  requerido(mensaje).refine(
+    v => String(v ?? '').trim() === '' || new RegExp(`^\\d{1,${max}}$`).test(String(v).trim()),
+    `Solo números, hasta ${max} dígitos`,
+  );
+
 // Cabecera = identidad + datos; las líneas de impuestos e ítems se cargan aparte.
-const esquemaCabecera = etiqueta =>
+const esquemaCabecera = (etiqueta, esNuevo) =>
   z.looseObject({
     persona: requerido(`Elegí un ${etiqueta.toLowerCase()}`),
     tipo: requerido('Elegí el tipo'),
-    comprobante: requerido('Ingresá el número'),
+    // Letra, punto y número quedan fijos una vez creado: solo se validan en el alta.
+    ...(esNuevo && {
+      letra: requerido('Elegí la letra'),
+      punto: digitos(5, 'Ingresá el punto'),
+      comprobante: digitos(8, 'Ingresá el número'),
+    }),
     fecha: requerido('Ingresá la fecha'),
   });
 
@@ -117,9 +138,10 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
   const editandoExistente = !!comprobanteRef;
 
   const [activeTab, setActiveTab] = useState(0);
-  const form = useForm({ resolver: zodResolver(esquemaCabecera(etiqueta)), defaultValues: cabeceraVacia() });
-  const tipo = useWatch({ control: form.control, name: 'tipo' });
   const [creado, setCreado] = useState(null); // header completo devuelto por el backend, null hasta la primera creación
+  const form = useForm({ resolver: zodResolver(esquemaCabecera(etiqueta, !creado)), defaultValues: cabeceraVacia() });
+  const tipo = useWatch({ control: form.control, name: 'tipo' });
+  const letra = useWatch({ control: form.control, name: 'letra' });
   const [saving, setSaving] = useState(false);
   const [cargando, setCargando] = useState(false);
 
@@ -174,9 +196,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       form.reset({
         persona: b.persona,
         tipo: b.tipo,
-        letra: b.letra ?? '',
-        punto: b.punto ?? null,
-        comprobante: b.comprobante,
+        ...separarNumero(b.comprobante),
         fecha: toDate(b.fecha),
         periodo: b.periodo ?? null,
         servicio_desde: toDate(b.servicio_desde),
@@ -220,7 +240,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
     };
     completar('tipo', p.tipo, v.tipo == null);
     completar('letra', p.letra);
-    completar('punto', p.punto, v.punto == null);
+    completar('punto', p.punto);
     [
       'razon_social',
       'tipo_documento',
@@ -241,8 +261,6 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       const payload = {
         fecha: toIsoDate(v.fecha),
         periodo: v.periodo,
-        letra: v.letra || null,
-        punto: v.punto,
         servicio_desde: toIsoDate(v.servicio_desde),
         servicio_hasta: toIsoDate(v.servicio_hasta),
         numero_hasta: v.numero_hasta,
@@ -266,13 +284,22 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
         orden: v.orden,
       };
       if (creado) {
-        const res = await comprobantesApi.updateComprobante(modulo, v.tipo, v.comprobante, v.persona, empresa, payload);
+        const res = await comprobantesApi.updateComprobante(
+          modulo,
+          v.tipo,
+          creado.comprobante,
+          v.persona,
+          empresa,
+          payload,
+        );
         setCreado(prev => ({ ...prev, ...(res.data.resultado || payload) }));
         toast.current.show({ severity: 'success', summary: 'OK', detail: 'Comprobante actualizado' });
       } else {
         const res = await comprobantesApi.createComprobante({
           modulo,
           tipo: v.tipo,
+          letra: v.letra,
+          punto: v.punto,
           comprobante: v.comprobante,
           persona: v.persona,
           empresa,
@@ -280,6 +307,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
         });
         const b = res.data.resultado;
         setCreado(b);
+        Object.entries(separarNumero(b.comprobante)).forEach(([campo, valor]) => form.setValue(campo, valor));
         toast.current.show({
           severity: 'success',
           summary: 'OK',
@@ -311,7 +339,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       const res = await comprobantesApi.setImpuestosComprobante(
         modulo,
         form.getValues('tipo'),
-        form.getValues('comprobante'),
+        creado.comprobante,
         form.getValues('persona'),
         empresa,
         nuevaLista.map(l => ({
@@ -351,7 +379,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
       await comprobantesApi.setItemsComprobante(
         modulo,
         form.getValues('tipo'),
-        form.getValues('comprobante'),
+        creado.comprobante,
         form.getValues('persona'),
         empresa,
         nuevaLista.map(l => ({
@@ -387,7 +415,11 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
 
   const personaOptions = personas.map(p => ({ label: `${p.id} — ${p.razon_social}`, value: p.id }));
   const tipoOptions = tiposComprobante.map(t => ({ label: `${t.id} - ${t.descripcion ?? ''}`, value: t.id }));
-  const letraOptions = [...new Set(letrasDelTipo.map(l => l.letra))].map(l => ({ label: l, value: l }));
+  const letrasCatalogo = letrasDelTipo.map(l => l.letra?.trim()).filter(Boolean);
+  // Se suma la letra actual: la de la ficha o la de un comprobante viejo puede no estar en el catálogo.
+  const letraOptions = [
+    ...new Set([...(letrasCatalogo.length ? letrasCatalogo : LETRAS_HABITUALES), ...(letra ? [letra] : [])]),
+  ].map(l => ({ label: l, value: l }));
   const puntoOptions = puntosVenta.map(p => ({ label: `${p.punto} - ${p.nombre ?? ''}`, value: p.punto }));
   const periodoOptions = periodos.map(p => ({ label: p.periodo, value: p.periodo }));
   const condicionVentaOptions = condicionesVenta.map(c => ({ label: c.descripcion, value: c.id }));
@@ -416,7 +448,7 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
           : `Nuevo comprobante de ${modulo === 'VENTA' ? 'venta' : 'compra'}`
       }
       footer={dialogFooter}
-      style={{ width: '950px' }}
+      style={{ width: '1080px' }}
       modal
       draggable={false}
       resizable={false}
@@ -454,25 +486,31 @@ export default function ComprobanteDialog({ visible, onHide, empresa, modulo, co
               <CampoSelect
                 name="letra"
                 label="Letra"
+                required
                 span={2}
                 options={letraOptions}
                 showClear
                 placeholder={null}
                 disabled={identityLocked}
               />
-              <CampoSelect
-                name="punto"
-                label="Punto"
-                span={2}
-                options={puntoOptions}
-                filter
-                showClear
-                placeholder={null}
-                disabled={identityLocked}
-              />
-              <CampoTexto name="comprobante" label="Número" required span={2} disabled={identityLocked} />
-              <CampoFecha name="fecha" label="Fecha" required span={2} showButtonBar={false} />
-              <CampoSelect name="periodo" label="Período" span={1} options={periodoOptions} placeholder={null} />
+              {/* En compras el punto es del proveedor: se escribe. En ventas se elige, si hay puntos cargados. */}
+              {modulo === 'VENTA' && puntoOptions.length > 0 && !identityLocked ? (
+                <CampoSelect
+                  name="punto"
+                  label="Punto"
+                  required
+                  span={2}
+                  options={puntoOptions}
+                  filter
+                  showClear
+                  placeholder={null}
+                />
+              ) : (
+                <CampoTexto name="punto" label="Punto" required span={2} maxLength={5} disabled={identityLocked} />
+              )}
+              <CampoTexto name="comprobante" label="Número" required span={2} maxLength={8} disabled={identityLocked} />
+              <CampoFecha name="fecha" label="Fecha" required span={3} showButtonBar={false} />
+              <CampoSelect name="periodo" label="Período" span={2} options={periodoOptions} placeholder={null} />
             </div>
           </form>
 

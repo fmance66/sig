@@ -87,8 +87,8 @@
   font-size: 0.85rem;
 }
 
-.comprobante-id-row {
-  grid-template-columns: repeat(12, 1fr);
+.form-row-12.comprobante-id-row {
+  grid-template-columns: repeat(14, 1fr);
 }
 
 /* Resumen Neto/IVA/Total de la pestaña Importes — mismo criterio visual que

@@ -15,7 +15,13 @@ test('alta de comprobante de compra: validación y datos del proveedor', async (
   }
 
   await dialogo.getByRole('button', { name: 'Guardar' }).click();
-  for (const mensaje of ['Elegí un proveedor', 'Elegí el tipo', 'Ingresá el número']) {
+  for (const mensaje of [
+    'Elegí un proveedor',
+    'Elegí el tipo',
+    'Elegí la letra',
+    'Ingresá el punto',
+    'Ingresá el número',
+  ]) {
     await expect(dialogo.locator('.form-field-error', { hasText: mensaje })).toBeVisible();
   }
 

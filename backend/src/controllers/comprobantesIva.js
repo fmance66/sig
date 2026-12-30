@@ -1,4 +1,5 @@
 const Comprobante = require('../models/comprobantesIva');
+const { armarNumeroComprobante, esNumeroCompleto } = require('../lib/numeroComprobante');
 
 async function list(req, res) {
   try {
@@ -27,7 +28,17 @@ async function create(req, res) {
   try {
     const faltante = ['modulo', 'tipo', 'comprobante', 'persona', 'empresa'].find(c => !req.body[c]);
     if (faltante) return res.status(400).json({ estado: 'error', mensaje: `${faltante} es requerido` });
-    const data = await Comprobante.createHeader(req.body);
+    // Acepta el número ya completo o las partes (letra + punto + comprobante).
+    const comprobante = esNumeroCompleto(req.body.comprobante)
+      ? req.body.comprobante
+      : armarNumeroComprobante(req.body.letra, req.body.punto, req.body.comprobante);
+    if (!comprobante) {
+      return res.status(400).json({
+        estado: 'error',
+        mensaje: 'Número inválido: se necesita la letra, el punto (hasta 5 dígitos) y el número (hasta 8 dígitos)',
+      });
+    }
+    const data = await Comprobante.createHeader({ ...req.body, comprobante });
     res.status(201).json({ estado: 'ok', resultado: data });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json({ estado: 'error', mensaje: 'Ya existe ese comprobante para esa persona' });
