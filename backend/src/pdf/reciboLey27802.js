@@ -1,249 +1,201 @@
-// Recibo conforme al modelo del Anexo III, Decreto 407/2026 (reglamentario de la Ley
-// 27.802 de Modernización Laboral, que modificó el art. 140 LCT). A diferencia de
-// reciboInterprete.js (que replica el diseño legacy propio de cada empresa mediante
-// cajas x/y configurables), este es un layout fijo por ley — no hay nada que
-// personalizar por empresa, así que se arma directo en flexbox.
-//
-// 4 secciones (Art. 5, Decreto 407/2026): (a) datos empleador/trabajador,
-// (b) contribuciones a cargo del empleador, (c) sueldo bruto y deducciones,
-// (d) sueldo neto — más el resumen por categoría y el gráfico de torta del costo
-// laboral total que exige el Anexo III.
+// Recibo conforme al art. 140 LCT (texto Ley 27.802) y al Decreto 407/2026. A diferencia
+// de reciboInterprete.js (cajas x/y configurables por empresa), es un layout fijo.
+// Plantilla: frontend/docs/plantillas/Recibo_122026_Sarria_formato_Ley27802.pdf, con el
+// encabezado de la empresa (razón social y logo) arriba.
 const React = require('react');
-const { Document, Page, View, Text, Image, Svg, Path } = require('@react-pdf/renderer');
-const { money, fecha, logoDataUri, unidad } = require('./disenoComun');
-const { pesosEnLetras, antiguedadEnLetras } = require('./numeroALetras');
-const { calcularCostoLaboral, CATEGORIAS } = require('../services/costoLaboralLey27802');
+const { Page, View, Text, Image, Svg, Path } = require('@react-pdf/renderer');
+const { money, fecha, logoDataUri } = require('./disenoComun');
+const { enterosEnLetras, antiguedadEnLetras } = require('./numeroALetras');
+const { calcularCostoLaboral } = require('../services/costoLaboralLey27802');
+const {
+  PADDING_FILA, tabla, etiqueta, textoUnidad, domicilioEmpresa, nombreEmpleado, periodoRecibo, costoLaboralTotal,
+} = require('./tablasPlantilla');
 
 const h = React.createElement;
 
-const CATEGORIA_LABEL = {
-  sindical: 'Sindical', seguridadSocial: 'Seguridad Social', obraSocial: 'Obra Social',
-  inssjp: 'INSSJP', art: 'ART', scvo: 'SCVO',
-};
-
-const COLOR = {
-  sueldoNeto: '#4caf50', sindical: '#9c27b0', seguridadSocial: '#2196f3',
-  obraSocial: '#009688', inssjp: '#ff9800', art: '#f44336', scvo: '#795548', otros: '#9e9e9e',
-};
+const AZUL = '#1f3a5f';
+const COLOR_TORTA = { neto: '#2e7d5b', aportes: '#e0a030', contribuciones: AZUL };
 
 const s = {
-  page: { fontFamily: 'Helvetica', fontSize: 7.5, padding: 18, color: '#222' },
-  tituloEmpresa: { fontSize: 11, fontWeight: 700 },
-  filaHeader: { flexDirection: 'row', marginTop: 6 },
-  logo: { width: 80, height: 38, objectFit: 'contain' },
-  tabla: { borderTopWidth: 0.75, borderLeftWidth: 0.75, borderColor: '#000', marginTop: 5 },
-  filaTabla: { flexDirection: 'row' },
-  celda: { borderRightWidth: 0.75, borderBottomWidth: 0.75, borderColor: '#000', paddingVertical: 1.5, paddingHorizontal: 3, flexGrow: 1, flexBasis: 0 },
-  celdaLabel: { backgroundColor: '#e5e5e5', fontWeight: 700, fontSize: 6.5 },
-  barraTitulo: {
-    flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#333',
-    color: '#fff', paddingVertical: 2.5, paddingHorizontal: 4, marginTop: 5, fontSize: 8.5, fontWeight: 700,
+  page: { fontFamily: 'Helvetica', fontSize: 7.5, paddingVertical: 20, paddingHorizontal: 34, color: '#111' },
+  encabezado: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
+  tituloEmpresa: { fontSize: 17, fontWeight: 700, marginBottom: 3 },
+  logo: { width: 110, height: 52, objectFit: 'contain', objectPosition: 'right' },
+  titulo: { fontSize: 12, fontWeight: 700 },
+  // El margen negativo la acerca al título: el logo es más alto que los dos renglones.
+  subtitulo: { fontSize: 6.5, color: '#666', marginTop: -8, marginBottom: 2 },
+  barra: {
+    backgroundColor: AZUL, color: '#fff', fontSize: 9, fontWeight: 700,
+    paddingVertical: 3, paddingHorizontal: 6, marginTop: 5,
   },
-  filaConcepto: { flexDirection: 'row', borderBottomWidth: 0.5, borderColor: '#ccc', paddingVertical: 1 },
-  colConcepto: { flexGrow: 1, flexBasis: 0 },
-  colUnidad: { width: 55, textAlign: 'right' },
-  colMonto: { width: 75, textAlign: 'right' },
-  subtotal: {
-    flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 0.75,
-    borderColor: '#000', paddingTop: 2, marginTop: 1, fontWeight: 700,
-  },
+  datos: { borderWidth: 0.75, borderTopWidth: 0, borderColor: '#b4bfce', paddingVertical: 2 },
+  filaDatos: { flexDirection: 'row', paddingVertical: 1.2 },
 };
 
-function direccionEmpresa(recibo) {
-  const localidad = recibo.empresa_cpa
-    ? [recibo.empresa_localidad, `(${recibo.empresa_cpa})`].filter(Boolean).join(' ')
-    : recibo.empresa_localidad;
-  const partes = [recibo.empresa_direccion, localidad, recibo.empresa_provincia].filter(Boolean);
-  return partes.join(', ');
+function barra(texto) {
+  return h(View, { style: s.barra, minPresenceAhead: 40 }, h(Text, null, texto));
 }
 
-function celda(texto, extra) {
-  return h(View, { style: [s.celda, extra?.label ? s.celdaLabel : null] },
-    h(Text, null, texto ?? ''));
+function filaDatos(...pares) {
+  const anchos = ['43%', '30%', '27%'];
+  return h(View, { style: s.filaDatos }, ...pares.map(([titulo, valor], i) =>
+    h(View, { key: i, style: { width: anchos[i], paddingHorizontal: 6 } }, etiqueta(titulo, valor))));
 }
 
-function filaDatos(pares) {
-  // pares: [[label, valor], ...] — una fila con N columnas iguales, label arriba, valor abajo
-  return h(View, { style: s.tabla },
-    h(View, { style: s.filaTabla }, ...pares.map(([label]) => celda(label, { label: true }))),
-    h(View, { style: s.filaTabla }, ...pares.map(([, valor]) => celda(valor))));
+function sonPesos(monto) {
+  const total = Math.round(Math.abs(Number(monto) || 0) * 100);
+  const enteros = enterosEnLetras(Math.floor(total / 100)).toLowerCase();
+  const centavos = total % 100;
+  return `${enteros} con ${enterosEnLetras(centavos).toLowerCase()} centavo${centavos === 1 ? '' : 's'}.`;
 }
 
-function tablaConceptos(conceptos, { mostrarUnidad = true } = {}) {
-  return h(View, { style: { marginTop: 2 } },
-    h(View, { style: [s.filaConcepto, { borderBottomWidth: 0.75, fontWeight: 700 }] },
-      h(Text, { style: s.colConcepto }, 'Concepto'),
-      mostrarUnidad && h(Text, { style: s.colUnidad }, 'Unidad'),
-      h(Text, { style: s.colMonto }, 'Monto')),
-    ...conceptos.map((c, i) => h(View, { key: i, style: s.filaConcepto },
-      h(Text, { style: s.colConcepto }, `${c.concepto} ${c.concepto_desc || ''}`),
-      mostrarUnidad && h(Text, { style: s.colUnidad }, c.unidad_visible !== false && c.unidad != null ? `${unidad(c.unidad, c.decimales_unidad)} ${c.simbolo_unidad || ''}` : ''),
-      h(Text, { style: s.colMonto }, money(c.importe)))));
-}
-
-// Arma el path SVG de una porción de torta. angulos en radianes, 0 = 12 en punto,
-// sentido horario. r = radio, cx/cy = centro.
+// Ángulos en radianes, 0 = 12 en punto, sentido horario.
 function porcionPath(cx, cy, r, desde, hasta) {
   const x1 = cx + r * Math.sin(desde), y1 = cy - r * Math.cos(desde);
   const x2 = cx + r * Math.sin(hasta), y2 = cy - r * Math.cos(hasta);
-  const largeArc = hasta - desde > Math.PI ? 1 : 0;
-  return `M ${cx},${cy} L ${x1},${y1} A ${r},${r} 0 ${largeArc} 1 ${x2},${y2} Z`;
+  return `M ${cx},${cy} L ${x1},${y1} A ${r},${r} 0 ${hasta - desde > Math.PI ? 1 : 0} 1 ${x2},${y2} Z`;
 }
 
-function graficoTorta(porciones, total) {
-  const r = 36, cx = 44, cy = 40;
-  const validas = porciones.filter(p => p.valor > 0.005);
+function composicionCosto(recibo) {
+  const porciones = [
+    { label: 'Neto al trabajador', valor: Number(recibo.sueldo_neto) || 0, color: COLOR_TORTA.neto },
+    { label: 'Aportes del trabajador', valor: Number(recibo.descuento) || 0, color: COLOR_TORTA.aportes },
+    { label: 'Contribuciones patronales', valor: Number(recibo.contribucion) || 0, color: COLOR_TORTA.contribuciones },
+  ].filter(p => p.valor > 0);
+  const total = porciones.reduce((suma, p) => suma + p.valor, 0);
   let acumulado = 0;
-  const slices = validas.map(p => {
-    const desde = (acumulado / total) * 2 * Math.PI;
-    acumulado += p.valor;
-    const hasta = (acumulado / total) * 2 * Math.PI;
-    return { ...p, path: porcionPath(cx, cy, r, desde, hasta) };
-  });
-  return h(View, { style: { alignItems: 'center' } },
-    h(Text, { style: { fontSize: 7.5, fontWeight: 700, marginBottom: 2 } }, 'Costo total empleador'),
-    h(Svg, { width: 88, height: 80, viewBox: '0 0 88 80' },
-      ...slices.map((sl, i) => h(Path, { key: i, d: sl.path, fill: sl.color }))),
-    h(View, { style: { marginTop: 2 } },
-      ...validas.map((p, i) => h(View, { key: i, style: { flexDirection: 'row', alignItems: 'center', marginTop: 1 } },
-        h(View, { style: { width: 5, height: 5, backgroundColor: p.color, marginRight: 2 } }),
-        h(Text, { style: { fontSize: 5.5 } }, `${p.label} (${((p.valor / total) * 100).toFixed(1)}%)`)))));
-}
-
-// Empleador/Trabajador en la misma línea (en vez de una fila cada uno) para que el
-// bloque entero entre cómodo junto al gráfico sin desbordar a una página nueva.
-function filaCategoria(label, empleador, trabajador, sinTrabajador) {
-  return h(View, { style: { flexDirection: 'row', marginBottom: 1 } },
-    h(Text, { style: { width: 80, fontWeight: 700 } }, label),
-    h(Text, { style: { width: 120 } }, `Empleador: ${money(empleador)}`),
-    !sinTrabajador && h(Text, null, `Trabajador: ${money(trabajador)}`));
-}
-
-function detalleCategorias(categorias, contribucionSinCategoria, otrosDescuentos) {
-  return h(View, { style: { flexGrow: 1, marginRight: 10 } },
-    h(Text, { style: { fontWeight: 700, fontSize: 8, marginBottom: 2 } }, 'Detalle de la composición salarial'),
-    ...CATEGORIAS.map(cat => filaCategoria(
-      CATEGORIA_LABEL[cat], categorias[cat].empleador, categorias[cat].trabajador,
-      cat === 'art' || cat === 'scvo'
-    )),
-    (contribucionSinCategoria > 0 || otrosDescuentos > 0) &&
-      filaCategoria('Otros', contribucionSinCategoria, otrosDescuentos));
+  const porcentaje = v => ((v / total) * 100).toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return h(View, { style: { flexDirection: 'row', alignItems: 'center' } },
+    h(Svg, { width: 80, height: 80, viewBox: '0 0 80 80' }, ...porciones.map((p, i) => {
+      const desde = (acumulado / total) * 2 * Math.PI;
+      acumulado += p.valor;
+      // Una sola porción del 100% daría un arco de largo cero: se corta apenas antes.
+      const hasta = Math.min((acumulado / total) * 2 * Math.PI, desde + 2 * Math.PI - 0.0001);
+      return h(Path, { key: i, d: porcionPath(40, 40, 38, desde, hasta), fill: p.color, stroke: '#fff', strokeWidth: 0.75 });
+    })),
+    h(View, { style: { marginLeft: 12 } },
+      h(Text, { style: { fontWeight: 700, marginBottom: 5 } }, 'Composición del costo laboral total'),
+      ...porciones.map((p, i) => h(View, { key: i, style: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 } },
+        h(View, { style: { width: 7, height: 7, backgroundColor: p.color, marginRight: 5 } }),
+        h(Text, { style: { fontSize: 7 } }, `${p.label}: $ ${money(p.valor)} – ${porcentaje(p.valor)} %`)))));
 }
 
 // "Firma del empleado" en el original / "Firma del empleador" en el duplicado — misma
-// convención de sld_formulario_recibo_parametro (parámetros FIRMA_EMPLEADO/FIRMA_EMPLEADOR,
-// condición ORIGINAL/DUPLICADO) que usa reciboInterprete.js para los diseños por empresa.
-function bloqueFirma(copia) {
-  const label = copia === 'ORIGINAL' ? 'Firma del empleado' : 'Firma del empleador';
-  return h(View, { style: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 16 } },
-    h(Text, { style: { fontSize: 6.5, fontWeight: 700, color: '#666' } }, copia),
-    h(View, { style: { alignItems: 'center' } },
-      // Espacio en blanco reservado para la firma manuscrita, arriba de la línea —
-      // fijo e independiente del marginTop del bloque, para que siempre haya lugar
-      // aunque el párrafo de "Recibí la suma de..." ocupe más de una línea.
-      h(View, { style: { height: 28 } }),
-      h(View, { style: { width: 170, borderTopWidth: 0.75, borderColor: '#000' } }),
-      h(Text, { style: { fontSize: 6, marginTop: 2 } }, label)));
+// convención que los diseños por empresa (ver reciboInterprete.js).
+function bloqueFirma(recibo, copia) {
+  const lugarYFecha = [recibo.liq_lugar_pago, fecha(recibo.fecha_pago || recibo.liq_fecha_pago)].filter(Boolean).join(' – ');
+  return h(View, { style: { width: 180, alignItems: 'center' } },
+    h(Text, { style: { fontSize: 6.5, textAlign: 'center' } }, etiqueta('Lugar y fecha de pago', lugarYFecha)),
+    h(View, { style: { width: 160, marginTop: 38, borderTopWidth: 0.75, borderColor: '#111' } }),
+    h(Text, { style: { fontSize: 6.5, marginTop: 2 } }, copia === 'ORIGINAL' ? 'Firma del empleado' : 'Firma del empleador'),
+    h(Text, { style: { fontSize: 6.5, fontWeight: 700, color: '#666', marginTop: 3 } }, copia));
 }
 
-// Calcula una sola vez los datos del recibo (implica una consulta a costoLaboralLey27802.js)
-// para poder armar las dos copias (ORIGINAL/DUPLICADO) sin repetir esa consulta.
-async function datosRecibo(recibo, conceptos) {
-  const { categorias, contribucionSinCategoria, otrosDescuentos } = await calcularCostoLaboral(
-    recibo.periodo, recibo.empleado, recibo.numero
-  );
+function destinoDescuento(c, categoria, recibo) {
+  switch (categoria) {
+    case 'seguridadSocial': return 'ARCA – Sistema Integrado Previsional Argentino';
+    case 'inssjp': return 'PAMI';
+    case 'obraSocial': return recibo.obra_social_desc || '';
+    case 'sindical': return recibo.sindicato_desc || c.concepto_desc || '';
+    default: return '';
+  }
+}
 
-  const remunerativos = conceptos.filter(c => c.columna === 'REMUNERATIVO' || c.columna === 'NO_REMUNERATIVO');
+// Alto de fila ajustado a la cantidad de conceptos, para que el recibo entre en una hoja:
+// de los 802 pt útiles, ALTO_FIJO los ocupa lo que no es fila de tabla.
+const ALTO_FIJO = 385;
+const FILAS_FIJAS = 9; // títulos y totales de las tres tablas
+function paddingFila(cantidadConceptos) {
+  const altoFila = (802 - ALTO_FIJO) / (cantidadConceptos + FILAS_FIJAS);
+  return Math.min(PADDING_FILA, Math.max(0.5, (altoFila - 9.4) / 2));
+}
+
+function paginaRecibo({ recibo, conceptos, categoriaPorConcepto }, copia) {
+  const haberes = conceptos.filter(c => c.columna === 'REMUNERATIVO' || c.columna === 'NO_REMUNERATIVO');
   const descuentos = conceptos.filter(c => c.columna === 'DESCUENTO');
   const contribuciones = conceptos.filter(c => c.columna === 'CONTRIBUCION');
+  const padding = paddingFila(haberes.length + descuentos.length + contribuciones.length);
   const logoSrc = logoDataUri(recibo.empresa_logo);
-  const costoTotalEmpleador = Number(recibo.costo_laboral) || (Number(recibo.sueldo_bruto) + Number(recibo.contribucion));
-
-  const porcionesTorta = [
-    { label: 'Sueldo Neto', valor: Number(recibo.sueldo_neto) || 0, color: COLOR.sueldoNeto },
-    ...CATEGORIAS.map(cat => ({
-      label: CATEGORIA_LABEL[cat],
-      valor: categorias[cat].empleador + categorias[cat].trabajador,
-      color: COLOR[cat],
-    })),
-    { label: 'Otros', valor: contribucionSinCategoria + otrosDescuentos, color: COLOR.otros },
-  ];
-
-  return {
-    recibo, categorias, contribucionSinCategoria, otrosDescuentos,
-    remunerativos, descuentos, contribuciones, logoSrc, costoTotalEmpleador, porcionesTorta,
-  };
-}
-
-function paginaRecibo(datos, copia) {
-  const {
-    recibo, categorias, contribucionSinCategoria, otrosDescuentos,
-    remunerativos, descuentos, contribuciones, logoSrc, costoTotalEmpleador, porcionesTorta,
-  } = datos;
+  const costoTotal = costoLaboralTotal(recibo);
+  const antiguedad = antiguedadEnLetras(
+    recibo.fecha_antiguedad || recibo.fecha_ingreso, recibo.liq_fecha_hasta ? new Date(recibo.liq_fecha_hasta) : undefined
+  );
+  const tieneRifl = contribuciones.some(c => /\bRIFL\b/i.test(c.concepto_desc || '') && Number(c.importe));
 
   return h(Page, { size: 'A4', style: s.page },
-    h(View, { style: { flexDirection: 'row', justifyContent: 'space-between' } },
-      h(View, null,
+    h(View, { style: s.encabezado },
+      h(View, { style: { flex: 1 } },
         h(Text, { style: s.tituloEmpresa }, recibo.empresa_razon_social || ''),
-        h(Text, null, direccionEmpresa(recibo)),
-        h(Text, null, `C.U.I.T.: ${recibo.empresa_cuit || ''}`)),
+        h(Text, { style: s.titulo }, `RECIBO DE HABERES – PERÍODO ${periodoRecibo(recibo)}`)),
       logoSrc && h(Image, { src: logoSrc, style: s.logo })),
+    h(Text, { style: s.subtitulo }, 'Art. 140 LCT (texto Ley 27.802) y Decreto 407/2026'),
 
-    filaDatos([
-      ['Legajo', recibo.legajo], ['Apellido y Nombre', `${recibo.apellido || ''} ${recibo.nombre || ''}`],
-      ['C.U.I.L.', recibo.cuil], ['Sueldo Bruto', money(recibo.sueldo_bruto)],
-      ['Antigüedad', antiguedadEnLetras(recibo.fecha_ingreso) || '-'],
-    ]),
-    filaDatos([
-      ['Fecha Ingreso', fecha(recibo.fecha_ingreso)],
-      ['Categoría Laboral', recibo.categoria_desc || recibo.categoria || ''],
-      ['Convenio', recibo.convenio_desc || recibo.convenio || ''],
-      ['Período Abonado', recibo.periodo_recibo || recibo.periodo],
-      ['Fecha de Pago', fecha(recibo.fecha_pago || recibo.liq_fecha_pago)],
-    ]),
+    barra('1. DATOS IDENTIFICATORIOS'),
+    h(View, { style: s.datos },
+      filaDatos(['Empleador', recibo.empresa_razon_social], ['CUIT', recibo.empresa_cuit], ['Domicilio', domicilioEmpresa(recibo)]),
+      filaDatos(['Trabajador', nombreEmpleado(recibo)], ['CUIL', recibo.cuil], ['Legajo', recibo.legajo]),
+      filaDatos(['Convenio', recibo.convenio_desc || recibo.convenio], ['Categoría', recibo.categoria_desc || recibo.categoria], ['Tarea', recibo.tarea]),
+      filaDatos(
+        ['Fecha de ingreso / antigüedad reconocida', [fecha(recibo.fecha_ingreso), antiguedad].filter(Boolean).join(' – ')],
+        ['Período liquidado', periodoRecibo(recibo)],
+        ['Forma de pago', 'acreditación en cuenta (CBU)']
+      )),
 
-    h(View, { style: s.barraTitulo },
-      h(Text, null, 'COSTO TOTAL EMPLEADOR'), h(Text, null, money(costoTotalEmpleador))),
-    tablaConceptos(contribuciones, { mostrarUnidad: false }),
-    h(View, { style: s.subtotal },
-      h(Text, null, 'SUB TOTAL CONTRIBUCIONES EMPLEADOR'), h(Text, null, money(recibo.contribucion))),
+    barra(`2. COSTO LABORAL TOTAL: $ ${money(costoTotal)}`),
+    tabla([{}, { ancho: 95, alinear: 'right' }], [
+      { celdas: ['Concepto', 'Importe $'], destacada: true },
+      { celdas: ['Remuneración bruta (remunerativa + no remunerativa) – ver bloque 3', money(recibo.sueldo_bruto)] },
+      { celdas: ['Contribuciones patronales', money(recibo.contribucion)], destacada: true },
+      ...contribuciones.map(c => ({ celdas: [c.concepto_desc, money(c.importe)] })),
+      { celdas: ['COSTO LABORAL TOTAL', money(costoTotal)], destacada: true },
+    ], { padding }),
 
-    h(View, { style: s.barraTitulo }, h(Text, null, 'SUELDO BRUTO'), h(Text, null, money(recibo.sueldo_bruto))),
-    tablaConceptos(remunerativos),
-    h(View, { style: { marginTop: 4, fontWeight: 700, fontSize: 6.5 } }, h(Text, null, 'Deducciones del trabajador')),
-    tablaConceptos(descuentos),
+    barra(`3. REMUNERACIÓN BRUTA: $ ${money(recibo.sueldo_bruto)}`),
+    tabla([{ ancho: 36 }, {}, { ancho: 58 }, { ancho: 80, alinear: 'right' }, { ancho: 90, alinear: 'right' }], [
+      { celdas: ['Cód.', 'Concepto', 'Unidad', 'Remunerativo $', 'No remunerativo $'], destacada: true },
+      ...haberes.map(c => ({
+        celdas: [
+          c.concepto, c.concepto_desc, textoUnidad(c),
+          c.columna === 'REMUNERATIVO' ? money(c.importe) : '',
+          c.columna === 'NO_REMUNERATIVO' ? money(c.importe) : '',
+        ],
+      })),
+      { celdas: ['', 'Totales', '', money(recibo.remunerativo), money(recibo.no_remunerativo)], destacada: true },
+    ], { padding }),
 
-    h(View, { style: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 5, fontSize: 6.5 } },
-      h(Text, null, `Remunerativo: ${money(recibo.remunerativo)}`),
-      h(Text, null, `No Remunerativo: ${money(recibo.no_remunerativo)}`),
-      h(Text, null, `Descuentos: ${money(recibo.descuento)}`)),
+    barra(`4. SALARIO NETO: $ ${money(recibo.sueldo_neto)}`),
+    tabla([{ ancho: 36 }, {}, { ancho: 50 }, { ancho: 185 }, { ancho: 80, alinear: 'right' }], [
+      { celdas: ['Cód.', 'Descuento (cuña fiscal y sindical)', 'Alícuota', 'Destino', 'Importe $'], destacada: true },
+      ...descuentos.map(c => ({
+        celdas: [
+          c.concepto, c.concepto_desc, textoUnidad(c),
+          destinoDescuento(c, categoriaPorConcepto[c.concepto], recibo), money(c.importe),
+        ],
+      })),
+      { celdas: ['', 'Total descuentos', '', '', money(recibo.descuento)], destacada: true },
+      { celdas: ['', 'Remuneración bruta', '', '', money(recibo.sueldo_bruto)] },
+      { celdas: ['', 'SALARIO NETO', '', '', money(recibo.sueldo_neto)], destacada: true },
+    ], { padding }),
 
-    h(View, { style: s.barraTitulo }, h(Text, null, 'SUELDO NETO'), h(Text, null, money(recibo.sueldo_neto))),
-    h(Text, { style: { fontSize: 6.5, marginTop: 2 } },
-      `Recibí la suma de pesos ${pesosEnLetras(recibo.sueldo_neto)} en concepto de mi remuneración correspondiente al período indicado.`),
-    bloqueFirma(copia),
-
-    h(View, { wrap: false, style: { flexDirection: 'row', marginTop: 30 } },
-      detalleCategorias(categorias, contribucionSinCategoria, otrosDescuentos),
-      graficoTorta(porcionesTorta, costoTotalEmpleador)),
-
-    h(Text, { style: { fontSize: 5.5, marginTop: 5, color: '#666' } },
-      'Nota: Seguridad Social del empleador incluye SIPA, Fondo Nacional de Empleo y Asignaciones Familiares — recibo conforme al art. 140 LCT (t.o. Ley 27.802) y su Anexo III (Decreto 407/2026).'));
+    h(View, { wrap: false },
+      h(View, { style: { paddingHorizontal: 6, marginTop: 4 } },
+        etiqueta('Son pesos', sonPesos(recibo.sueldo_neto)),
+        tieneRifl && h(Text, { style: { fontSize: 6.5, color: '#666', marginTop: 2 } },
+          'Nota: la línea RIFL agrupa SIPA, INSSJP, Asignaciones Familiares y Fondo Nacional de Empleo a alícuota reducida.')),
+      h(View, { style: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 } },
+        composicionCosto(recibo),
+        bloqueFirma(recibo, copia))));
 }
 
-// bundles: [{ recibo, conceptos }]. Devuelve los <Page> ya armados (sin envolver en
-// <Document>) — pdfInformes.js los combina con los de reciboInterprete.js cuando un lote
-// mezcla empresas con distinto diseño activo. Cada recibo sale por duplicado (ORIGINAL +
-// DUPLICADO, cada uno con su propia leyenda de firma), intercalados por empleado —
-// mismo criterio que reciboInterprete.js: original y duplicado de un empleado quedan
+// bundles: [{ recibo, conceptos }]. Devuelve los <Page> sin <Document> — pdfInformes.js los
+// combina con los de otros motores. Cada recibo sale por duplicado (ORIGINAL + DUPLICADO),
 // uno al lado del otro antes de pasar al siguiente empleado.
 async function paginasRecibo(bundles) {
-  const datosList = await Promise.all(bundles.map(b => datosRecibo(b.recibo, b.conceptos)));
-  return datosList.flatMap(d => [paginaRecibo(d, 'ORIGINAL'), paginaRecibo(d, 'DUPLICADO')]);
+  const datos = await Promise.all(bundles.map(async ({ recibo, conceptos }) => {
+    const { categoriaPorConcepto } = await calcularCostoLaboral(recibo.periodo, recibo.empleado, recibo.numero);
+    return { recibo, conceptos, categoriaPorConcepto };
+  }));
+  return datos.flatMap(d => [paginaRecibo(d, 'ORIGINAL'), paginaRecibo(d, 'DUPLICADO')]);
 }
 
-async function ReciboLey27802Document(bundles) {
-  return h(Document, null, ...(await paginasRecibo(bundles)));
-}
-
-module.exports = { ReciboLey27802Document, paginasRecibo };
+module.exports = { paginasRecibo };

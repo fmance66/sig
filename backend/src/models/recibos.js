@@ -44,7 +44,9 @@ const HEADER_DISENO_COLS = `
   e.numero_documento AS empleado_numero_documento, e.lugar_trabajo AS empleado_lugar_trabajo,
   e.sueldo, e.banco, e.cuenta, e.cbu,
   cv.descripcion AS convenio_desc, cat.descripcion AS categoria_desc, os.descripcion AS obra_social_desc,
+  sin.descripcion AS sindicato_desc,
   proy.descripcion AS empleado_centro_costo,
+  l.descripcion AS liq_descripcion, l.fecha_hasta AS liq_fecha_hasta,
   l.fecha_pago AS liq_fecha_pago, l.lugar_pago AS liq_lugar_pago,
   l.fecha_deposito AS liq_fecha_deposito, l.periodo_deposito AS liq_periodo_deposito,
   l.banco_deposito AS liq_banco_deposito,
@@ -63,6 +65,7 @@ async function getHeader(periodo, empleado, numero) {
      LEFT JOIN sld_convenio cv ON cv.id = e.convenio
      LEFT JOIN sld_categoria cat ON cat.convenio = e.convenio AND cat.id = e.categoria
      LEFT JOIN sld_obra_social os ON os.id = e.obra_social
+     LEFT JOIN sld_sindicato sin ON sin.id = e.sindicato
      LEFT JOIN bas_proyecto proy ON proy.id = e.proyecto
      LEFT JOIN sys_empresa emp ON emp.id = e.empresa
      WHERE r.periodo = $1 AND r.empleado = $2 AND r.numero = $3`,

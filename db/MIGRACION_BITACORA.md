@@ -915,3 +915,41 @@ los archivos de empresa. Solo completa logos vacíos: si el dump trae uno, se re
 - Si se cambia un logo desde la app, hay que copiar la imagen nueva a `db/logos/`; si no,
   el próximo reset vuelve a la anterior.
 - `db/logos/` no está en git: hay que respaldarla aparte.
+
+---
+
+## 21. Formato fijo del Libro de Sueldos y nuevo diseño del recibo Ley 27.802 (2026-12-30)
+
+- **Recibo**: `RECIBO_LEY_27802` cambia de diseño en `backend/src/pdf/reciboLey27802.js`; no hay
+  cambios de datos. Conserva el encabezado de la empresa.
+- **Libro**: `sld_formulario_libro` suma `activo` y `modelo_fijo` (`ART_52` ->
+  `backend/src/pdf/libroArt52.js`). Sin formato fijo activo, el PDF se arma con las secciones de siempre.
+- Migración `018_libro_formato_fijo.sql`: agrega las columnas y crea `LIBRO_ART_52`, activo, en
+  todas las empresas. Igual que los recibos de modelo fijo, no tiene fuente MySQL: después de un
+  reset completo hay que volver a correrla (es repetible).
+- Plantillas de referencia: `frontend/docs/plantillas/`.
+
+---
+
+## 22. Actualización incremental con el backup `2026-12-30`, sin reset (2026-12-30)
+
+Se incorporaron solo las diferencias entre los backups `2026-12-22` (el que originó la base
+actual) y `2026-12-30`, para conservar lo hecho desde la app.
+
+**Atención: al backup `2026-12-30` le falta el dump `master`.** Los scripts toman la carpeta más
+reciente y `migrate-from-mysql.js` numera las empresas por orden alfabético de archivo: sin
+`master`, Minucci Luis pasaría de 3 a 2 y así las siguientes. No correr `--all` ni un reset
+completo con esa carpeta sin copiarle antes el `master` del `2026-12-22`.
+
+**Método**: convertir ambos backups (con el mismo `master`) y cargarlos en dos bases temporales
+con el esquema actual; comparar por clave viejo contra nuevo y aplicar a `sueldos`, en una
+transacción, solo altas y columnas modificadas, abortando si la fila también había cambiado en la
+app. Hay tablas sin PK (`sld_concepto_de_grupo`): para esas se compara por su `UNIQUE`.
+
+**Aplicado** (sin bajas ni conflictos):
+- ICP: liquidación 12/2026 con su recibo (18 conceptos), `2do SAC 2026` cerrada, concepto 350
+  nuevo, concepto 300 modificado, sueldo del empleado y asientos 2027 n.º 45 a 48.
+- Thompson y French: asientos 2026 n.º 91 y 93 a 99; importes corregidos en los n.º 5 y 36.
+- Minucci Luis, Minucci Pablo y Zurawski: sin novedades (solo la fecha de backup).
+
+Respaldo previo: `db/postgresql/data/backup/sueldos_pre_merge_20261230.dump` (`pg_restore`).

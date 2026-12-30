@@ -59,6 +59,7 @@ async function calcularCostoLaboral(periodo, empleado, numero) {
   let contribucionSinCategoria = 0;
   let totalDescuento = 0;
   let descuentoCategorizado = 0;
+  const categoriaPorConcepto = {};
 
   // Un concepto con flags de más de una categoría (dato mal cargado: los flags LSD marcan
   // bases imponibles, no qué aporte es) va a "Otros" — sumarlo entero en cada categoría
@@ -74,6 +75,7 @@ async function calcularCostoLaboral(periodo, empleado, numero) {
       const cats = categoriasDeAporte(row);
       if (cats.length === 1) {
         categorias[cats[0]].trabajador += importe;
+        categoriaPorConcepto[row.concepto] = cats[0];
         descuentoCategorizado += importe;
       }
     }
@@ -84,7 +86,7 @@ async function calcularCostoLaboral(periodo, empleado, numero) {
   // laboral total exacto (sueldo neto + aportes + contribuciones).
   const otrosDescuentos = totalDescuento - descuentoCategorizado;
 
-  return { categorias, contribucionSinCategoria, otrosDescuentos };
+  return { categorias, contribucionSinCategoria, otrosDescuentos, categoriaPorConcepto };
 }
 
 module.exports = { calcularCostoLaboral, CATEGORIAS };

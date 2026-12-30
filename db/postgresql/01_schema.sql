@@ -983,8 +983,15 @@ CREATE TABLE IF NOT EXISTS sld_formulario_libro (
     propiedad         VARCHAR(30),
     etiquetas         BOOLEAN DEFAULT FALSE,
     orden             INTEGER,
+    -- Formato fijo del libro (ART_52 -> libroArt52.js). Si la empresa no tiene ninguno activo,
+    -- el PDF se arma con las secciones de cajas x/y (modelo_fijo NULL).
+    activo            BOOLEAN NOT NULL DEFAULT FALSE,
+    modelo_fijo       VARCHAR(20) CHECK (modelo_fijo IN ('ART_52')),
     UNIQUE (empresa, nombre)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS sld_formulario_libro_activo_uk
+    ON sld_formulario_libro (empresa) WHERE activo;
 
 CREATE TABLE IF NOT EXISTS sld_formulario_libro_parametro (
     formulario  INTEGER NOT NULL REFERENCES sld_formulario_libro(id) ON DELETE CASCADE ON UPDATE CASCADE,

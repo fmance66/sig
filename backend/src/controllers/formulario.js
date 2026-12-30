@@ -59,7 +59,7 @@ function createFormularioController(model, nombreEntidad) {
 
   async function activar(req, res) {
     try {
-      const data = await model.activar(req.params.id);
+      const data = await model.activar(req.params.id, req.body?.activo !== false);
       if (!data) return res.status(404).json({ estado: 'error', mensaje: `${nombreEntidad} no encontrado/a` });
       res.json({ estado: 'ok', resultado: data });
     } catch (err) {

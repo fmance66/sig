@@ -53,6 +53,8 @@ export const formulariosLibro = {
   create: data => client.post('/informes/formularios-libro', data),
   update: (id, data) => client.put(`/informes/formularios-libro/${encodeURIComponent(id)}`, data),
   remove: id => client.delete(`/informes/formularios-libro/${encodeURIComponent(id)}`),
+  activar: (id, activo = true) =>
+    client.put(`/informes/formularios-libro/${encodeURIComponent(id)}/activar`, { activo }),
   getParametros: id => client.get(`/informes/formularios-libro/${encodeURIComponent(id)}/parametros`),
   addParametro: (id, data) => client.post(`/informes/formularios-libro/${encodeURIComponent(id)}/parametros`, data),
   updateParametro: (id, p, data) =>

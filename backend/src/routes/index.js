@@ -146,10 +146,10 @@ const { createFormularioController } = require('../controllers/formulario');
 const { createParametroModel } = require('../models/formularioParametro');
 const { createParametroController } = require('../controllers/formularioParametro');
 
-function formularioRouter(tableName, parametroTable, extraColumns = []) {
-  const controller = createFormularioController(createFormularioModel(tableName, extraColumns), 'formulario');
+function formularioRouter(tableName, parametroTable, opciones) {
+  const controller = createFormularioController(createFormularioModel(tableName, opciones), 'formulario');
   const router = createCatalogoRouter(controller);
-  if (extraColumns.includes('activo')) router.put('/:id/activar', controller.activar);
+  router.put('/:id/activar', controller.activar);
   const parametroController = createParametroController(createParametroModel(parametroTable));
   router.get('/:id/parametros', parametroController.list);
   router.post('/:id/parametros', parametroController.create);
@@ -158,8 +158,8 @@ function formularioRouter(tableName, parametroTable, extraColumns = []) {
   return router;
 }
 
-mod('/informes/formularios-recibo', 'sueldos', formularioRouter('sld_formulario_recibo', 'sld_formulario_recibo_parametro', ['activo', 'modelo_fijo']));
-mod('/informes/formularios-libro', 'sueldos', formularioRouter('sld_formulario_libro', 'sld_formulario_libro_parametro'));
+mod('/informes/formularios-recibo', 'sueldos', formularioRouter('sld_formulario_recibo', 'sld_formulario_recibo_parametro'));
+mod('/informes/formularios-libro', 'sueldos', formularioRouter('sld_formulario_libro', 'sld_formulario_libro_parametro', { activoOpcional: true }));
 
 mod('/contabilidad/cuentas', 'contabilidad', require('./cuentas'));
 

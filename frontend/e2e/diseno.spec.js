@@ -7,10 +7,13 @@ test('diseño de libro: abre un formulario y valida el parámetro', async ({ pag
   await irA(page, 'Sueldos', 'Informes', 'Diseño de Recibos y Libro', 'Diseño de Libro de Sueldos');
 
   const filas = page.locator('.p-datatable-tbody tr:not(.p-datatable-emptymessage)');
-  await expect(filas.first()).toBeVisible();
-  const nombre = (await filas.first().locator('td').first().innerText()).trim();
+  // El formato fijo no usa parámetros: se prueba con una sección del motor de cajas.
+  await expect(filas.filter({ hasText: 'LIBRO_ART_52' }).locator('.p-checkbox')).toBeVisible();
+  const nombre = 'CABECERA';
+  const fila = filas.filter({ has: page.getByRole('cell', { name: nombre, exact: true }) }).first();
+  await expect(fila.locator('.p-checkbox')).toHaveCount(0);
 
-  await filas.first().locator('.acciones-col button').first().click();
+  await fila.locator('.acciones-col button').first().click();
   const dialogo = page.getByRole('dialog');
   await expect(dialogo.locator('input[name="nombre"]')).toHaveValue(nombre);
 

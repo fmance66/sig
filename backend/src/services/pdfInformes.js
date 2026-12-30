@@ -4,7 +4,8 @@ const pool = require('../config/db');
 const recibosModel = require('../models/recibos');
 const familiaresModel = require('../models/familiares');
 const { paginasRecibo: paginasReciboInterprete } = require('../pdf/reciboInterprete');
-const { LibroInterpretadoDocument, SECCION_IDS: LIBRO_SECCION_IDS } = require('../pdf/libroInterprete');
+const { paginasLibro: paginasLibroInterprete, SECCION_IDS: LIBRO_SECCION_IDS } = require('../pdf/libroInterprete');
+const { paginasLibro: paginasLibroArt52 } = require('../pdf/libroArt52');
 const { paginasRecibo: paginasReciboLey27802 } = require('../pdf/reciboLey27802');
 const { paginasRecibo: paginasReciboIprofesional } = require('../pdf/reciboIprofesional');
 
@@ -68,7 +69,13 @@ async function streamRecibosPdf(recibos) {
   return renderToStream(h(Document, null, ...paginas));
 }
 
+// El libro se arma con el formato fijo que la empresa tenga activo; si no tiene ninguno,
+// con las secciones de cajas x/y (CABECERA, EMPLEADO...), que se combinan por nombre.
 async function cargarDisenoLibro(empresa) {
+  const { rows: fijoRows } = await pool.query(
+    'SELECT modelo_fijo FROM sld_formulario_libro WHERE empresa = $1 AND activo AND modelo_fijo IS NOT NULL', [empresa]
+  );
+  if (fijoRows.length) return { modeloFijo: fijoRows[0].modelo_fijo };
   const secciones = {};
   for (const nombre of LIBRO_SECCION_IDS) {
     const { rows: formularioRows } = await pool.query(
@@ -97,7 +104,11 @@ async function streamLibroPdf(recibos) {
     }
     bundles.push({ recibo, conceptos, familiares, diseno: disenoPorEmpresa.get(empresa) });
   }
-  return renderToStream(LibroInterpretadoDocument(bundles));
+  const paginas = [
+    ...paginasLibroInterprete(bundles.filter(b => !b.diseno.modeloFijo)),
+    ...await paginasLibroArt52(bundles.filter(b => b.diseno.modeloFijo === 'ART_52')),
+  ];
+  return renderToStream(h(Document, null, ...paginas));
 }
 
 module.exports = { streamRecibosPdf, streamLibroPdf };

@@ -42,11 +42,7 @@ const FONT_PESO_OPTIONS = [
   { label: 'Negrita', value: 'BOLD' },
 ];
 const CONDICION_SUGERENCIAS = ['TIENE_CATEGORIA', 'ORIGINAL', 'DUPLICADO'];
-const MODELO_FIJO_OPTIONS = [
-  { label: 'Motor de cajas (posiciones configurables)', value: '' },
-  { label: 'Formato Ley 27.802 (Decreto 407/2026)', value: 'LEY_27802' },
-  { label: 'Modelo iProfesional (costo total empleador)', value: 'IPROFESIONAL' },
-];
+export const MOTOR_DE_CAJAS = { label: 'Motor de cajas (posiciones configurables)', value: '' };
 
 const EMPTY_FORM = {
   nombre: '',
@@ -127,7 +123,9 @@ const CONDICION_OPTIONS = CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }
 
 const CAMPOS_BUSQUEDA = ['nombre', 'descripcion'];
 
-export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo = false }) {
+// activoOpcional (libro): solo se activan los formatos fijos y se pueden desactivar; sin
+// ninguno activo el PDF combina las secciones del listado.
+export default function DisenoFormularioPage({ api, titulo, icono, modelosFijos, activoOpcional = false }) {
   const { empresa } = useEmpresa();
   const [formularios, setFormularios] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -341,15 +339,18 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   async function handleActivar(row) {
     setActivando(row.id);
     try {
-      await api.activar(row.id);
+      const activo = !row.activo;
+      await api.activar(row.id, activo);
       toast.current.show({
         severity: 'success',
         summary: 'OK',
-        detail: `"${row.descripcion || row.nombre}" ahora es el diseño en uso`,
+        detail: activo
+          ? `"${row.descripcion || row.nombre}" ahora es el diseño en uso`
+          : 'El libro vuelve a armarse con las secciones del listado',
       });
       load();
     } catch {
-      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo activar el diseño' });
+      toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo cambiar el diseño en uso' });
     } finally {
       setActivando(null);
     }
@@ -394,9 +395,14 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
     </div>
   );
 
-  const enUsoTemplate = row => (
-    <Checkbox checked={row.activo} disabled={row.activo || activando === row.id} onChange={() => handleActivar(row)} />
-  );
+  const enUsoTemplate = row =>
+    activoOpcional && !row.modelo_fijo ? null : (
+      <Checkbox
+        checked={row.activo}
+        disabled={(row.activo && !activoOpcional) || activando === row.id}
+        onChange={() => handleActivar(row)}
+      />
+    );
 
   const accionesParamTemplate = row => (
     <div className="acciones-col">
@@ -470,14 +476,12 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
       >
         <Column field="nombre" header="Formulario" sortable style={{ width: '160px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        {soportaActivo && (
-          <Column
-            body={enUsoTemplate}
-            header="Activo"
-            alignHeader="center"
-            style={{ width: '80px', textAlign: 'center' }}
-          />
-        )}
+        <Column
+          body={enUsoTemplate}
+          header="Activo"
+          alignHeader="center"
+          style={{ width: '80px', textAlign: 'center' }}
+        />
         <Column sortable field="orientacion" header="Orientación" style={{ width: '120px' }} />
         <Column sortable field="pagina" header="Página" style={{ width: '100px' }} />
         <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '90px' }} />
@@ -520,9 +524,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
             </div>
             <CampoTexto name="propiedad" label="Propiedad" />
             <CampoTexto name="orden" label="Orden" type="number" />
-            {soportaActivo && (
-              <CampoSelect name="modelo_fijo" label="Modelo" full options={MODELO_FIJO_OPTIONS} placeholder={null} />
-            )}
+            <CampoSelect name="modelo_fijo" label="Modelo" full options={modelosFijos} placeholder={null} />
           </form>
         </FormProvider>
 

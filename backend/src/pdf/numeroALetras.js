@@ -71,4 +71,4 @@ function antiguedadEnLetras(fechaIngreso, hasta = new Date()) {
   return partes.join(' y ');
 }
 
-module.exports = { pesosEnLetras, antiguedadEnLetras };
+module.exports = { enterosEnLetras, pesosEnLetras, antiguedadEnLetras };

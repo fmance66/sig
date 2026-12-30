@@ -3831,6 +3831,23 @@
                   }
                 },
                 {
+                  "name": "PUT Activar Formulario de Libro",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      }
+                    ],
+                    "url": "{{base_url}}/informes/formularios-libro/1/activar",
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"activo\": true\n}"
+                    }
+                  }
+                },
+                {
                   "name": "GET informes/formularios-libro/:id/parametros",
                   "request": {
                     "method": "GET",

@@ -1,5 +1,5 @@
 const React = require('react');
-const { Document, Page, View } = require('@react-pdf/renderer');
+const { Page, View } = require('@react-pdf/renderer');
 const { resolverContexto } = require('./reciboInterprete');
 const {
   cm, fecha, logoDataUri, renderParametro, contextoConceptoFila, analizarGrilla,
@@ -195,10 +195,10 @@ function paginaReactPdf({ elementos, formulario }, key) {
 
 // bundles: [{ recibo, conceptos, familiares, diseno }] — cada bundle trae su propio diseno
 // (puede variar por empresa). diseno.secciones: mapa id → { formulario, parametros } con las
-// 6 secciones de la cadena (CABECERA..FIRMA) ya cargadas para esa empresa.
-function LibroInterpretadoDocument(bundles) {
-  const paginas = bundles.flatMap(b => construirPaginasEmpleado(b));
-  return h(Document, null, ...paginas.map((p, i) => paginaReactPdf(p, i)));
+// 6 secciones de la cadena (CABECERA..FIRMA) ya cargadas para esa empresa. Devuelve los
+// <Page> sin <Document> — pdfInformes.js los combina con los del formato fijo.
+function paginasLibro(bundles) {
+  return bundles.flatMap(b => construirPaginasEmpleado(b)).map((p, i) => paginaReactPdf(p, i));
 }
 
-module.exports = { LibroInterpretadoDocument, SECCION_IDS };
+module.exports = { paginasLibro, SECCION_IDS };

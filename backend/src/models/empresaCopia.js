@@ -200,7 +200,7 @@ const CAMPOS_FORMULARIO_RECIBO = [
 const CAMPOS_FORMULARIO_LIBRO = [
   'nombre', 'descripcion', 'orientacion', 'pagina', 'margen_superior', 'margen_inferior',
   'margen_izquierdo', 'margen_derecho', 'formula_archivo', 'columnas', 'filas', 'copias',
-  'propiedad', 'etiquetas', 'orden',
+  'propiedad', 'etiquetas', 'orden', 'activo', 'modelo_fijo',
 ];
 
 async function copiarConfiguracion({ origen, destino, modo, incluir = {} }) {
@@ -240,7 +240,7 @@ async function copiarConfiguracion({ origen, destino, modo, incluir = {} }) {
 
     // En modo combinar, si el destino ya tiene un formulario "activo" (el que arma el PDF
     // real), un formulario copiado también activo violaría el índice único parcial
-    // sld_formulario_recibo_activo_uk — se copia inactivo y el usuario lo activa a mano si quiere.
+    // (sld_formulario_recibo_activo_uk / sld_formulario_libro_activo_uk) — se copia inactivo y el usuario lo activa a mano si quiere.
     const forzarInactivo = modo === 'combinar';
     if (incluirFormulariosRecibo) {
       await copiarFormularios(client, origen, destino, 'sld_formulario_recibo', 'sld_formulario_recibo_parametro',
@@ -248,7 +248,7 @@ async function copiarConfiguracion({ origen, destino, modo, incluir = {} }) {
     }
     if (incluirFormulariosLibro) {
       await copiarFormularios(client, origen, destino, 'sld_formulario_libro', 'sld_formulario_libro_parametro',
-        CAMPOS_FORMULARIO_LIBRO, false);
+        CAMPOS_FORMULARIO_LIBRO, forzarInactivo);
     }
 
     await client.query('COMMIT');
