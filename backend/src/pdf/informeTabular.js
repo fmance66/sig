@@ -20,12 +20,15 @@ function areaUtil(horizontal) {
   return { ancho: ancho - MARGEN.lados * 2, alto: alto - MARGEN.arriba - MARGEN.abajo };
 }
 
+// No va en la página: con lineHeight heredado, react-pdf no dibuja el pie numerado.
+const TEXTO = { fontSize: FUENTE, lineHeight: INTERLINEA };
+
 const s = StyleSheet.create({
   pagina: {
     paddingTop: MARGEN.arriba, paddingBottom: MARGEN.abajo, paddingHorizontal: MARGEN.lados,
-    fontFamily: 'Helvetica', fontSize: FUENTE, lineHeight: INTERLINEA,
+    fontFamily: 'Helvetica', fontSize: FUENTE,
   },
-  encabezado: { marginBottom: 4 },
+  encabezado: { ...TEXTO, marginBottom: 4 },
   empresaFila: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   titulo: { fontSize: 13, lineHeight: INTERLINEA, fontFamily: 'Helvetica-Bold', marginBottom: 3 },
   subtitulo: { marginBottom: 2 },
@@ -33,8 +36,8 @@ const s = StyleSheet.create({
     flexDirection: 'row', marginTop: 5, paddingVertical: 3, fontFamily: 'Helvetica-Bold',
     borderTop: '0.75pt solid #000', borderBottom: '0.75pt solid #000',
   },
-  fila: { flexDirection: 'row', paddingVertical: 2 },
-  grupo: { flexDirection: 'row', paddingVertical: 3, marginTop: 6, fontFamily: 'Helvetica-Bold', backgroundColor: '#eeeeee' },
+  fila: { ...TEXTO, flexDirection: 'row', paddingVertical: 2 },
+  grupo: { ...TEXTO, flexDirection: 'row', paddingVertical: 3, marginTop: 6, fontFamily: 'Helvetica-Bold', backgroundColor: '#eeeeee' },
   total: { fontFamily: 'Helvetica-Bold', borderTop: '0.5pt solid #000' },
   destacada: { fontFamily: 'Helvetica-Bold' },
   celda: { paddingHorizontal: 3 },
