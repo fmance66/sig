@@ -12,7 +12,7 @@ async function mayorCuentas(ejercicio, empresa, { cuenta, leyenda } = {}) {
   if (leyenda) { params.push(`%${leyenda}%`); filtros.push(`(m.leyenda ILIKE $${params.length} OR a.leyenda ILIKE $${params.length})`); }
   const where = ['m.ejercicio = $1', 'm.empresa = $2', ...filtros].join(' AND ');
   const { rows } = await pool.query(
-    `SELECT m.cuenta, c.descripcion AS cuenta_descripcion, a.fecha, a.numero, a.leyenda AS asiento_leyenda,
+    `SELECT m.cuenta, c.descripcion AS cuenta_descripcion, c.jerarquia, a.fecha, a.numero, a.leyenda AS asiento_leyenda,
             m.debe, m.haber, m.leyenda
        FROM cnt_movimiento m
        JOIN cnt_asiento a ON a.ejercicio = m.ejercicio AND a.numero = m.numero AND a.empresa = m.empresa
@@ -25,7 +25,7 @@ async function mayorCuentas(ejercicio, empresa, { cuenta, leyenda } = {}) {
   const cuentasMap = new Map();
   for (const r of rows) {
     if (!cuentasMap.has(r.cuenta)) {
-      cuentasMap.set(r.cuenta, { cuenta: r.cuenta, descripcion: r.cuenta_descripcion, debe: 0, haber: 0, movimientos: [] });
+      cuentasMap.set(r.cuenta, { cuenta: r.cuenta, jerarquia: r.jerarquia, descripcion: r.cuenta_descripcion, debe: 0, haber: 0, movimientos: [] });
     }
     const grupo = cuentasMap.get(r.cuenta);
     grupo.debe += num(r.debe);
@@ -38,17 +38,29 @@ async function mayorCuentas(ejercicio, empresa, { cuenta, leyenda } = {}) {
   return [...cuentasMap.values()].map(g => ({ ...g, saldo: g.debe - g.haber }));
 }
 
+// Hay planes migrados con cuentas sin id_padre o que se apuntan a sí mismas: quedaban sueltas
+// fuera de su rubro, o directamente no aparecían. Para esas se busca el rubro más cercano por
+// jerarquía: a 1.1.01.000.0005 le corresponde 1.1.01.000.0000.
+function buscarPadre(cuenta, cuentas) {
+  if (cuenta.id_padre && cuenta.id_padre !== cuenta.id && cuentas.some(c => c.id === cuenta.id_padre)) return cuenta.id_padre;
+  const prefijo = c => String(c.jerarquia || '').replace(/(\.0+)+$/, '');
+  const propio = prefijo(cuenta);
+  const rubros = cuentas.filter(c => !c.imputable && prefijo(c) && propio.startsWith(`${prefijo(c)}.`));
+  rubros.sort((a, b) => prefijo(b).length - prefijo(a).length);
+  return rubros[0]?.id;
+}
+
 // Árbol del plan de cuentas (mismo buildTree por id_padre que models/cuentas.js)
 // con Debe/Haber/Saldo acumulados de abajo hacia arriba: cada rubro suma el
 // total de sus cuentas hijas, recursivamente.
 async function balanceGeneral(ejercicio, empresa) {
   const { rows } = await pool.query(
-    `SELECT c.id, c.descripcion, c.id_padre,
+    `SELECT c.id, c.jerarquia, c.descripcion, c.id_padre, c.imputable,
             COALESCE(SUM(m.debe), 0) AS debe, COALESCE(SUM(m.haber), 0) AS haber
        FROM cnt_cuenta c
        LEFT JOIN cnt_movimiento m ON m.cuenta = c.id AND m.empresa = c.empresa AND m.ejercicio = $1
       WHERE c.empresa = $2
-      GROUP BY c.id, c.descripcion, c.id_padre, c.orden
+      GROUP BY c.id, c.jerarquia, c.descripcion, c.id_padre, c.imputable, c.orden
       ORDER BY c.orden NULLS LAST, c.id`,
     [ejercicio, empresa]
   );
@@ -56,13 +68,13 @@ async function balanceGeneral(ejercicio, empresa) {
   const nodes = new Map(rows.map(r => [r.id, {
     key: r.id,
     label: `${r.id} - ${r.descripcion ?? ''}`,
-    data: { id: r.id, descripcion: r.descripcion, debe: num(r.debe), haber: num(r.haber) },
+    data: { id: r.id, jerarquia: r.jerarquia, descripcion: r.descripcion, debe: num(r.debe), haber: num(r.haber) },
     children: [],
   }]));
   const roots = [];
   for (const r of rows) {
     const node = nodes.get(r.id);
-    const padre = r.id_padre && nodes.get(r.id_padre);
+    const padre = nodes.get(buscarPadre(r, rows));
     if (padre) padre.children.push(node); else roots.push(node);
   }
   function acumular(node) {
@@ -83,16 +95,16 @@ async function balanceGeneral(ejercicio, empresa) {
 // ven agregados en Balance General, acá listarlos en 0 sería solo ruido.
 async function balanceSumasYSaldos(ejercicio, empresa) {
   const { rows } = await pool.query(
-    `SELECT c.id, c.descripcion,
+    `SELECT c.id, c.jerarquia, c.descripcion,
             COALESCE(SUM(m.debe), 0) AS debe, COALESCE(SUM(m.haber), 0) AS haber
        FROM cnt_cuenta c
        LEFT JOIN cnt_movimiento m ON m.cuenta = c.id AND m.empresa = c.empresa AND m.ejercicio = $1
       WHERE c.empresa = $2 AND c.imputable = true
-      GROUP BY c.id, c.descripcion, c.orden
+      GROUP BY c.id, c.jerarquia, c.descripcion, c.orden
       ORDER BY c.orden NULLS LAST, c.id`,
     [ejercicio, empresa]
   );
-  return rows.map(r => ({ id: r.id, descripcion: r.descripcion, debe: num(r.debe), haber: num(r.haber), saldo: num(r.debe) - num(r.haber) }));
+  return rows.map(r => ({ id: r.id, jerarquia: r.jerarquia, descripcion: r.descripcion, debe: num(r.debe), haber: num(r.haber), saldo: num(r.debe) - num(r.haber) }));
 }
 
 function claveDePeriodo(fecha, periodo) {
@@ -113,7 +125,7 @@ function claveDePeriodo(fecha, periodo) {
 // cada período con su propio Debe/Haber acumulado corrido.
 async function libroDiarioAcumulado(ejercicio, empresa, periodo = 'mensual') {
   const { rows } = await pool.query(
-    `SELECT a.fecha, m.cuenta, c.descripcion AS cuenta_descripcion, m.debe, m.haber
+    `SELECT a.fecha, m.cuenta, c.descripcion AS cuenta_descripcion, c.jerarquia, m.debe, m.haber
        FROM cnt_movimiento m
        JOIN cnt_asiento a ON a.ejercicio = m.ejercicio AND a.numero = m.numero AND a.empresa = m.empresa
        JOIN cnt_cuenta c  ON c.id = m.cuenta AND c.empresa = m.empresa
@@ -127,7 +139,7 @@ async function libroDiarioAcumulado(ejercicio, empresa, periodo = 'mensual') {
     const { clave, etiqueta } = claveDePeriodo(r.fecha, periodo);
     if (!periodos.has(clave)) periodos.set(clave, { clave, etiqueta, cuentas: new Map() });
     const grupo = periodos.get(clave);
-    if (!grupo.cuentas.has(r.cuenta)) grupo.cuentas.set(r.cuenta, { cuenta: r.cuenta, descripcion: r.cuenta_descripcion, debe: 0, haber: 0 });
+    if (!grupo.cuentas.has(r.cuenta)) grupo.cuentas.set(r.cuenta, { cuenta: r.cuenta, jerarquia: r.jerarquia, descripcion: r.cuenta_descripcion, debe: 0, haber: 0 });
     const cta = grupo.cuentas.get(r.cuenta);
     cta.debe += num(r.debe);
     cta.haber += num(r.haber);
@@ -156,7 +168,7 @@ async function libroDiarioAcumulado(ejercicio, empresa, periodo = 'mensual') {
 async function movimientosPorCentroCosto(ejercicio, empresa) {
   const { rows } = await pool.query(
     `SELECT p.centro_de_costo, cc.descripcion AS centro_descripcion, p.porcentaje,
-            m.cuenta, c.descripcion AS cuenta_descripcion, a.fecha, a.numero, m.leyenda, m.debe, m.haber
+            m.cuenta, c.jerarquia, c.descripcion AS cuenta_descripcion, a.fecha, a.numero, m.leyenda, m.debe, m.haber
        FROM cnt_prorrateo p
        JOIN cnt_centro_de_costo cc ON cc.id = p.centro_de_costo AND cc.empresa = p.empresa
        JOIN cnt_movimiento m ON m.cuenta = p.cuenta AND m.empresa = p.empresa
@@ -183,7 +195,7 @@ async function libroCentrosCosto(ejercicio, empresa) {
     grupo.debe += r.debe;
     grupo.haber += r.haber;
     grupo.movimientos.push({
-      fecha: r.fecha, numero: r.numero, cuenta: r.cuenta, cuenta_descripcion: r.cuenta_descripcion,
+      fecha: r.fecha, numero: r.numero, cuenta: r.cuenta, jerarquia: r.jerarquia, cuenta_descripcion: r.cuenta_descripcion,
       leyenda: r.leyenda, debe: r.debe, haber: r.haber, saldoAcumulado: grupo.debe - grupo.haber,
     });
   }

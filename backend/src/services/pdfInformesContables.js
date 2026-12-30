@@ -4,10 +4,17 @@ const empresasModel = require('../models/empresas');
 const asientosModel = require('../models/asientos');
 const model = require('../models/informesContables');
 const { fecha } = require('../pdf/disenoComun');
-const { InformeTabularDocument, importe, sumar, col, colImporte } = require('../pdf/informeTabular');
+const { InformeTabularDocument, importe, sumar, col, colCentrada, colImporte, colSaldo } = require('../pdf/informeTabular');
+const { LibroDiarioDocument, LibroDiarioAcumuladoDocument } = require('../pdf/libroDiario');
+const { codigo, nombreEjercicio } = require('../pdf/formatoContable');
 
 const conDescripcion = (id, descripcion) => (descripcion ? `${id} - ${descripcion}` : `${id}`);
+const porCodigo = (a, b) => codigo(a).localeCompare(codigo(b));
 
+const COLUMNAS_BALANCE = [colCentrada('Cuenta', 64), { ...col('Descripción'), sangrar: true }, colImporte('Debe', 68), colImporte('Haber', 68), colSaldo('Saldo', 68)];
+const celdasBalance = c => [codigo(c), c.descripcion, importe(c.debe), importe(c.haber), importe(c.saldo)];
+// El saldo no se totaliza: con Debe y Haber iguales siempre da cero.
+const totalBalance = cuentas => ({ tipo: 'total', celdas: ['', '', importe(sumar(cuentas, 'debe')), importe(sumar(cuentas, 'haber')), ''] });
 
 const PERIODOS = { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' };
 
@@ -23,10 +30,10 @@ const INFORMES = {
     const cuentas = await model.mayorCuentas(ejercicio, empresa, { cuenta: q.cuenta, leyenda: q.leyenda });
     return {
       titulo: 'Mayor de Cuentas',
-      subtitulos: filtrosCuentaLeyenda(q),
-      columnas: [col('Fecha', 55), col('Asiento', 45), col('Leyenda'), colImporte('Debe'), colImporte('Haber'), colImporte('Saldo Acum.', 85)],
-      filas: cuentas.flatMap(c => [
-        { tipo: 'grupo', texto: conDescripcion(c.cuenta, c.descripcion) },
+      notas: filtrosCuentaLeyenda(q),
+      columnas: [col('Fecha', 48), colCentrada('Asiento', 38), col('Leyenda'), colImporte('Debe', 65), colImporte('Haber', 65), colSaldo('Saldo Acum.', 66)],
+      filas: cuentas.sort(porCodigo).flatMap(c => [
+        { tipo: 'grupo', texto: conDescripcion(codigo(c), c.descripcion) },
         ...c.movimientos.map(m => ({
           celdas: [fecha(m.fecha), m.numero, m.leyenda, importe(m.debe), importe(m.haber), importe(m.saldoAcumulado)],
         })),
@@ -37,83 +44,33 @@ const INFORMES = {
 
   'balance-general': async (ejercicio, empresa) => {
     const filas = [];
-    const recorrer = (nodos, nivel) => nodos.forEach(({ data, children }) => {
-      filas.push({
-        nivel,
-        destacada: children.length > 0,
-        celdas: [data.id, data.descripcion, importe(data.debe), importe(data.haber), importe(data.saldo)],
-      });
+    const recorrer = (nodos, nivel) => [...nodos].sort((a, b) => porCodigo(a.data, b.data)).forEach(({ data, children }) => {
+      filas.push({ nivel, destacada: children.length > 0, celdas: celdasBalance(data) });
       recorrer(children, nivel + 1);
     });
-    recorrer(await model.balanceGeneral(ejercicio, empresa), 0);
-    return {
-      titulo: 'Balance General',
-      columnas: [col('Cuenta', 80), { titulo: 'Descripción', sangrar: true }, colImporte('Debe', 85), colImporte('Haber', 85), colImporte('Saldo', 85)],
-      filas,
-    };
+    const arbol = await model.balanceGeneral(ejercicio, empresa);
+    recorrer(arbol, 0);
+    if (filas.length) filas.push(totalBalance(arbol.map(n => n.data)));
+    return { titulo: 'Balance General', columnas: COLUMNAS_BALANCE, filas };
   },
 
+  // Plantilla: frontend/docs/plantillas/SUMAS Y SALDOS.pdf
   'balance-sumas-saldos': async (ejercicio, empresa) => {
     const cuentas = await model.balanceSumasYSaldos(ejercicio, empresa);
-    const filas = cuentas.map(c => ({ celdas: [c.id, c.descripcion, importe(c.debe), importe(c.haber), importe(c.saldo)] }));
-    if (filas.length) {
-      filas.push({
-        tipo: 'total',
-        celdas: ['', 'Totales', importe(sumar(cuentas, 'debe')), importe(sumar(cuentas, 'haber')), importe(sumar(cuentas, 'saldo'))],
-      });
-    }
-    return {
-      titulo: 'Balance de Sumas y Saldos',
-      columnas: [col('Cuenta', 80), col('Descripción'), colImporte('Debe', 85), colImporte('Haber', 85), colImporte('Saldo', 85)],
-      filas,
-    };
-  },
-
-  'libro-diario': async (ejercicio, empresa, q) => {
-    const asientos = await asientosModel.listConMovimientos(ejercicio, empresa, { cuenta: q.cuenta, leyenda: q.leyenda });
-    return {
-      titulo: 'Libro Diario',
-      subtitulos: filtrosCuentaLeyenda(q),
-      columnas: [col('Cuenta', 75), col('Descripción'), col('Leyenda'), colImporte('Debe'), colImporte('Haber')],
-      filas: asientos.flatMap(a => [
-        {
-          tipo: 'grupo',
-          texto: [`Asiento N° ${a.numero}`, a.leyenda].filter(Boolean).join(' - '),
-          textoDerecha: fecha(a.fecha),
-        },
-        ...a.movimientos.map(m => ({
-          celdas: [m.cuenta, m.cuenta_descripcion, m.leyenda, importe(m.debe), importe(m.haber)],
-        })),
-        { tipo: 'total', celdas: ['', '', 'Total del asiento', importe(sumar(a.movimientos, 'debe')), importe(sumar(a.movimientos, 'haber'))] },
-      ]),
-    };
-  },
-
-  'libro-diario-acumulado': async (ejercicio, empresa, q) => {
-    const periodo = PERIODOS[q.periodo] ? q.periodo : 'mensual';
-    const grupos = await model.libroDiarioAcumulado(ejercicio, empresa, periodo);
-    return {
-      titulo: 'Libro Diario Acumulado',
-      subtitulos: [`Agrupado por: ${PERIODOS[periodo]}`],
-      columnas: [col('Cuenta', 75), col('Descripción'), colImporte('Debe', 78), colImporte('Haber', 78), colImporte('Debe Acum.', 78), colImporte('Haber Acum.', 78)],
-      filas: grupos.flatMap(g => [
-        { tipo: 'grupo', texto: g.etiqueta, textoDerecha: `Saldo: ${importe(g.saldo)}    Saldo acumulado: ${importe(g.saldoAcumulado)}` },
-        ...g.cuentas.map(c => ({
-          celdas: [c.cuenta, c.descripcion, importe(c.debe), importe(c.haber), importe(c.debeAcumulado), importe(c.haberAcumulado)],
-        })),
-      ]),
-    };
+    const filas = cuentas.sort(porCodigo).map(c => ({ celdas: celdasBalance(c) }));
+    if (filas.length) filas.push(totalBalance(cuentas));
+    return { titulo: 'Balance de Sumas y Saldos', columnas: COLUMNAS_BALANCE, filas };
   },
 
   'libro-centros-costo': async (ejercicio, empresa) => {
     const centros = await model.libroCentrosCosto(ejercicio, empresa);
     return {
       titulo: 'Libro de Centros de Costo',
-      columnas: [col('Fecha', 53), col('Asiento', 42), col('Cuenta', 70), col('Descripción'), colImporte('Debe', 75), colImporte('Haber', 75), colImporte('Saldo Acum.', 78)],
+      columnas: [col('Fecha', 46), colCentrada('Asiento', 36), colCentrada('Cuenta', 64), col('Descripción'), colImporte('Debe', 62), colImporte('Haber', 62), colSaldo('Saldo Acum.', 62)],
       filas: centros.flatMap(c => [
         { tipo: 'grupo', texto: conDescripcion(c.centro_de_costo, c.descripcion) },
         ...c.movimientos.map(m => ({
-          celdas: [fecha(m.fecha), m.numero, m.cuenta, m.cuenta_descripcion, importe(m.debe), importe(m.haber), importe(m.saldoAcumulado)],
+          celdas: [fecha(m.fecha), m.numero, codigo(m), m.cuenta_descripcion, importe(m.debe), importe(m.haber), importe(m.saldoAcumulado)],
         })),
         { tipo: 'total', celdas: ['', '', '', 'Total del centro', importe(c.debe), importe(c.haber), importe(c.saldo)] },
       ]),
@@ -126,31 +83,57 @@ const INFORMES = {
     if (filas.length) filas.push({ tipo: 'total', celdas: ['', 'Total', importe(sumar(centros, 'saldo'))] });
     return {
       titulo: 'Balance de Centros de Costo',
-      columnas: [col('Centro de Costo', 110), col('Descripción'), colImporte('Saldo', 100)],
+      columnas: [col('Centro de Costo', 110), col('Descripción'), colSaldo('Saldo', 100)],
       filas,
     };
   },
 };
 
-async function textoEjercicio(ejercicio, empresa) {
+async function getEjercicio(ejercicio, empresa) {
   const { rows } = await pool.query(
-    'SELECT id, descripcion, fecha_desde, fecha_hasta FROM cnt_ejercicio WHERE id = $1 AND empresa = $2', [ejercicio, empresa]
+    'SELECT id, descripcion FROM cnt_ejercicio WHERE id = $1 AND empresa = $2', [ejercicio, empresa]
   );
-  const e = rows[0];
-  if (!e) return `Ejercicio: ${ejercicio}`;
-  const rango = e.fecha_desde && e.fecha_hasta ? ` (${fecha(e.fecha_desde)} al ${fecha(e.fecha_hasta)})` : '';
-  return `Ejercicio: ${conDescripcion(e.id, e.descripcion)}${rango}`;
+  return rows[0] ?? { id: ejercicio };
+}
+
+// Los libros diarios no usan el documento tabular común: cada asiento o período es un bloque.
+const LIBROS = {
+  'libro-diario': async (ejercicio, empresa, q) => {
+    const asientos = await asientosModel.listConMovimientos(ejercicio, empresa, { cuenta: q.cuenta, leyenda: q.leyenda });
+    if (!asientos.length) return null;
+    // El libro va en orden cronológico; los números solo lo siguen si se renumeró el ejercicio.
+    asientos.sort((x, y) => new Date(x.fecha) - new Date(y.fecha) || x.numero - y.numero);
+    return encabezado => LibroDiarioDocument({ ...encabezado, notas: filtrosCuentaLeyenda(q), asientos });
+  },
+
+  'libro-diario-acumulado': async (ejercicio, empresa, q) => {
+    const periodo = PERIODOS[q.periodo] ? q.periodo : 'mensual';
+    const periodos = await model.libroDiarioAcumulado(ejercicio, empresa, periodo);
+    if (!periodos.length) return null;
+    return encabezado => LibroDiarioAcumuladoDocument({ ...encabezado, notas: [`Agrupado por: ${PERIODOS[periodo]}`], periodos });
+  },
+};
+
+async function streamLibroPdf(informe, ejercicio, empresaId, query) {
+  const armar = await LIBROS[informe](ejercicio, empresaId, query);
+  if (!armar) return null;
+  return renderToStream(armar({
+    empresa: await empresasModel.getById(empresaId) ?? {},
+    ejercicio: await getEjercicio(ejercicio, empresaId),
+  }));
 }
 
 // Devuelve null si el informe no tiene datos para esos filtros.
 async function streamInformePdf(informe, ejercicio, empresaId, query) {
-  const { titulo, subtitulos = [], columnas, filas } = await INFORMES[informe](ejercicio, empresaId, query);
-  if (!filas.length) return null;
-  const empresa = await empresasModel.getById(empresaId) ?? {};
+  if (LIBROS[informe]) return streamLibroPdf(informe, ejercicio, empresaId, query);
+  const documento = await INFORMES[informe](ejercicio, empresaId, query);
+  if (!documento.filas.length) return null;
   return renderToStream(InformeTabularDocument({
-    empresa, titulo, columnas, filas,
-    subtitulos: [await textoEjercicio(ejercicio, empresaId), ...subtitulos],
+    ...documento,
+    libro: true,
+    empresa: await empresasModel.getById(empresaId) ?? {},
+    detalle: nombreEjercicio(await getEjercicio(ejercicio, empresaId)),
   }));
 }
 
-module.exports = { streamInformePdf, INFORMES_PDF: Object.keys(INFORMES) };
+module.exports = { streamInformePdf, INFORMES_PDF: [...Object.keys(INFORMES), ...Object.keys(LIBROS)] };

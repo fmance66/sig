@@ -76,7 +76,7 @@ const INFORMES = {
     return {
       titulo: 'Declaración Jurada IVA',
       sinModulo: true,
-      subtitulos: ['No incluye retenciones, percepciones ni saldo de libre disponibilidad.'],
+      notas: ['No incluye retenciones, percepciones ni saldo de libre disponibilidad.'],
       columnas: [col('Concepto'), colImporte('Importe', 120)],
       filas: [
         { celdas: ['Débito Fiscal (Ventas)', importe(d.totalDebitoFiscal)] },
@@ -128,14 +128,15 @@ const INFORMES = {
 
 // Devuelve null si el informe no tiene datos para esos filtros.
 async function streamInformePdf(informe, filtro) {
-  const { sinModulo, subtitulos = [], ...documento } = await INFORMES[informe](filtro);
+  const { sinModulo, notas = [], ...documento } = await INFORMES[informe](filtro);
   if (!documento.filas.length) return null;
   const empresa = await empresasModel.getById(filtro.empresa) ?? {};
-  const modulo = sinModulo ? null : `Módulo: ${MODULOS[filtro.modulo] || 'Compra y Venta'}`;
+  const modulo = sinModulo ? [] : [`Módulo: ${MODULOS[filtro.modulo] || 'Compra y Venta'}`];
   return renderToStream(InformeTabularDocument({
     ...documento,
     empresa,
-    subtitulos: [[`Período: ${filtro.periodo}`, modulo].filter(Boolean).join('  |  '), ...subtitulos],
+    detalle: `Período ${filtro.periodo}`,
+    notas: [...modulo, ...notas],
   }));
 }
 

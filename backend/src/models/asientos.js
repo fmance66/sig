@@ -76,7 +76,8 @@ async function getMovimientos(ejercicio, numero, empresa) {
 async function listConMovimientos(ejercicio, empresa, filtros) {
   const asientos = await list(ejercicio, empresa, filtros);
   const { rows } = await pool.query(
-    `SELECT m.numero, m.linea, m.cuenta, m.debe, m.haber, m.leyenda, c.descripcion AS cuenta_descripcion
+    `SELECT m.numero, m.linea, m.cuenta, m.debe, m.haber, m.leyenda,
+            c.descripcion AS cuenta_descripcion, c.jerarquia AS cuenta_jerarquia
        FROM cnt_movimiento m
        JOIN cnt_cuenta c ON c.id = m.cuenta AND c.empresa = m.empresa
       WHERE m.ejercicio = $1 AND m.empresa = $2 AND m.numero = ANY($3::int[])
