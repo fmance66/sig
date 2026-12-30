@@ -10,6 +10,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -99,7 +100,7 @@ export default function InformeItemsPorComprobantePage() {
             value={periodo}
             options={periodoOptions}
             onChange={e => setPeriodo(e.value)}
-            style={{ width: '150px' }}
+            style={{ width: '200px' }}
           />
         </div>
         <BotonDescargarPdf
@@ -109,6 +110,7 @@ export default function InformeItemsPorComprobantePage() {
       </div>
 
       <DataTable
+        removableSort
         value={filas}
         loading={loading}
         size="small"
@@ -118,16 +120,51 @@ export default function InformeItemsPorComprobantePage() {
         paginatorRight={<span className="total-registros">Total: {filas.length} registros</span>}
         emptyMessage={periodo ? 'No hay ítems para el período seleccionado' : 'Elegí un período'}
       >
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="tipo_descripcion" header="Tipo" style={{ width: '130px' }} />
-        <Column field="comprobante" header="Comprobante" style={{ width: '130px' }} />
-        <Column field="item_descripcion" header="Ítem" />
-        <Column field="unidad" header="Unidad" style={{ width: '90px' }} />
-        <Column body={r => cantidad(r.cantidad)} header="Cantidad" style={{ width: '100px' }} />
-        <Column body={r => money(r.precio)} header="Precio" style={{ width: '110px' }} />
-        <Column body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')} header="Alícuota" style={{ width: '90px' }} />
-        <Column body={r => money(r.importe)} header="Importe" style={{ width: '120px' }} />
-        <Column body={r => money(r.iva)} header="IVA" style={{ width: '110px' }} />
+        <Column field="fecha" body={fechaTemplate} header="Fecha" sortable style={{ width: '110px' }} />
+        <Column field="tipo_descripcion" header="Tipo" sortable style={{ width: '130px' }} />
+        <Column field="comprobante" header="Comprobante" sortable style={{ width: '130px' }} />
+        <Column field="item_descripcion" header="Ítem" sortable />
+        <Column field="unidad" header="Unidad" sortable style={{ width: '90px' }} />
+        <Column
+          field="cantidad"
+          body={r => cantidad(r.cantidad)}
+          header="Cantidad"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '100px' }}
+        />
+        <Column
+          field="precio"
+          body={r => money(r.precio)}
+          header="Precio"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '110px' }}
+        />
+        <Column
+          field="alicuota"
+          body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')}
+          header="Alícuota"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '90px' }}
+        />
+        <Column
+          field="importe"
+          body={r => money(r.importe)}
+          header="Importe"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '120px' }}
+        />
+        <Column
+          field="iva"
+          body={r => money(r.iva)}
+          header="IVA"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '110px' }}
+        />
       </DataTable>
     </div>
   );

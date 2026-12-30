@@ -10,6 +10,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -20,6 +21,15 @@ const money = v =>
   v === null || v === undefined
     ? '—'
     : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Un comprobante puede tener más de una: "10.5 21" -> "10,5% / 21%".
+const alicuotasTemplate = r =>
+  r.alicuotas
+    ? r.alicuotas
+        .split(' ')
+        .map(a => `${a.replace('.', ',')}%`)
+        .join(' / ')
+    : '—';
 
 export default function InformeLibroIvaPage() {
   const { empresa } = useEmpresa();
@@ -91,7 +101,7 @@ export default function InformeLibroIvaPage() {
             value={periodo}
             options={periodoOptions}
             onChange={e => setPeriodo(e.value)}
-            style={{ width: '150px' }}
+            style={{ width: '200px' }}
           />
         </div>
         <BotonDescargarPdf
@@ -101,6 +111,7 @@ export default function InformeLibroIvaPage() {
       </div>
 
       <DataTable
+        removableSort
         value={filas}
         loading={loading}
         size="small"
@@ -110,15 +121,42 @@ export default function InformeLibroIvaPage() {
         paginatorRight={<span className="total-registros">Total: {filas.length} registros</span>}
         emptyMessage={periodo ? 'No hay comprobantes para el período seleccionado' : 'Elegí un período'}
       >
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="tipo" header="Tipo" style={{ width: '110px' }} />
-        <Column field="comprobante" header="Comprobante" style={{ width: '130px' }} />
-        <Column field="razon_social" header="Razón Social" />
-        <Column field="numero_documento" header="CUIT" style={{ width: '130px' }} />
-        <Column body={r => money(r.neto)} header="Neto" style={{ width: '110px' }} />
-        <Column body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')} header="Alícuota" style={{ width: '90px' }} />
-        <Column body={r => money(r.iva)} header="IVA" style={{ width: '110px' }} />
-        <Column body={r => money(r.exento)} header="Exento" style={{ width: '110px' }} />
+        <Column field="fecha" body={fechaTemplate} header="Fecha" sortable style={{ width: '110px' }} />
+        <Column
+          field="tipo_descripcion"
+          body={r => r.tipo_descripcion ?? r.tipo}
+          header="Tipo"
+          sortable
+          style={{ width: '150px' }}
+        />
+        <Column field="comprobante" header="Comprobante" sortable style={{ width: '170px', whiteSpace: 'nowrap' }} />
+        <Column field="razon_social" header="Razón Social" sortable />
+        <Column field="numero_documento" header="CUIT" sortable style={{ width: '130px' }} />
+        <Column
+          field="neto"
+          body={r => money(r.neto)}
+          header="Neto"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '110px' }}
+        />
+        <Column field="alicuotas" body={alicuotasTemplate} header="Alícuota" sortable style={{ width: '110px' }} />
+        <Column
+          field="iva"
+          body={r => money(r.iva)}
+          header="IVA"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '110px' }}
+        />
+        <Column
+          field="exento"
+          body={r => money(r.exento)}
+          header="Exento"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '110px' }}
+        />
       </DataTable>
     </div>
   );

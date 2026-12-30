@@ -17,6 +17,7 @@ import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoCheckbox, CampoNumero, CampoSelect, CampoTexto } from '../../components/form/Campos';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const TIPO_OPTIONS = [
@@ -245,12 +246,15 @@ export default function ImpuestosPage() {
           <Column field="nombre" header="Nombre" sortable />
           <Column field="tipo" header="Tipo" sortable style={{ width: '130px' }} />
           <Column
+            field="alicuota"
             body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')}
             header="Alícuota"
+            sortable
+            sortFunction={ordenarNumeros}
             style={{ width: '100px' }}
           />
           <Column body={colorTemplate} header="Color" style={{ width: '110px' }} />
-          <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+          <Column field="orden" header="Orden" sortFunction={ordenarNumeros} sortable style={{ width: '90px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

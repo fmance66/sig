@@ -47,6 +47,8 @@ const esquemaForm = z.looseObject({
 
 const CAMPOS_BUSQUEDA = ['periodo'];
 
+const ordenarPorPeriodo = ({ data, order }) => [...data].sort((a, b) => order * api.compararPeriodos(a, b));
+
 export default function PeriodosPage() {
   const { empresa } = useEmpresa();
   const { data: periodos = SIN_REGISTROS, isLoading: loading } = usePeriodosIva(empresa?.id, {
@@ -277,11 +279,29 @@ export default function PeriodosPage() {
           stripedRows
           removableSort
         >
-          <Column field="periodo" header="Período" sortable style={{ width: '120px' }} />
-          <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
-          <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
-          <Column field="modulo_activo" header="Módulo Activo" style={{ width: '130px' }} />
-          <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
+          <Column
+            field="periodo"
+            header="Período"
+            sortable
+            sortFunction={ordenarPorPeriodo}
+            style={{ width: '120px' }}
+          />
+          <Column
+            field="fecha_desde"
+            body={row => fechaTemplate(row, 'fecha_desde')}
+            header="Fecha Desde"
+            sortable
+            style={{ width: '120px' }}
+          />
+          <Column
+            field="fecha_hasta"
+            body={row => fechaTemplate(row, 'fecha_hasta')}
+            header="Fecha Hasta"
+            sortable
+            style={{ width: '120px' }}
+          />
+          <Column field="modulo_activo" header="Módulo Activo" sortable style={{ width: '130px' }} />
+          <Column field="estado" body={estadoTemplate} header="Estado" sortable style={{ width: '130px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

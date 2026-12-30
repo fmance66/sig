@@ -11,6 +11,7 @@ import ItemDialog from './ItemDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SI_NO = v => (v ? 'Sí' : 'No');
@@ -19,7 +20,7 @@ const SI_NO = v => (v ? 'Sí' : 'No');
 // e "Ítem de Venta"/"Listado de Ítems de Venta" (modulo VENTA). OJO: iva_item
 // no tiene datos reales migrados en ninguna de las 6 empresas — la pantalla
 // funciona pero no va a mostrar contenido contra datos reales todavía.
-const CAMPOS_BUSQUEDA = ['descripcion', 'grupo'];
+const CAMPOS_BUSQUEDA = ['id', 'descripcion', 'grupo'];
 
 export default function ListadoItemsPage({ modulo }) {
   const { empresa } = useEmpresa();
@@ -147,14 +148,17 @@ export default function ListadoItemsPage({ modulo }) {
       >
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        <Column field="grupo" header="Grupo" style={{ width: '140px' }} />
-        <Column field="unidad" header="Unidad" style={{ width: '100px' }} />
+        <Column field="grupo" header="Grupo" sortable style={{ width: '140px' }} />
+        <Column field="unidad" header="Unidad" sortable style={{ width: '100px' }} />
         <Column
+          field="alicuota"
           body={r => (r.alicuota != null ? `${r.alicuota}%` : '—')}
           header="Alícuota"
+          sortable
+          sortFunction={ordenarNumeros}
           style={{ width: '100px' }}
         />
-        <Column body={r => SI_NO(r.calcular)} header="Calcular" style={{ width: '100px' }} />
+        <Column field="calcular" body={r => SI_NO(r.calcular)} header="Calcular" sortable style={{ width: '100px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

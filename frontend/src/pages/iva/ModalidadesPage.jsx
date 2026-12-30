@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = { descripcion: '', orden: '' };
@@ -184,7 +185,7 @@ export default function ModalidadesPage() {
           removableSort
         >
           <Column field="descripcion" header="Descripción" sortable />
-          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column field="orden" header="Orden" sortFunction={ordenarNumeros} sortable style={{ width: '100px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

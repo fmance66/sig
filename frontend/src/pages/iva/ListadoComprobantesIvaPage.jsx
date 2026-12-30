@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
-import { InputText } from 'primereact/inputtext';
+import { Calendar } from 'primereact/calendar';
 import { Dropdown } from 'primereact/dropdown';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/ivaComprobantes';
 import { usePeriodosIva } from '../../api/ivaPeriodos';
 import { usePersonas } from '../../api/ivaPersonas';
-import { useCondicionesVenta } from '../../api/ivaCondicionesVenta';
+import { useTiposComprobante } from '../../api/ivaTiposComprobante';
 import { useEmpresa } from '../../context/EmpresaContext';
 import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
@@ -16,13 +16,15 @@ import ComprobanteDialog from './ComprobanteDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
+import { toIsoDate } from '../../utils/dates';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const money = v =>
   v === null || v === undefined
     ? '—'
     : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const EMPTY_FILTRO = { periodo: null, persona: null, provincia: '', rubro: '', condicionVenta: null };
+const EMPTY_FILTRO = { periodo: null, persona: null, tipo: null, fechaDesde: null, fechaHasta: null };
 
 // Compartido por "Comprobante de Compra" (modulo COMPRA) y
 // "Comprobante de Venta" (modulo VENTA).
@@ -39,7 +41,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
   const [comprobantes, setComprobantes] = useState([]);
   const { data: periodos = SIN_DATOS } = usePeriodosIva(empresa?.id, { errorMessage: null });
   const { data: personas = SIN_DATOS } = usePersonas(modulo, empresa?.id, { errorMessage: null });
-  const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa?.id, { errorMessage: null });
+  const { data: tipos = SIN_DATOS } = useTiposComprobante(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
@@ -61,9 +63,9 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         empresa: empresa.id,
         periodo: f.periodo,
         persona: f.persona,
-        provincia: f.provincia || undefined,
-        rubro: f.rubro || undefined,
-        condicionVenta: f.condicionVenta || undefined,
+        tipo: f.tipo || undefined,
+        fechaDesde: toIsoDate(f.fechaDesde) || undefined,
+        fechaHasta: toIsoDate(f.fechaHasta) || undefined,
       });
       setComprobantes(res.data.resultado);
     } catch {
@@ -105,8 +107,6 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
 
-  const comprobanteTemplate = row => `${row.letra ?? ''}${row.punto ? ' ' + row.punto : ''} - ${row.comprobante}`;
-
   const tableHeader = (
     <div className="table-toolbar my-2">
       <BuscadorTabla
@@ -127,7 +127,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
 
   const periodoOptions = periodos.map(p => ({ label: p.periodo, value: p.periodo }));
   const personaOptions = personas.map(p => ({ label: `${p.id} — ${p.razon_social}`, value: p.id }));
-  const condicionVentaOptions = condicionesVenta.map(c => ({ label: c.descripcion, value: c.id }));
+  const tipoOptions = tipos.map(t => ({ label: t.descripcion ?? t.id, value: t.id }));
 
   return (
     <div className="page-iva">
@@ -147,7 +147,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
             onChange={handlePeriodoChange}
             disabled={loading}
             showClear
-            style={{ width: '150px' }}
+            style={{ width: '200px' }}
           />
         </div>
         <Filtros
@@ -171,13 +171,13 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
           }
           valores={{
             persona: filtro.persona,
-            provincia: filtro.provincia,
-            rubro: filtro.rubro,
-            condicionVenta: filtro.condicionVenta,
+            tipo: filtro.tipo,
+            fechaDesde: filtro.fechaDesde,
+            fechaHasta: filtro.fechaHasta,
           }}
         >
           <div className="form-field">
-            <label>Persona</label>
+            <label>Razón Social</label>
             <Dropdown
               value={filtro.persona}
               options={personaOptions}
@@ -188,20 +188,36 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
             />
           </div>
           <div className="form-field">
-            <label>Provincia</label>
-            <InputText value={filtro.provincia} onChange={e => setFiltro(p => ({ ...p, provincia: e.target.value }))} />
-          </div>
-          <div className="form-field">
-            <label>Rubro</label>
-            <InputText value={filtro.rubro} onChange={e => setFiltro(p => ({ ...p, rubro: e.target.value }))} />
-          </div>
-          <div className="form-field">
-            <label>Condición</label>
+            <label>Tipo</label>
             <Dropdown
-              value={filtro.condicionVenta}
-              options={condicionVentaOptions}
-              onChange={e => setFiltro(p => ({ ...p, condicionVenta: e.value }))}
+              value={filtro.tipo}
+              options={tipoOptions}
+              onChange={e => setFiltro(p => ({ ...p, tipo: e.value }))}
               showClear
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="form-field">
+            <label>Fecha desde</label>
+            <Calendar
+              value={filtro.fechaDesde}
+              onChange={e => setFiltro(p => ({ ...p, fechaDesde: e.value }))}
+              maxDate={filtro.fechaHasta}
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div className="form-field">
+            <label>Fecha hasta</label>
+            <Calendar
+              value={filtro.fechaHasta}
+              onChange={e => setFiltro(p => ({ ...p, fechaHasta: e.value }))}
+              minDate={filtro.fechaDesde}
+              dateFormat="dd/mm/yy"
+              showIcon
+              showButtonBar
               style={{ width: '100%' }}
             />
           </div>
@@ -209,6 +225,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
       </div>
 
       <DataTable
+        removableSort
         value={comprobantes}
         loading={loading}
         size="small"
@@ -229,14 +246,36 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         <Column
           field="tipo_descripcion"
           header="Tipo"
+          sortable
           body={row => row.tipo_descripcion ?? row.tipo}
           style={{ width: '160px' }}
         />
-        <Column body={comprobanteTemplate} header="Comprobante" style={{ width: '140px' }} />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column body={r => money(r.neto)} header="Neto" style={{ width: '120px' }} />
-        <Column body={r => money(r.iva)} header="IVA" style={{ width: '120px' }} />
-        <Column body={r => money(r.total)} header="Total" style={{ width: '120px' }} />
+        <Column field="comprobante" header="Comprobante" sortable style={{ width: '170px', whiteSpace: 'nowrap' }} />
+        <Column field="fecha" body={fechaTemplate} header="Fecha" sortable style={{ width: '110px' }} />
+        <Column
+          field="neto"
+          body={r => money(r.neto)}
+          header="Neto"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '120px' }}
+        />
+        <Column
+          field="iva"
+          body={r => money(r.iva)}
+          header="IVA"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '120px' }}
+        />
+        <Column
+          field="total"
+          body={r => money(r.total)}
+          header="Total"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '120px' }}
+        />
       </DataTable>
 
       <ComprobanteDialog

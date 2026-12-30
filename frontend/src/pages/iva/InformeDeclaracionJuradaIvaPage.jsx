@@ -79,7 +79,7 @@ export default function InformeDeclaracionJuradaIvaPage() {
             value={periodo}
             options={periodoOptions}
             onChange={e => setPeriodo(e.value)}
-            style={{ width: '150px' }}
+            style={{ width: '200px' }}
           />
         </div>
         <BotonDescargarPdf

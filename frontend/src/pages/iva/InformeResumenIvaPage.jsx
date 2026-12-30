@@ -10,6 +10,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -91,7 +92,7 @@ export default function InformeResumenIvaPage() {
             value={periodo}
             options={periodoOptions}
             onChange={e => setPeriodo(e.value)}
-            style={{ width: '150px' }}
+            style={{ width: '200px' }}
           />
         </div>
         <BotonDescargarPdf
@@ -101,6 +102,7 @@ export default function InformeResumenIvaPage() {
       </div>
 
       <DataTable
+        removableSort
         value={filas}
         loading={loading}
         size="small"
@@ -117,11 +119,39 @@ export default function InformeResumenIvaPage() {
           )
         }
       >
-        <Column field="condicion_iva" header="Condición IVA" />
-        <Column body={r => money(r.neto)} header="Neto" style={{ width: '140px' }} />
-        <Column body={r => money(r.iva)} header="IVA" style={{ width: '140px' }} />
-        <Column body={r => money(r.exento)} header="Exento" style={{ width: '140px' }} />
-        <Column body={r => money(r.nogravado)} header="No Gravado" style={{ width: '140px' }} />
+        <Column field="condicion_iva_descripcion" header="Condición IVA" sortable />
+        <Column
+          field="neto"
+          body={r => money(r.neto)}
+          header="Neto"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '140px' }}
+        />
+        <Column
+          field="iva"
+          body={r => money(r.iva)}
+          header="IVA"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '140px' }}
+        />
+        <Column
+          field="exento"
+          body={r => money(r.exento)}
+          header="Exento"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '140px' }}
+        />
+        <Column
+          field="nogravado"
+          body={r => money(r.nogravado)}
+          header="No Gravado"
+          sortable
+          sortFunction={ordenarNumeros}
+          style={{ width: '140px' }}
+        />
       </DataTable>
     </div>
   );

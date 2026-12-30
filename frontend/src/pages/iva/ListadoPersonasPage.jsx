@@ -20,7 +20,7 @@ import { contarFiltradas } from '../../utils/contarFiltradas';
 // de texto client-side alcanza sin necesidad de filtro server-side.
 const SIN_REGISTROS = [];
 
-const CAMPOS_BUSQUEDA = ['razon_social', 'nombre_comercial', 'numero_documento'];
+const CAMPOS_BUSQUEDA = ['id', 'razon_social', 'nombre_comercial', 'numero_documento'];
 
 export default function ListadoPersonasPage({ modulo }) {
   const { empresa } = useEmpresa();
@@ -93,7 +93,11 @@ export default function ListadoPersonasPage({ modulo }) {
 
   const tableHeader = (
     <div className="table-toolbar my-2">
-      <BuscadorTabla value={globalFilter} onChange={setGlobalFilter} placeholder="Buscar por razón social..." />
+      <BuscadorTabla
+        value={globalFilter}
+        onChange={setGlobalFilter}
+        placeholder="Buscar por código, razón social o documento..."
+      />
       <Button label={`Agregar ${etiqueta.toLowerCase()}`} icon="fa-solid fa-plus" size="small" onClick={openNew} />
     </div>
   );
@@ -131,9 +135,9 @@ export default function ListadoPersonasPage({ modulo }) {
       >
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="razon_social" header="Razón Social" sortable />
-        <Column field="tipo_documento" header="Tipo Doc." style={{ width: '110px' }} />
-        <Column field="numero_documento" header="Número Doc." style={{ width: '140px' }} />
-        <Column field="condicion_iva" header="Condición IVA" style={{ width: '170px' }} />
+        <Column field="tipo_documento" header="Tipo Doc." sortable style={{ width: '110px' }} />
+        <Column field="numero_documento" header="Número Doc." sortable style={{ width: '140px' }} />
+        <Column field="condicion_iva" header="Condición IVA" sortable style={{ width: '170px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

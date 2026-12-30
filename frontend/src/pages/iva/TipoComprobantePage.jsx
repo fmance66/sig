@@ -12,6 +12,7 @@ import TipoComprobanteDialog from './TipoComprobanteDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_REGISTROS = [];
@@ -124,9 +125,9 @@ export default function TipoComprobantePage() {
       >
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        <Column field="documento" header="Documento" style={{ width: '140px' }} />
-        <Column field="saldo" header="Saldo" style={{ width: '110px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+        <Column field="documento" header="Documento" sortable style={{ width: '140px' }} />
+        <Column field="saldo" header="Saldo" sortable style={{ width: '110px' }} />
+        <Column field="orden" header="Orden" sortFunction={ordenarNumeros} sortable style={{ width: '90px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

@@ -17,16 +17,29 @@ const COMPROBANTES = `(
 // Comprobantes del período con neto/iva/exento/total y razón social/CUIT de la persona
 // (mismo criterio de JOIN que el listado de comprobantes: si iva_comprobante.razon_social
 // quedó vacío, se usa el de iva_persona).
+// Las alícuotas ("10.5 21") salen de las líneas de I.V.A. con importe: la columna
+// iva_comprobante.alicuotas es del sistema anterior y no se completa en los nuevos.
 async function libro({ modulo, empresa, periodo }) {
   const { rows } = await pool.query(
     `SELECT c.modulo, c.tipo, c.comprobante, c.fecha, c.periodo,
             COALESCE(p.razon_social, c.razon_social) AS razon_social,
             COALESCE(p.numero_documento, c.numero_documento) AS numero_documento,
             c.neto, c.exento, c.nogravado, c.iva, c.total, c.anulado,
-            tc.descripcion AS tipo_descripcion
+            tc.descripcion AS tipo_descripcion, al.alicuotas
      FROM ${COMPROBANTES} c
      LEFT JOIN iva_persona p ON p.modulo = c.modulo AND p.id = c.persona AND p.empresa = c.empresa
      LEFT JOIN iva_tipo_comprobante tc ON tc.id = c.tipo AND tc.empresa = c.empresa
+     LEFT JOIN LATERAL (
+       SELECT string_agg(a.alicuota::float8::text, ' ' ORDER BY a.alicuota) AS alicuotas
+       FROM (
+         SELECT DISTINCT COALESCE(ci.alicuota, i.alicuota) AS alicuota
+         FROM iva_comprobante_impuesto ci
+         JOIN iva_impuesto i ON i.id = ci.impuesto AND i.empresa = ci.empresa
+         WHERE ci.modulo = c.modulo AND ci.tipo = c.tipo AND ci.comprobante = c.comprobante
+           AND ci.persona = c.persona AND ci.empresa = c.empresa
+           AND i.tipo = 'IVA' AND ci.importe <> 0
+       ) a
+     ) al ON true
      WHERE c.empresa = $1 AND c.periodo = $2
        AND ($3::text IS NULL OR c.modulo = $3)
      ORDER BY c.fecha, c.comprobante`,

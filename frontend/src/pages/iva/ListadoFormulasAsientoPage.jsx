@@ -19,7 +19,7 @@ import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_DATOS = [];
 
-const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
+const CAMPOS_BUSQUEDA = ['id', 'descripcion', 'leyenda'];
 
 export default function ListadoFormulasAsientoPage() {
   const { empresa } = useEmpresa();

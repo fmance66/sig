@@ -194,9 +194,9 @@ export default function PuntosVentaPage() {
         >
           <Column field="punto" header="Punto" sortable style={{ width: '90px' }} />
           <Column field="nombre" header="Nombre" sortable />
-          <Column field="rubro" header="Rubro" style={{ width: '140px' }} />
-          <Column field="condicion" header="Condición" style={{ width: '140px' }} />
-          <Column body={r => SI_NO(r.activo)} header="Activo" style={{ width: '90px' }} />
+          <Column field="rubro" header="Rubro" sortable style={{ width: '140px' }} />
+          <Column field="condicion" header="Condición" sortable style={{ width: '140px' }} />
+          <Column field="activo" body={r => SI_NO(r.activo)} header="Activo" sortable style={{ width: '90px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

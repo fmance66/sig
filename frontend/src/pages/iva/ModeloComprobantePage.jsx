@@ -12,6 +12,7 @@ import ModeloComprobanteDialog from './ModeloComprobanteDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_REGISTROS = [];
@@ -124,8 +125,8 @@ export default function ModeloComprobantePage() {
       >
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="descripcion" header="Descripción" sortable />
-        <Column field="modulo" header="Módulo" style={{ width: '110px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+        <Column field="modulo" header="Módulo" sortable style={{ width: '110px' }} />
+        <Column field="orden" header="Orden" sortFunction={ordenarNumeros} sortable style={{ width: '90px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"
