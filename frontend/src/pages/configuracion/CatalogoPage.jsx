@@ -4,6 +4,7 @@ import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
 import { confirmDialog } from 'primereact/confirmdialog';
+import { TabView, TabPanel } from 'primereact/tabview';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -78,6 +79,8 @@ export default function CatalogoPage({
   idFirst = true,
   idSpan = null,
   deleteLabelField = 'descripcion',
+  // Segunda pestaña del diálogo: { titulo, contenido(id) }; id es null si el registro todavía no se guardó.
+  pestana = null,
 }) {
   const { data: registros = SIN_REGISTROS, isLoading } = useCatalogo(basePath, {
     errorMessage: `No se pudo cargar el listado de ${entityLabel}`,
@@ -87,6 +90,7 @@ export default function CatalogoPage({
   const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
   const form = useForm({ resolver: zodResolver(esquemaCatalogo(fields)), defaultValues: emptyForm(fields) });
   // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
   const toast = useNotificar();
@@ -94,6 +98,7 @@ export default function CatalogoPage({
   function openNew() {
     form.reset(emptyForm(fields));
     setEditMode(false);
+    setActiveTab(0);
     setDialogVisible(true);
   }
 
@@ -105,24 +110,27 @@ export default function CatalogoPage({
     });
     form.reset(next);
     setEditMode(true);
+    setActiveTab(0);
     setDialogVisible(true);
   }
 
-  const handleSave = form.handleSubmit(values =>
-    guardar.mutate(
-      { id: editMode ? values.id : null, data: serializeForm(values, fields) },
-      {
-        onSuccess: () => {
-          const accion = editMode ? 'actualizado/a' : 'creado/a';
-          toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} ${accion}` });
-          setDialogVisible(false);
+  const handleSave = form.handleSubmit(
+    values =>
+      guardar.mutate(
+        { id: editMode ? values.id : null, data: serializeForm(values, fields) },
+        {
+          onSuccess: () => {
+            const accion = editMode ? 'actualizado/a' : 'creado/a';
+            toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} ${accion}` });
+            setDialogVisible(false);
+          },
+          onError: err => {
+            const msg = err.response?.data?.mensaje || 'Error al guardar';
+            toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
+          },
         },
-        onError: err => {
-          const msg = err.response?.data?.mensaje || 'Error al guardar';
-          toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
-        },
-      },
-    ),
+      ),
+    () => setActiveTab(0),
   );
 
   function handleDelete(row) {
@@ -137,7 +145,10 @@ export default function CatalogoPage({
         eliminar.mutate(row.id, {
           onSuccess: () =>
             toast.current.show({ severity: 'success', summary: 'OK', detail: `${cap(entityLabel)} eliminado/a` }),
-          onError: () => toast.current.show({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar' }),
+          onError: err => {
+            const msg = err.response?.data?.mensaje || 'No se pudo eliminar';
+            toast.current.show({ severity: 'error', summary: 'Error', detail: msg });
+          },
         }),
     });
   }
@@ -187,7 +198,37 @@ export default function CatalogoPage({
 
   const idField = <CampoTexto name="id" label={idLabel} required={!editMode} disabled={editMode} span={idSpan} />;
 
-  const dialogFooter = (
+  const formulario = (
+    <form className="form-grid" onSubmit={handleSave}>
+      {idSpan ? (
+        <div className="form-row-12">
+          {idFirst && idField}
+          {fields[0] && renderField({ ...fields[0], span: 12 - idSpan })}
+          {!idFirst && idField}
+        </div>
+      ) : (
+        idFirst && idField
+      )}
+      {(idSpan ? fields.slice(1) : fields).map(f => (
+        <Fragment key={f.name}>{renderField(f)}</Fragment>
+      ))}
+      {!idFirst && !idSpan && idField}
+    </form>
+  );
+
+  // La pestaña extra guarda por su cuenta: ahí solo se cierra, salvo que haya cambios sin guardar en la primera.
+  const { isDirty } = form.formState; // leído siempre: si no, react-hook-form no lo sigue
+  const soloCerrar = activeTab > 0 && !isDirty;
+  const dialogFooter = soloCerrar ? (
+    <div className="dialog-footer-btns mt-2">
+      <Button
+        label="Cerrar"
+        icon="fa-solid fa-xmark"
+        className="p-button-text"
+        onClick={() => setDialogVisible(false)}
+      />
+    </div>
+  ) : (
     <div className="dialog-footer-btns mt-2">
       <Button
         label="Cancelar"
@@ -247,21 +288,14 @@ export default function CatalogoPage({
         resizable={false}
       >
         <FormProvider {...form}>
-          <form className="form-grid" onSubmit={handleSave}>
-            {idSpan ? (
-              <div className="form-row-12">
-                {idFirst && idField}
-                {fields[0] && renderField({ ...fields[0], span: 12 - idSpan })}
-                {!idFirst && idField}
-              </div>
-            ) : (
-              idFirst && idField
-            )}
-            {(idSpan ? fields.slice(1) : fields).map(f => (
-              <Fragment key={f.name}>{renderField(f)}</Fragment>
-            ))}
-            {!idFirst && !idSpan && idField}
-          </form>
+          {pestana ? (
+            <TabView activeIndex={activeTab} onTabChange={e => setActiveTab(e.index)}>
+              <TabPanel header={cap(entityLabel)}>{formulario}</TabPanel>
+              <TabPanel header={pestana.titulo}>{pestana.contenido(editMode ? form.getValues('id') : null)}</TabPanel>
+            </TabView>
+          ) : (
+            formulario
+          )}
         </FormProvider>
       </Dialog>
     </div>

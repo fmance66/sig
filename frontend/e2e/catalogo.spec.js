@@ -34,6 +34,21 @@ test('alta, modificación y baja de un convenio', async ({ page }) => {
 
   await fila.getByRole('button').first().click();
   await expect(dialogo.locator('input[name="id"]')).toBeDisabled();
+
+  // Categorías: se guardan por separado, sin el Aceptar del convenio.
+  await dialogo.getByRole('tab', { name: 'Categorías' }).click();
+  await dialogo.getByRole('button', { name: 'Agregar categoría' }).click();
+  await dialogo.locator('input[name="id"]').fill('CAT/1');
+  await dialogo.locator('input[name="descripcion"]').fill('Categoría de prueba');
+  await dialogo.getByRole('button', { name: 'Agregar categoría' }).click();
+  await esperarToast(page, 'Categoría agregada');
+  const categoria = dialogo.locator('.p-datatable-tbody tr', { hasText: 'CAT/1' });
+  await categoria.getByRole('button').last().click();
+  await page.getByRole('button', { name: 'Eliminar' }).click();
+  await esperarToast(page, 'Categoría eliminada');
+  await expect(categoria).toHaveCount(0);
+  await dialogo.getByRole('tab', { name: 'Convenio' }).click();
+
   await dialogo.locator('input[name="descripcion"]').fill('Convenio de prueba modificado');
   await dialogo.getByRole('button', { name: 'Aceptar' }).click();
   await esperarToast(page, 'actualizado');

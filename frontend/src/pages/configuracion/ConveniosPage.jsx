@@ -1,4 +1,7 @@
 import CatalogoPage from './CatalogoPage';
+import CategoriasTab from './CategoriasTab';
+
+const PESTANA_CATEGORIAS = { titulo: 'Categorías', contenido: id => <CategoriasTab convenio={id} /> };
 
 export default function ConveniosPage() {
   return (
@@ -7,7 +10,8 @@ export default function ConveniosPage() {
       icon="fa-solid fa-file-contract"
       basePath="/convenios"
       entityLabel="convenio"
-      dialogWidth="650px"
+      dialogWidth="min(1100px, 95vw)"
+      pestana={PESTANA_CATEGORIAS}
       columns={[
         { field: 'id', header: 'Código', style: { width: '140px' } },
         { field: 'descripcion', header: 'Descripción' },

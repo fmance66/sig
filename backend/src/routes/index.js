@@ -62,9 +62,9 @@ mod('/listado-contribuciones', 'sueldos', require('./contribuciones'));
 mod('/informes', 'sueldos', require('./informes'));
 mod('/lsd', 'sueldos', require('./lsd'));
 
-mod('/convenios', 'configuracion', catalogo('sld_convenio',
-  ['descripcion', 'liquidacion', 'dias', 'horas', 'moneda', 'obra_social', 'grupo_de_conceptos', 'orden'],
-  ['dias', 'horas', 'orden'], 'convenio'));
+mod('/convenios', 'configuracion', require('./convenios'));
+
+mod('/categorias', 'configuracion', require('./categorias')); // de un convenio: ?convenio=X
 
 mod('/obras-sociales', 'configuracion', catalogo('sld_obra_social',
   ['descripcion', 'aporte_porcentaje', 'aporte_importe', 'retencion_porcentaje', 'retencion_importe', 'orden'],
