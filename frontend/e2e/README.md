@@ -42,4 +42,4 @@ A propósito, ninguna prueba liquida ni guarda comprobantes, porque corren contr
 
 ## Convención
 
-La empresa activa vive solo en memoria, así que las pruebas la eligen con `abrirConEmpresa()` y navegan con `irA()` (clicks en el menú). Un `page.goto()` a mitad de una prueba perdería la empresa.
+La empresa activa vive solo en memoria, así que las pruebas la eligen con `abrirConEmpresa()` y navegan con `irA()` (clicks en el menú y en las tarjetas del módulo). Un `page.goto()` a mitad de una prueba perdería la empresa.

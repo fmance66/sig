@@ -15,6 +15,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const LIQUIDACION_OPTIONS = [
   'MENSUAL',
@@ -51,7 +52,7 @@ export default function ConceptoGeneralPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [showForm, setShowForm] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY });
   const [saving, setSaving] = useState(false);

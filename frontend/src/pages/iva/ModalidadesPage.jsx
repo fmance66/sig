@@ -15,6 +15,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = { descripcion: '', orden: '' };
 
@@ -22,25 +24,23 @@ const esquemaForm = z.looseObject({
   descripcion: requerido('La descripción es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['descripcion'];
+
 export default function ModalidadesPage() {
   const { empresa } = useEmpresa();
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -139,7 +139,11 @@ export default function ModalidadesPage() {
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -172,8 +176,7 @@ export default function ModalidadesPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['descripcion']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay modalidades registradas"
           size="small"

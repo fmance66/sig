@@ -23,6 +23,8 @@ import ConceptosTab from './ConceptosTab';
 import BotonVolver from '../../components/BotonVolver';
 import './EmpleadosPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_EMPLEADOS = [];
 
@@ -137,6 +139,8 @@ const esquemaEmpleado = z.looseObject({
   apellido: requerido('El apellido es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria'];
+
 export default function EmpleadosPage() {
   const { empresa } = useEmpresa();
   const [searchParams] = useSearchParams();
@@ -147,7 +151,7 @@ export default function EmpleadosPage() {
   );
   const eliminar = useEliminarEmpleado(empresa?.id);
   const invalidarEmpleados = useInvalidarEmpleados();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaEmpleado), defaultValues: EMPTY_FORM });
@@ -155,8 +159,6 @@ export default function EmpleadosPage() {
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -346,7 +348,7 @@ export default function EmpleadosPage() {
   const hasPaginator = empleados.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? empleados.length) : empleados.length} registros
+      Total: {contarFiltradas(empleados, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
   const tableFooter =
@@ -383,8 +385,7 @@ export default function EmpleadosPage() {
         rowsPerPageOptions={[10, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={mostrarInactivos ? 'No hay empleados inactivos' : 'No hay empleados registrados'}

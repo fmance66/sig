@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoTexto } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const TIPO_OPTIONS = [
   { label: 'Texto', value: 'TEXT' },
@@ -62,24 +64,22 @@ const esquemaForm = z.looseObject({
   descripcion: requerido('La descripción es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
+
 export default function TiposTablaPage() {
   const [tipos, setTipos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     load();
   }, []);
-  useEffect(() => {
-    setVisibleCount(tipos.length);
-  }, [tipos]);
 
   async function load() {
     setLoading(true);
@@ -184,7 +184,9 @@ export default function TiposTablaPage() {
   );
 
   const hasPaginator = tipos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(tipos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -217,8 +219,7 @@ export default function TiposTablaPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['id', 'descripcion']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay tipos de tabla registrados"
           size="small"

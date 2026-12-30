@@ -11,12 +11,13 @@ import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 export default function NovedadesPorTablaPage() {
   const { empresa } = useEmpresa();
-  const [fecha, setFecha] = useState(null);
-  const [empleado, setEmpleado] = useState('');
-  const [tipoNovedad, setTipoNovedad] = useState('');
+  const [fecha, setFecha] = useRecordado('fecha', null);
+  const [empleado, setEmpleado] = useRecordado('empleado', '');
+  const [tipoNovedad, setTipoNovedad] = useRecordado('tipoNovedad', '');
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -25,6 +26,10 @@ export default function NovedadesPorTablaPage() {
   useEffect(() => {
     setFilas([]);
   }, [empresa?.id]);
+
+  useEffect(() => {
+    if (fecha) buscar();
+  }, []);
 
   async function buscar(f = fecha) {
     if (!f) {

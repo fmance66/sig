@@ -11,8 +11,12 @@ import BotonVolver from '../../components/BotonVolver';
 import TipoComprobanteDialog from './TipoComprobanteDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_REGISTROS = [];
+
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
 
 export default function TipoComprobantePage() {
   const { empresa } = useEmpresa();
@@ -20,10 +24,9 @@ export default function TipoComprobantePage() {
     errorMessage: 'No se pudo cargar el listado de tipos de comprobante',
   });
   const invalidar = useInvalidarTiposComprobante();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -91,7 +94,7 @@ export default function TipoComprobantePage() {
   const hasPaginator = registros.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -112,8 +115,7 @@ export default function TipoComprobantePage() {
         rowsPerPageOptions={[10, 15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay tipos de comprobante registrados"
         size="small"

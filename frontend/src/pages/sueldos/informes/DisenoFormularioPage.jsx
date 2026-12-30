@@ -15,6 +15,8 @@ import BuscadorTabla from '../../../components/BuscadorTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const ORIENTACION_OPTIONS = [
   { label: 'Vertical', value: 'VERTICAL' },
@@ -122,19 +124,20 @@ const esquemaFormulario = z.looseObject({
 const esquemaParametro = z.looseObject({ parametro: requerido('El parámetro es requerido') });
 const CONDICION_OPTIONS = CONDICION_SUGERENCIAS.map(v => ({ label: v, value: v }));
 
+const CAMPOS_BUSQUEDA = ['nombre', 'descripcion'];
+
 export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo = false }) {
   const { empresa } = useEmpresa();
   const [formularios, setFormularios] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activando, setActivando] = useState(null);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
   const form = useForm({ resolver: zodResolver(esquemaFormulario), defaultValues: EMPTY_FORM });
   const modeloFijo = useWatch({ control: form.control, name: 'modelo_fijo' });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
 
   const [parametros, setParametros] = useState([]);
   const [loadingParametros, setLoadingParametros] = useState(false);
@@ -150,10 +153,6 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(formularios.length);
-  }, [formularios]);
-
   // Al abrir el formulario de un parámetro (nuevo o editar), el modal puede estar
   // scrolleado más abajo (la sub-tabla de parámetros) — sin esto, el form aparece
   // arriba de la tabla y no se nota que se abrió.
@@ -425,7 +424,11 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
   );
 
   const hasPaginator = formularios.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(formularios, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -457,8 +460,7 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
         rowsPerPageOptions={[10, 15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['nombre', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay formularios registrados"
         size="small"

@@ -17,6 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoFecha, CampoNumero, CampoSelect, CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const ESTADO_OPTIONS = [
   { label: 'Abierta', value: 'ABIERTA' },
@@ -43,18 +45,19 @@ const esquemaForm = z.looseObject({
   periodo: requerido('El período es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['periodo'];
+
 export default function PeriodosPage() {
   const { empresa } = useEmpresa();
   const { data: periodos = SIN_REGISTROS, isLoading: loading } = usePeriodosIva(empresa?.id, {
     errorMessage: 'No se pudo cargar el listado de períodos',
   });
   const invalidar = useInvalidarPeriodosIva();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const [procesando, setProcesando] = useState(null); // periodo en curso (contabilizar/recalcular)
   const [resultado, setResultado] = useState(null); // { titulo, data } del último Contabilizar/Recalcular
   const toast = useNotificar();
@@ -233,9 +236,7 @@ export default function PeriodosPage() {
 
   const hasPaginator = periodos.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? periodos.length) : periodos.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(periodos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
   );
 
   const dialogFooter = (
@@ -269,8 +270,7 @@ export default function PeriodosPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['periodo']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay períodos registrados"
           size="small"

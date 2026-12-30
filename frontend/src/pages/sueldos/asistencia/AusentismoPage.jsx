@@ -17,6 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTextarea } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const EMPTY_FORM = { empleado: null, motivo: null, fecha_desde: null, fecha_hasta: null, observaciones: '' };
 
@@ -30,26 +32,24 @@ const esquemaForm = z.looseObject({
   fecha_desde: requerido('La fecha desde es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'motivo', 'motivo_desc'];
+
 export default function AusentismoPage() {
   const { empresa } = useEmpresa();
   const [ausentismos, setAusentismos] = useState([]);
   const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const { data: motivos = SIN_CATALOGO } = useCatalogo('/motivos-ausentismo', { errorMessage: null });
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(ausentismos.length);
-  }, [ausentismos]);
 
   async function load() {
     setLoading(true);
@@ -168,7 +168,11 @@ export default function AusentismoPage() {
   );
 
   const hasPaginator = ausentismos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(ausentismos, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && ausentismos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -203,8 +207,7 @@ export default function AusentismoPage() {
           rowsPerPageOptions={[10, 25, 50, 100]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['legajo', 'apellido', 'nombre', 'motivo', 'motivo_desc']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay ausentismos registrados"

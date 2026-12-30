@@ -8,6 +8,7 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -16,7 +17,8 @@ const money = v =>
 
 export default function RemuneracionPorConceptosPage() {
   const { empresa } = useEmpresa();
-  const [filtro, setFiltro] = useState({ ...FILTRO_VACIO, concepto: '' });
+  const [filtro, setFiltro] = useRecordado('filtro', { ...FILTRO_VACIO, concepto: '' });
+  const [consultado, setConsultado] = useRecordado('consultado', false);
   const [empleados, setEmpleados] = useState([]);
   const [loading, setLoading] = useState(false);
   const toast = useNotificar();
@@ -25,7 +27,13 @@ export default function RemuneracionPorConceptosPage() {
     setEmpleados([]);
   }, [empresa?.id]);
 
+  // Al volver a la pantalla se repite la consulta que había quedado a la vista.
+  useEffect(() => {
+    if (consultado) buscar();
+  }, []);
+
   async function buscar(f = filtro) {
+    setConsultado(true);
     setLoading(true);
     try {
       const res = await api.getRemuneracionPorConceptos({ ...f, empresa: empresa?.id });

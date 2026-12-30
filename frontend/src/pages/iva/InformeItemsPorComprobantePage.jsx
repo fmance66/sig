@@ -9,6 +9,7 @@ import BotonVolver from '../../components/BotonVolver';
 import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const MODULO_OPTIONS = [
   { label: 'Compra', value: 'COMPRA' },
@@ -27,8 +28,8 @@ const cantidad = v =>
 export default function InformeItemsPorComprobantePage() {
   const { empresa } = useEmpresa();
   const [periodos, setPeriodos] = useState([]);
-  const [modulo, setModulo] = useState('COMPRA');
-  const [periodo, setPeriodo] = useState(null);
+  const [modulo, setModulo] = useRecordado('modulo', 'COMPRA');
+  const [periodo, setPeriodo] = useRecordado('periodo', null);
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
   const toast = useNotificar();
@@ -41,7 +42,7 @@ export default function InformeItemsPorComprobantePage() {
         const lista = res.data.resultado;
         setPeriodos(lista);
         const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
-        setPeriodo(activo ? activo.periodo : null);
+        setPeriodo(actual => (lista.some(p => p.periodo === actual) ? actual : (activo?.periodo ?? null)));
       })
       .catch(() => setPeriodos([]));
   }, [empresa?.id]);

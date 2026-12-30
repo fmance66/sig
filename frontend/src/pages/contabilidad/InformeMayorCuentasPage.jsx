@@ -12,6 +12,7 @@ import BotonVolver from '../../components/BotonVolver';
 import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -22,8 +23,8 @@ const EMPTY_FILTRO = { cuenta: '', leyenda: '' };
 export default function InformeMayorCuentasPage() {
   const { empresa } = useEmpresa();
   const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
-  const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  const [ejercicio, setEjercicio] = useRecordado('ejercicio', null);
+  const [filtro, setFiltro] = useRecordado('filtro', EMPTY_FILTRO);
   // El de la última búsqueda: el PDF sale con lo que muestra la grilla, no con lo que se está escribiendo.
   const [filtroAplicado, setFiltroAplicado] = useState(EMPTY_FILTRO);
   const [cuentas, setCuentas] = useState([]);
@@ -40,7 +41,7 @@ export default function InformeMayorCuentasPage() {
         setEjercicios(lista);
         const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
         const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
+        setEjercicio(actual => (lista.some(e => e.id === actual) ? actual : (activo?.id ?? null)));
       })
       .catch(() => setEjercicios([]));
   }, [empresa?.id]);

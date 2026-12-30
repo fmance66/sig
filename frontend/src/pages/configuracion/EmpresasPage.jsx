@@ -20,6 +20,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoCheckbox, CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = {
   razon_social: '',
@@ -52,20 +54,21 @@ const esquemaForm = z.looseObject({
   razon_social: requerido('La razón social es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['cuit', 'razon_social', 'telefono'];
+
 export default function EmpresasPage() {
   const { data: empresas = SIN_REGISTROS, isLoading: loading } = useEmpresas({
     errorMessage: 'No se pudieron cargar las empresas',
   });
   const invalidar = useInvalidarEmpresas();
   const mostrarEnInicio = useMostrarEnInicio();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -161,9 +164,7 @@ export default function EmpresasPage() {
 
   const hasPaginator = empresas.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? empresas.length) : empresas.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(empresas, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
   );
   const tableFooter =
     !hasPaginator && empresas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
@@ -234,8 +235,7 @@ export default function EmpresasPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['cuit', 'razon_social', 'telefono']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay empresas registradas"

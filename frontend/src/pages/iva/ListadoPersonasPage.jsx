@@ -11,12 +11,16 @@ import BotonVolver from '../../components/BotonVolver';
 import PersonaDialog from './PersonaDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 // Compartido por "Proveedor"/"Listado de Proveedores" (modulo COMPRA) y
 // "Cliente"/"Listado de Clientes" (modulo VENTA) — mismo componente, textos
 // derivados de `modulo`. Listas acotadas (~250 filas por empresa), filtro
 // de texto client-side alcanza sin necesidad de filtro server-side.
 const SIN_REGISTROS = [];
+
+const CAMPOS_BUSQUEDA = ['razon_social', 'nombre_comercial', 'numero_documento'];
 
 export default function ListadoPersonasPage({ modulo }) {
   const { empresa } = useEmpresa();
@@ -27,10 +31,9 @@ export default function ListadoPersonasPage({ modulo }) {
     errorMessage: `No se pudo cargar el listado de ${etiquetaPlural.toLowerCase()}`,
   });
   const invalidar = useInvalidarPersonas();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -98,7 +101,7 @@ export default function ListadoPersonasPage({ modulo }) {
   const hasPaginator = registros.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -119,8 +122,7 @@ export default function ListadoPersonasPage({ modulo }) {
         rowsPerPageOptions={[15, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['razon_social', 'nombre_comercial', 'numero_documento']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaPlural.toLowerCase()} registrados`}
         size="small"

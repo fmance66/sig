@@ -11,6 +11,7 @@ import * as api from '../../../api/tiposTabla';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const N_COLUMNAS = 9;
 
@@ -36,7 +37,7 @@ function emptyValores(columnas) {
 
 export default function TablasPage() {
   const [tablas, setTablas] = useState([]);
-  const [tablaId, setTablaId] = useState(null);
+  const [tablaId, setTablaId] = useRecordado('tablaId', null);
   const [filas, setFilas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);

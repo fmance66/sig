@@ -8,6 +8,7 @@ import * as api from '../../../api/liquidaciones';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -37,7 +38,8 @@ function agruparPorEmpleado(recibos) {
 
 export default function RecibosAgrupadosEmpleadoPage() {
   const { empresa } = useEmpresa();
-  const [filtro, setFiltro] = useState(FILTRO_VACIO);
+  const [filtro, setFiltro] = useRecordado('filtro', FILTRO_VACIO);
+  const [consultado, setConsultado] = useRecordado('consultado', false);
   const [empleados, setEmpleados] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
@@ -47,7 +49,13 @@ export default function RecibosAgrupadosEmpleadoPage() {
     setEmpleados([]);
   }, [empresa?.id]);
 
+  // Al volver a la pantalla se repite la consulta que había quedado a la vista.
+  useEffect(() => {
+    if (consultado) buscar();
+  }, []);
+
   async function buscar(f = filtro) {
+    setConsultado(true);
     setLoading(true);
     try {
       const res = await api.getRecibos({ ...f, empresa: empresa?.id });

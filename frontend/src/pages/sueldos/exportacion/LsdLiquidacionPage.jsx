@@ -6,10 +6,11 @@ import * as api from '../../../api/lsd';
 import BotonVolver from '../../../components/BotonVolver';
 import './LsdConceptosPage.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 export default function LsdLiquidacionPage() {
   const { empresa } = useEmpresa();
-  const [periodo, setPeriodo] = useState(null);
+  const [periodo, setPeriodo] = useRecordado('periodo', null);
   const [generando, setGenerando] = useState(false);
   const toast = useNotificar();
 

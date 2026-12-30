@@ -14,6 +14,8 @@ import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } fro
 import { useCatalogo, useGuardarCatalogo, useEliminarCatalogo } from '../../api/catalogo';
 import './CatalogoPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_REGISTROS = [];
 
@@ -82,12 +84,11 @@ export default function CatalogoPage({
   });
   const guardar = useGuardarCatalogo(basePath);
   const eliminar = useEliminarCatalogo(basePath);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaCatalogo(fields)), defaultValues: emptyForm(fields) });
   // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -150,9 +151,7 @@ export default function CatalogoPage({
 
   const hasPaginator = registros.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(registros, globalFilter, filterFields)} registros</span>
   );
   const tableFooter =
     !hasPaginator && registros.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
@@ -219,7 +218,6 @@ export default function CatalogoPage({
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
         globalFilterFields={filterFields}
-        onValueChange={data => setFiltradas(data.length)}
         header={tableHeader}
         footer={tableFooter}
         emptyMessage={`No hay registros de ${entityLabel}`}

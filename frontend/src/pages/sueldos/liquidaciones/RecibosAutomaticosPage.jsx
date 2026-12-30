@@ -10,6 +10,7 @@ import Filtros from '../../../components/Filtros';
 import BotonVolver from '../../../components/BotonVolver';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { useEmpresa } from '../../../context/EmpresaContext';
+import { olvidarPantalla } from '../../../utils/useRecordado';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 
@@ -18,7 +19,7 @@ const EMPTY_FILTRO = { legajo: '', convenio: '', grupo: '', categoria: '', estad
 export default function RecibosAutomaticosPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { empresa } = useEmpresa();
+  const { empresa, recordados } = useEmpresa();
   const [periodo, setPeriodo] = useState(searchParams.get('periodo') || null);
   const [filtro, setFiltro] = useState(EMPTY_FILTRO);
   const [empleados, setEmpleados] = useState([]);
@@ -92,7 +93,11 @@ export default function RecibosAutomaticosPage() {
         detail: `Creados: ${r.creados} · Actualizados: ${r.actualizados} · Omitidos: ${r.omitidos} · Errores: ${r.errores.length}`,
         life: 6000,
       });
-      if (!r.errores.length) navigate(`/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(periodo)}`);
+      if (!r.errores.length) {
+        const url = `/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(periodo)}`;
+        olvidarPantalla(recordados, url);
+        navigate(url);
+      }
     } catch (err) {
       const msg = err.response?.data?.mensaje || 'No se pudieron generar los recibos';
       toast.current.show({ severity: 'error', summary: 'Error', detail: msg });

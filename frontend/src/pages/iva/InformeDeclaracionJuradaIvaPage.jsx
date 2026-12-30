@@ -7,6 +7,7 @@ import BotonVolver from '../../components/BotonVolver';
 import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const money = v =>
   '$' +
@@ -17,7 +18,7 @@ const money = v =>
 export default function InformeDeclaracionJuradaIvaPage() {
   const { empresa } = useEmpresa();
   const [periodos, setPeriodos] = useState([]);
-  const [periodo, setPeriodo] = useState(null);
+  const [periodo, setPeriodo] = useRecordado('periodo', null);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const toast = useNotificar();
@@ -30,7 +31,7 @@ export default function InformeDeclaracionJuradaIvaPage() {
         const lista = res.data.resultado;
         setPeriodos(lista);
         const activo = lista.find(p => p.estado === 'ACTIVA') || lista[0] || null;
-        setPeriodo(activo ? activo.periodo : null);
+        setPeriodo(actual => (lista.some(p => p.periodo === actual) ? actual : (activo?.periodo ?? null)));
       })
       .catch(() => setPeriodos([]));
   }, [empresa?.id]);

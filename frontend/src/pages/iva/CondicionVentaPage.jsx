@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = { descripcion: '', orden: '' };
 
@@ -25,19 +27,20 @@ const esquemaForm = z.looseObject({
   descripcion: requerido('La descripción es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['descripcion'];
+
 export default function CondicionVentaPage() {
   const { empresa } = useEmpresa();
   const { data: registros = SIN_REGISTROS, isLoading: loading } = useCondicionesVenta(empresa?.id, {
     errorMessage: 'No se pudo cargar el listado de condiciones de venta',
   });
   const invalidar = useInvalidarCondicionesVenta();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editId, setEditId] = useState(null);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -123,7 +126,7 @@ export default function CondicionVentaPage() {
   const hasPaginator = registros.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -158,8 +161,7 @@ export default function CondicionVentaPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['descripcion']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay condiciones de venta registradas"
           size="small"

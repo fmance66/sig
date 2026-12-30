@@ -10,20 +10,22 @@ import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_CUENTAS = [];
 const SI_NO = v => (v ? 'Sí' : 'No');
+
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
 
 export default function ListadoCuentasPage() {
   const { empresa } = useEmpresa();
   const { data: cuentas = SIN_CUENTAS, isLoading } = useCuentas(empresa?.id);
   const eliminar = useEliminarCuenta(empresa?.id);
   const invalidarCuentas = useInvalidarCuentas();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
-  // Cuántas filas deja ver el buscador (onValueChange); sin filtro, son todas.
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -88,9 +90,7 @@ export default function ListadoCuentasPage() {
 
   const hasPaginator = cuentas.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? cuentas.length) : cuentas.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(cuentas, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
   );
 
   return (
@@ -110,8 +110,7 @@ export default function ListadoCuentasPage() {
         rowsPerPageOptions={[15, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay cuentas registradas"
         size="small"

@@ -22,20 +22,21 @@ export async function abrirConEmpresa(page, empresa = EMPRESA) {
 
 // irA(page, 'Sueldos', 'Liquidaciones', 'Listado de recibos')
 export async function irA(page, modulo, ...menu) {
-  const menuLateral = page.locator('.app-sidebar');
-  // El menú arranca contraído, sin el árbol.
-  const expandir = menuLateral.getByRole('button', { name: 'Expandir menú' });
-  if (await expandir.isVisible()) await expandir.click();
-  const boton = menuLateral.locator('.module-btn', { hasText: modulo });
-  if (!(await boton.getAttribute('class')).includes('active')) await boton.click();
-  const arbol = menuLateral.locator('.menu-modulo.activo');
-  for (const [i, label] of menu.entries()) {
-    const esHoja = i === menu.length - 1;
-    const opcion = arbol.locator(esHoja ? '.menu-item' : '.menu-grupo', { hasText: label });
-    const exacta = opcion.filter({ has: page.getByText(label, { exact: true }) }).first();
-    if (!esHoja && (await exacta.getAttribute('aria-expanded')) === 'true') continue;
-    await exacta.click();
+  const boton = page.locator('.app-sidebar').getByRole('button', { name: modulo, exact: true });
+  await boton.click();
+  // Viniendo de otro módulo el primer clic retoma la última pantalla; con el módulo activo, va a sus tarjetas.
+  await expect(boton).toHaveClass(/active/);
+  await boton.click();
+  if (!menu.length) return;
+  // Las tarjetas muestran juntas todas las pantallas del grupo: los subgrupos intermedios no se ven.
+  let tarjetas = page.locator('.tarjetas--grupos .tarjeta');
+  if (menu.length > 1) {
+    tarjetas = tarjetas.filter({ has: page.getByRole('heading', { name: menu[0], exact: true }) });
   }
+  await tarjetas
+    .getByRole('link', { name: menu.at(-1), exact: true })
+    .first()
+    .click();
 }
 
 export async function esperarToast(page, texto) {

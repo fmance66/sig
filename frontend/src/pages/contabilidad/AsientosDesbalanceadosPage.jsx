@@ -21,7 +21,7 @@ const SIN_CUENTAS = [];
 
 export default function AsientosDesbalanceadosPage() {
   const { empresa } = useEmpresa();
-  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id, { recordar: true });
   const [asientos, setAsientos] = useState([]);
   const { data: cuentas = SIN_CUENTAS } = useCuentas(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);

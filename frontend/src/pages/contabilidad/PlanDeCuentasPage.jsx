@@ -10,6 +10,7 @@ import BotonVolver from '../../components/BotonVolver';
 import CuentaDialog from './CuentaDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const VACIO = [];
 const SI_NO = v => (v ? 'Sí' : 'No');
@@ -24,7 +25,7 @@ export default function PlanDeCuentasPage() {
   const loading = arbolQuery.isLoading || cuentasQuery.isLoading;
   const eliminar = useEliminarCuenta(empresa?.id);
   const invalidarCuentas = useInvalidarCuentas();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [cuentaEditando, setCuentaEditando] = useState(null);
   const toast = useNotificar();

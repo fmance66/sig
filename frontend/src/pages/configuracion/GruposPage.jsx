@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoNumero, CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = { id: null, nombre: '', descripcion: '', orden: null };
 
@@ -23,14 +25,15 @@ const esquemaForm = z.looseObject({
   nombre: requerido('El nombre es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['nombre', 'descripcion'];
+
 export default function GruposPage() {
   const [grupos, setGrupos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(0);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
@@ -42,9 +45,6 @@ export default function GruposPage() {
   useEffect(() => {
     load();
   }, []);
-  useEffect(() => {
-    setVisibleCount(grupos.length);
-  }, [grupos]);
 
   async function load() {
     setLoading(true);
@@ -155,7 +155,9 @@ export default function GruposPage() {
   );
 
   const hasPaginator = grupos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(grupos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
   const tableFooter =
     !hasPaginator && grupos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -210,8 +212,7 @@ export default function GruposPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['nombre', 'descripcion']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay grupos registrados"

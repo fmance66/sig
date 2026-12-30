@@ -15,6 +15,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoFecha, CampoNumero } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 function toIsoMonth(d) {
   if (!d) return null;
@@ -33,23 +35,21 @@ const esquemaForm = z.looseObject({
   periodo: requerido('El período es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['indice'];
+
 export default function CoeficientesPage() {
   const [coeficientes, setCoeficientes] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     load();
   }, []);
-  useEffect(() => {
-    setVisibleCount(coeficientes.length);
-  }, [coeficientes]);
 
   async function load() {
     setLoading(true);
@@ -164,7 +164,11 @@ export default function CoeficientesPage() {
   );
 
   const hasPaginator = coeficientes.length > 15;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(coeficientes, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && coeficientes.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -200,8 +204,7 @@ export default function CoeficientesPage() {
           paginatorRight={totalRegistros}
           footer={tableFooter}
           globalFilter={globalFilter}
-          globalFilterFields={['indice']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay coeficientes cargados"
           size="small"

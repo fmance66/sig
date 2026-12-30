@@ -12,8 +12,12 @@ import BotonVolver from '../../components/BotonVolver';
 import AsientoModeloDialog from './AsientoModeloDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_DATOS = [];
+
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
 
 export default function ListadoAsientosModeloPage() {
   const { empresa } = useEmpresa();
@@ -22,10 +26,9 @@ export default function ListadoAsientosModeloPage() {
   });
   const { data: cuentas = SIN_DATOS } = useCuentas(empresa?.id, { errorMessage: null });
   const invalidar = useInvalidarModelosAsiento();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [modeloEditando, setModeloEditando] = useState(null);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -91,9 +94,7 @@ export default function ListadoAsientosModeloPage() {
 
   const hasPaginator = modelos.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? modelos.length) : modelos.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(modelos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
   );
 
   return (
@@ -113,8 +114,7 @@ export default function ListadoAsientosModeloPage() {
         rowsPerPageOptions={[10, 15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay asientos modelo registrados"
         size="small"

@@ -20,6 +20,8 @@ import ConceptoClasesTab from './ConceptoClasesTab';
 import BotonVolver from '../../../components/BotonVolver';
 import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const COLUMNA_OPTIONS = [
   { label: 'Remunerativo', value: 'REMUNERATIVO' },
@@ -158,21 +160,22 @@ function CasillaLsd({ control, name, children }) {
   );
 }
 
+const CAMPOS_BUSQUEDA = ['id', 'descripcion', 'clase'];
+
 export default function ConceptosPage() {
   const { empresa } = useEmpresa();
   const { data: conceptos = SIN_REGISTROS, isLoading: loading } = useConceptos(empresa?.id, {
     errorMessage: 'No se pudieron cargar los conceptos',
   });
   const invalidar = useInvalidarConceptos();
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [columnaFiltro, setColumnaFiltro] = useState(null);
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
+  const [columnaFiltro, setColumnaFiltro] = useRecordado('columnaFiltro', null);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaConcepto), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   const registrosFiltrados = useMemo(() => {
@@ -359,7 +362,7 @@ export default function ConceptosPage() {
   const hasPaginator = registrosFiltrados.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registrosFiltrados.length) : registrosFiltrados.length} registros
+      Total: {contarFiltradas(registrosFiltrados, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -393,8 +396,7 @@ export default function ConceptosPage() {
         rowsPerPageOptions={[10, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion', 'clase']}
-        onValueChange={data => setFiltradas(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay conceptos registrados"
         size="small"

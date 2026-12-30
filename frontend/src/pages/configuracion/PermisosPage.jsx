@@ -8,12 +8,13 @@ import * as api from '../../api/grupos';
 import BotonVolver from '../../components/BotonVolver';
 import './PermisosPage.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const MODULO_LABELS = { sueldos: 'Sueldos', configuracion: 'Configuración', seguridad: 'Seguridad' };
 
 export default function PermisosPage() {
   const [grupos, setGrupos] = useState([]);
-  const [grupoId, setGrupoId] = useState(null);
+  const [grupoId, setGrupoId] = useRecordado('grupoId', null);
   const [permisos, setPermisos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);

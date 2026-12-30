@@ -19,7 +19,6 @@ const ALL_MODULES = [...MODULES, ...ADMIN_MODULES];
 const PERMISO_MODULOS = MODULOS_CON_PERMISO;
 
 export default function AppLayout() {
-  const [activeModuleId, setActiveModuleId] = useState(null);
   const navigate = useNavigate();
   const { empresa } = useEmpresa();
   const { hasPermiso } = useAuth();
@@ -47,10 +46,12 @@ export default function AppLayout() {
   // si no, al elegir otra empresa se sigue viendo Sueldos en vez del panel
   // general de esa empresa.
   const empresaAnterior = useRef(empresa?.id);
+  // Última ubicación de cada módulo, para volver a ella desde el menú lateral.
+  const ultimaUbicacion = useRef({});
   useEffect(() => {
     if (empresaAnterior.current === empresa?.id) return;
     empresaAnterior.current = empresa?.id;
-    setActiveModuleId(null);
+    ultimaUbicacion.current = {};
     navigate('/', { state: { moduleId: null } });
   }, [empresa?.id]);
 
@@ -61,17 +62,14 @@ export default function AppLayout() {
   );
 
   function irAPantalla(p) {
-    setActiveModuleId(p.modulo);
     navigate(p.path, { state: { moduleId: p.modulo } });
   }
 
   function handleHomeClick() {
-    setActiveModuleId(null);
     navigate('/');
   }
 
   function abrirModulo(moduleId) {
-    setActiveModuleId(moduleId);
     const mod = ALL_MODULES.find(m => m.id === moduleId);
     navigate(mod?.path ?? '/', { state: { moduleId } });
   }
@@ -82,6 +80,20 @@ export default function AppLayout() {
   // En la entrada de un módulo la miga actual es el módulo; en sus pantallas, un enlace a esa entrada.
   const enInicio = location.pathname === '/';
   const moduloInicio = enInicio ? ALL_MODULES.find(m => m.id === location.state?.moduleId) : null;
+  // Las rutas empiezan con el id del módulo, también las que no están en el menú (altas, detalles).
+  const moduloActivo = moduloInicio ?? ALL_MODULES.find(m => location.pathname.split('/')[1] === m.id);
+  const moduloActivoId = moduloActivo?.id;
+  useEffect(() => {
+    if (moduloActivoId) ultimaUbicacion.current[moduloActivoId] = location;
+  }, [moduloActivoId, location]);
+
+  // Otro módulo se retoma donde se lo dejó; el activo vuelve a sus tarjetas.
+  function elegirModulo(moduleId) {
+    const ultima = moduleId === moduloActivoId ? null : ultimaUbicacion.current[moduleId];
+    if (ultima) navigate(ultima, { state: ultima.state });
+    else abrirModulo(moduleId);
+  }
+
   const migaActual = pantallaActual?.label ?? moduloInicio?.label;
 
   return (
@@ -116,9 +128,10 @@ export default function AppLayout() {
         <MenuLateral
           modulos={modulos}
           modulosAdmin={modulosAdmin}
-          moduloActivo={activeModuleId}
+          moduloActivo={moduloActivoId}
+          enInicio={enInicio && !moduloInicio}
           onInicio={handleHomeClick}
-          onModulo={id => abrirModulo(activeModuleId === id ? null : id)}
+          onModulo={elegirModulo}
         />
 
         <div className="app-main">

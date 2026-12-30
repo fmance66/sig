@@ -15,6 +15,8 @@ import BotonVolver from '../../components/BotonVolver';
 import ComprobanteDialog from './ComprobanteDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const money = v =>
   v === null || v === undefined
@@ -26,32 +28,29 @@ const EMPTY_FILTRO = { periodo: null, persona: null, provincia: '', rubro: '', c
 // "Comprobante de Venta" (modulo VENTA).
 const SIN_DATOS = [];
 
+const CAMPOS_BUSQUEDA = ['razon_social', 'comprobante'];
+
 export default function ListadoComprobantesIvaPage({ modulo }) {
   const { empresa } = useEmpresa();
   const etiqueta = modulo === 'VENTA' ? 'venta' : 'compra';
   const etiquetaTitulo = modulo === 'VENTA' ? 'Comprobantes de Venta' : 'Comprobantes de Compra';
 
-  const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  const [filtro, setFiltro] = useRecordado('filtro', EMPTY_FILTRO);
   const [comprobantes, setComprobantes] = useState([]);
   const { data: periodos = SIN_DATOS } = usePeriodosIva(empresa?.id, { errorMessage: null });
   const { data: personas = SIN_DATOS } = usePersonas(modulo, empresa?.id, { errorMessage: null });
   const { data: condicionesVenta = SIN_DATOS } = useCondicionesVenta(empresa?.id, { errorMessage: null });
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [visibleCount, setVisibleCount] = useState(0);
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [comprobanteRef, setComprobanteRef] = useState(null);
   const toast = useNotificar();
 
   useEffect(() => {
     if (!empresa) return;
-    buscar(EMPTY_FILTRO);
+    buscar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [empresa?.id, modulo]);
-
-  useEffect(() => {
-    setVisibleCount(comprobantes.length);
-  }, [comprobantes]);
 
   async function buscar(f = filtro) {
     if (!empresa) return;
@@ -120,7 +119,11 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
   );
 
   const hasPaginator = comprobantes.length > 15;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(comprobantes, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
 
   const periodoOptions = periodos.map(p => ({ label: p.periodo, value: p.periodo }));
   const personaOptions = personas.map(p => ({ label: `${p.id} — ${p.razon_social}`, value: p.id }));
@@ -215,8 +218,7 @@ export default function ListadoComprobantesIvaPage({ modulo }) {
         rowsPerPageOptions={[15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['razon_social', 'comprobante']}
-        onValueChange={data => setVisibleCount(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaTitulo.toLowerCase()} para los filtros seleccionados`}
         onRowClick={e => openEdit(e.data)}

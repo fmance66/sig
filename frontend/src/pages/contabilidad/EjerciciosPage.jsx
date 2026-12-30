@@ -18,6 +18,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const ESTADO_OPTIONS = [
   { label: 'Abierto', value: 'ABIERTO' },
@@ -52,19 +54,20 @@ const esquemaForm = z.looseObject({
   id: requerido('El código es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
+
 export default function EjerciciosPage() {
   const { empresa } = useEmpresa();
   const { data: ejercicios = SIN_REGISTROS, isLoading: loading } = useEjercicios(empresa?.id, {
     errorMessage: 'No se pudo cargar el listado de ejercicios',
   });
   const invalidar = useInvalidarEjercicios();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -190,7 +193,7 @@ export default function EjerciciosPage() {
   const hasPaginator = ejercicios.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? ejercicios.length) : ejercicios.length} registros
+      Total: {contarFiltradas(ejercicios, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -225,8 +228,7 @@ export default function EjerciciosPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['id', 'descripcion']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay ejercicios registrados"
           size="small"

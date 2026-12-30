@@ -7,10 +7,12 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 export default function LibroSueldoPage() {
   const { empresa } = useEmpresa();
-  const [filtro, setFiltro] = useState(FILTRO_VACIO);
+  const [filtro, setFiltro] = useRecordado('filtro', FILTRO_VACIO);
+  const [consultado, setConsultado] = useRecordado('consultado', false);
   const [recibos, setRecibos] = useState([]);
   const [seleccion, setSeleccion] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,13 @@ export default function LibroSueldoPage() {
     setSeleccion([]);
   }, [empresa?.id]);
 
+  // Al volver a la pantalla se repite la consulta que había quedado a la vista.
+  useEffect(() => {
+    if (consultado) buscar();
+  }, []);
+
   async function buscar(f = filtro) {
+    setConsultado(true);
     setLoading(true);
     try {
       const res = await api.getRecibosSueldo({ ...f, empresa: empresa?.id });
@@ -36,6 +44,7 @@ export default function LibroSueldoPage() {
   }
 
   function vaciar() {
+    setConsultado(false);
     setRecibos([]);
     setSeleccion([]);
   }

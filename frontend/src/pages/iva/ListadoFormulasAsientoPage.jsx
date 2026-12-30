@@ -14,8 +14,12 @@ import BotonVolver from '../../components/BotonVolver';
 import FormulaAsientoDialog, { GRUPO_LABELS } from './FormulaAsientoDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_DATOS = [];
+
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
 
 export default function ListadoFormulasAsientoPage() {
   const { empresa } = useEmpresa();
@@ -26,18 +30,14 @@ export default function ListadoFormulasAsientoPage() {
   const { data: centrosCosto = SIN_DATOS } = useCentrosCosto(empresa?.id, { errorMessage: null });
   const { data: proyectos = SIN_DATOS } = useProyectos({ errorMessage: null });
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [modeloEditando, setModeloEditando] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id, grupo]);
-  useEffect(() => {
-    setVisibleCount(modelos.length);
-  }, [modelos]);
 
   async function load() {
     setLoading(true);
@@ -117,7 +117,9 @@ export default function ListadoFormulasAsientoPage() {
   );
 
   const hasPaginator = modelos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(modelos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
   const titulo = grupo && GRUPO_LABELS[grupo] ? `Fórmula de Asiento de ${GRUPO_LABELS[grupo]}` : 'Fórmulas de Asiento';
 
   return (
@@ -137,8 +139,7 @@ export default function ListadoFormulasAsientoPage() {
         rowsPerPageOptions={[10, 15, 25, 50]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['id', 'descripcion']}
-        onValueChange={data => setVisibleCount(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage="No hay fórmulas de asiento registradas"
         size="small"

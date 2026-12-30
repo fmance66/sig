@@ -9,6 +9,7 @@ import BotonVolver from '../../components/BotonVolver';
 import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -23,8 +24,8 @@ const PERIODO_OPTIONS = [
 export default function InformeLibroDiarioAcumuladoPage() {
   const { empresa } = useEmpresa();
   const [ejercicios, setEjercicios] = useState([]);
-  const [ejercicio, setEjercicio] = useState(null);
-  const [periodo, setPeriodo] = useState('mensual');
+  const [ejercicio, setEjercicio] = useRecordado('ejercicio', null);
+  const [periodo, setPeriodo] = useRecordado('periodo', 'mensual');
   const [grupos, setGrupos] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);
@@ -39,7 +40,7 @@ export default function InformeLibroDiarioAcumuladoPage() {
         setEjercicios(lista);
         const masReciente = [...lista].sort((a, b) => new Date(b.fecha_desde || 0) - new Date(a.fecha_desde || 0))[0];
         const activo = lista.find(e => e.estado === 'ACTIVO') || masReciente || null;
-        setEjercicio(activo ? activo.id : null);
+        setEjercicio(actual => (lista.some(e => e.id === actual) ? actual : (activo?.id ?? null)));
       })
       .catch(() => setEjercicios([]));
   }, [empresa?.id]);

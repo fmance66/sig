@@ -10,6 +10,8 @@ import BotonVolver from '../../components/BotonVolver';
 import ItemDialog from './ItemDialog';
 import './iva.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SI_NO = v => (v ? 'Sí' : 'No');
 
@@ -17,24 +19,22 @@ const SI_NO = v => (v ? 'Sí' : 'No');
 // e "Ítem de Venta"/"Listado de Ítems de Venta" (modulo VENTA). OJO: iva_item
 // no tiene datos reales migrados en ninguna de las 6 empresas — la pantalla
 // funciona pero no va a mostrar contenido contra datos reales todavía.
+const CAMPOS_BUSQUEDA = ['descripcion', 'grupo'];
+
 export default function ListadoItemsPage({ modulo }) {
   const { empresa } = useEmpresa();
   const etiqueta = modulo === 'VENTA' ? 'ítem de venta' : 'ítem de compra';
   const etiquetaTitulo = modulo === 'VENTA' ? 'Ítems de Venta' : 'Ítems de Compra';
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editando, setEditando] = useState(null);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id, modulo]);
-  useEffect(() => {
-    setVisibleCount(registros.length);
-  }, [registros]);
 
   async function load() {
     setLoading(true);
@@ -115,7 +115,11 @@ export default function ListadoItemsPage({ modulo }) {
   );
 
   const hasPaginator = registros.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
 
   return (
     <div className="page-iva">
@@ -134,8 +138,7 @@ export default function ListadoItemsPage({ modulo }) {
         rowsPerPageOptions={[15, 25, 50, 100]}
         paginatorRight={totalRegistros}
         globalFilter={globalFilter}
-        globalFilterFields={['descripcion', 'grupo']}
-        onValueChange={data => setVisibleCount(data.length)}
+        globalFilterFields={CAMPOS_BUSQUEDA}
         header={tableHeader}
         emptyMessage={`No hay ${etiquetaTitulo.toLowerCase()} registrados`}
         size="small"

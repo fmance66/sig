@@ -18,6 +18,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoTexto } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
@@ -26,18 +28,19 @@ const esquemaForm = z.looseObject({
   descripcion: requerido('La descripción es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
+
 export default function GruposDeConceptosPage() {
   const { empresa } = useEmpresa();
   const [grupos, setGrupos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(0);
   const [expandedRows, setExpandedRows] = useState(null);
   const [conceptosPorGrupo, setConceptosPorGrupo] = useState({});
   const toast = useNotificar();
@@ -49,9 +52,6 @@ export default function GruposDeConceptosPage() {
     setConceptosPorGrupo({});
     setExpandedRows(null);
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(grupos.length);
-  }, [grupos]);
 
   async function load() {
     setLoading(true);
@@ -179,7 +179,9 @@ export default function GruposDeConceptosPage() {
   );
 
   const hasPaginator = grupos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(grupos, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
 
   const dialogFooter = (
     <div className="dialog-footer-btns mt-2">
@@ -212,8 +214,7 @@ export default function GruposDeConceptosPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['id', 'descripcion']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay grupos de conceptos registrados"
           size="small"

@@ -12,6 +12,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
@@ -26,7 +27,7 @@ export default function RecibosPage() {
   const { empresa } = useEmpresa();
   const [recibos, setRecibos] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [filtro, setFiltro] = useState({ ...EMPTY_FILTRO, periodo: searchParams.get('periodo') || '' });
+  const [filtro, setFiltro] = useRecordado('filtro', { ...EMPTY_FILTRO, periodo: searchParams.get('periodo') || '' });
   const [expandedRows, setExpandedRows] = useState(null);
   const [conceptosPorRecibo, setConceptosPorRecibo] = useState({});
   const toast = useNotificar();

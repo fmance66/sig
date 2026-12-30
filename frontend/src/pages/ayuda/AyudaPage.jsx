@@ -68,10 +68,11 @@ export default function AyudaPage() {
             <li>
               <span className="step-num">3</span>
               <div>
-                <strong>Navegá por el menú lateral</strong>
+                <strong>Elegí la pantalla</strong>
                 <p>
-                  Al seleccionar un módulo se despliegan sus secciones en el panel izquierdo y como tarjetas en la
-                  pantalla. Los gráficos están en la sección Estadísticas de cada módulo.
+                  Cada módulo muestra sus secciones como tarjetas, con un enlace a cada pantalla. Al cambiar de módulo y
+                  volver, seguís en la pantalla donde estabas. Para ir a otra, volvé a hacer clic en el módulo o buscala
+                  con Ctrl+K. Los gráficos están en la sección Estadísticas de cada módulo.
                 </p>
               </div>
             </li>

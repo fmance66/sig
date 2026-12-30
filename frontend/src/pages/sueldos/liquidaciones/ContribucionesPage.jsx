@@ -10,6 +10,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -19,7 +20,7 @@ const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', gru
 
 export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
   const { empresa } = useEmpresa();
-  const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  const [filtro, setFiltro] = useRecordado('filtro', EMPTY_FILTRO);
   const [registros, setRegistros] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(null);

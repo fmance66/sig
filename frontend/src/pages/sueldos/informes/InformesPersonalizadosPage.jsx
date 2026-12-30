@@ -11,13 +11,14 @@ import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { useRecordado } from '../../../utils/useRecordado';
 
 export default function InformesPersonalizadosPage() {
   const { empresa } = useEmpresa();
   const [informes, setInformes] = useState([]);
-  const [informeId, setInformeId] = useState(null);
-  const [legajo, setLegajo] = useState('');
-  const [periodo, setPeriodo] = useState('');
+  const [informeId, setInformeId] = useRecordado('informeId', null);
+  const [legajo, setLegajo] = useRecordado('legajo', '');
+  const [periodo, setPeriodo] = useRecordado('periodo', '');
   const [resultado, setResultado] = useState({ columnas: [], filas: [] });
   const [loading, setLoading] = useState(false);
   const toast = useNotificar();
@@ -32,6 +33,10 @@ export default function InformesPersonalizadosPage() {
   useEffect(() => {
     setResultado({ columnas: [], filas: [] });
   }, [empresa?.id]);
+
+  useEffect(() => {
+    if (informeId) ejecutar();
+  }, []);
 
   async function ejecutar(id = informeId, per = periodo) {
     if (!id) {

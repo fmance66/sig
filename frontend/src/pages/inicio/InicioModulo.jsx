@@ -27,7 +27,7 @@ export default function InicioModulo({ mod, empresa }) {
           {grupos.map(g => (
             <section key={g.label} className="tarjeta">
               <h2 className="tarjeta-titulo">
-                <i className={g.icon} />
+                <i className={g.icon} aria-hidden="true" />
                 {g.label}
               </h2>
               <ul className="tarjeta-enlaces">

@@ -14,6 +14,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoTexto } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const api = createCatalogoApi('/feriados');
 
@@ -23,23 +25,21 @@ const esquemaForm = z.looseObject({
   fecha: requerido('La fecha es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['descripcion'];
+
 export default function FeriadosPage() {
   const [feriados, setFeriados] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     load();
   }, []);
-  useEffect(() => {
-    setVisibleCount(feriados.length);
-  }, [feriados]);
 
   async function load() {
     setLoading(true);
@@ -135,7 +135,9 @@ export default function FeriadosPage() {
   );
 
   const hasPaginator = feriados.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(feriados, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
   const tableFooter =
     !hasPaginator && feriados.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -170,8 +172,7 @@ export default function FeriadosPage() {
           rowsPerPageOptions={[10, 25, 50, 100]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['descripcion']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay feriados registrados"

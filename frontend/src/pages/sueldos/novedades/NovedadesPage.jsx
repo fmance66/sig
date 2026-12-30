@@ -17,6 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const EMPTY_FORM = { empleado: null, tipo_novedad: null, fecha: null, value: '' };
 
@@ -30,26 +32,24 @@ const esquemaForm = z.looseObject({
   fecha: requerido('La fecha es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'tipo_novedad', 'tipo_novedad_desc'];
+
 export default function NovedadesPage() {
   const { empresa } = useEmpresa();
   const [novedades, setNovedades] = useState([]);
   const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const { data: tipos = SIN_CATALOGO } = useCatalogo('/tipos-novedad', { errorMessage: null });
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(novedades.length);
-  }, [novedades]);
 
   async function load() {
     setLoading(true);
@@ -162,7 +162,11 @@ export default function NovedadesPage() {
   );
 
   const hasPaginator = novedades.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(novedades, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && novedades.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -197,8 +201,7 @@ export default function NovedadesPage() {
           rowsPerPageOptions={[10, 25, 50, 100]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo_novedad', 'tipo_novedad_desc']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay novedades registradas"

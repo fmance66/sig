@@ -18,6 +18,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoSelect } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const DIAS = [
   { value: 'LUNES', label: 'Lunes' },
@@ -48,27 +50,25 @@ const esquemaForm = z.looseObject({
   empleado: requerido('El empleado es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre'];
+
 export default function JornadaLaboralPage() {
   const { empresa } = useEmpresa();
   const [jornadas, setJornadas] = useState([]);
   const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(jornadas.length);
-  }, [jornadas]);
 
   async function load() {
     setLoading(true);
@@ -207,7 +207,9 @@ export default function JornadaLaboralPage() {
   );
 
   const hasPaginator = jornadas.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">Total: {contarFiltradas(jornadas, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
+  );
   const tableFooter =
     !hasPaginator && jornadas.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -242,8 +244,7 @@ export default function JornadaLaboralPage() {
           rowsPerPageOptions={[10, 25, 50, 100]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['legajo', 'apellido', 'nombre']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay jornadas laborales registradas"

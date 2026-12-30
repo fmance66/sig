@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import client from './client';
 import { useInvalidar, useListaEmpresa } from './consultas';
+import { useRecordado } from '../utils/useRecordado';
 
 export const getEjercicios = empresa => client.get('/contabilidad/ejercicios', { params: { empresa } });
 export const createEjercicio = data => client.post('/contabilidad/ejercicios', data);
@@ -25,10 +25,11 @@ function ejercicioPorDefecto(lista) {
 
 // Combo de ejercicio que arranca en el activo (o el más reciente). La elección
 // del usuario se guarda junto con la empresa para que al cambiar de empresa
-// vuelva al ejercicio por defecto de la nueva.
-export function useEjercicioSeleccionado(empresa) {
+// vuelva al ejercicio por defecto de la nueva. `recordar` es para los listados,
+// no para las pantallas que procesan el ejercicio entero (ver useRecordado).
+export function useEjercicioSeleccionado(empresa, { recordar = false } = {}) {
   const { data: ejercicios = SIN_EJERCICIOS } = useEjercicios(empresa);
-  const [elegido, setElegido] = useState(null);
+  const [elegido, setElegido] = useRecordado(recordar ? 'ejercicio' : null, null);
   const ejercicio = elegido && elegido.empresa === empresa ? elegido.id : ejercicioPorDefecto(ejercicios);
   return { ejercicios, ejercicio, setEjercicio: id => setElegido({ empresa, id }) };
 }

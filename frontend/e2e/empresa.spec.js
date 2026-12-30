@@ -19,14 +19,23 @@ test('modificar una empresa no pisa la clave de mail guardada', async ({ page })
   expect(enviado).not.toHaveProperty('mail_password');
 });
 
-test('el menú arranca contraído y recuerda si se lo deja abierto', async ({ page }) => {
-  const menu = page.locator('.app-sidebar');
-  await page.goto('/');
-  await expect(menu).toHaveClass(/colapsado/);
-  await menu.getByRole('button', { name: 'Expandir menú' }).click();
-  await page.reload();
-  await expect(menu).toBeVisible();
-  await expect(menu).not.toHaveClass(/colapsado/);
+test('desde una pantalla, el módulo activo del menú vuelve a sus tarjetas', async ({ page }) => {
+  await abrirConEmpresa(page);
+  await irA(page, 'Sueldos', 'Empleados', 'Empleados activos');
+  const sueldos = page.locator('.module-btn', { hasText: 'Sueldos' });
+  await expect(sueldos).toHaveClass(/active/);
+  await sueldos.click();
+  await expect(page.locator('.portada-titulo')).toHaveText('Sueldos');
+  await expect(sueldos).toHaveClass(/active/);
+});
+
+test('al volver a un módulo se retoma la pantalla en la que se estaba', async ({ page }) => {
+  await abrirConEmpresa(page);
+  await irA(page, 'I.V.A.', 'Compras', 'Comprobantes de Compra');
+  await page.locator('.module-btn', { hasText: 'Contabilidad' }).click();
+  await expect(page.locator('.portada-titulo')).toHaveText('Contabilidad');
+  await page.locator('.module-btn', { hasText: 'I.V.A.' }).click();
+  await expect(page.locator('.app-migas-actual')).toHaveText('Comprobantes de Compra');
 });
 
 test('al elegir empresa aparecen los módulos', async ({ page }) => {

@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoCheckbox, CampoNumero, CampoSelect, CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const TIPO_OPTIONS = [
   { label: 'Neto', value: 'NETO' },
@@ -72,18 +74,19 @@ const esquemaForm = z.looseObject({
   nombre: requerido('El nombre es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['id', 'nombre', 'alias'];
+
 export default function ImpuestosPage() {
   const { empresa } = useEmpresa();
   const { data: registros = SIN_REGISTROS, isLoading: loading } = useImpuestos(empresa?.id, {
     errorMessage: 'No se pudo cargar el listado de impuestos',
   });
   const invalidar = useInvalidarImpuestos();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -196,7 +199,7 @@ export default function ImpuestosPage() {
   const hasPaginator = registros.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? registros.length) : registros.length} registros
+      Total: {contarFiltradas(registros, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
 
@@ -231,8 +234,7 @@ export default function ImpuestosPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['id', 'nombre', 'alias']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay impuestos registrados"
           size="small"

@@ -19,6 +19,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
+import { olvidarPantalla, useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const TIPO_OPTIONS = [
   'MENSUAL',
@@ -87,21 +89,28 @@ const esquemaForm = z.looseObject({
   periodo: requerido('El período es requerido'),
 });
 
+const CAMPOS_BUSQUEDA = ['periodo', 'descripcion'];
+
 export default function LiquidacionesPage() {
   const navigate = useNavigate();
-  const { empresa } = useEmpresa();
+  const { empresa, recordados } = useEmpresa();
   const { data: liquidaciones = SIN_REGISTROS, isLoading: loading } = useLiquidaciones(empresa?.id, {
     errorMessage: 'No se pudieron cargar las liquidaciones',
   });
   const invalidar = useInvalidarLiquidaciones();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const valores = useWatch({ control: form.control });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
+
+  function verRecibos(periodo) {
+    const url = `/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(periodo)}`;
+    olvidarPantalla(recordados, url);
+    navigate(url);
+  }
 
   function openNew() {
     form.reset({ ...EMPTY_FORM, periodo: mesAnteriorPeriodo() });
@@ -195,7 +204,7 @@ export default function LiquidacionesPage() {
         className="p-button-text p-button-sm"
         tooltip="Ver recibos"
         tooltipOptions={{ position: 'top' }}
-        onClick={() => navigate(`/sueldos/liquidaciones/recibos?periodo=${encodeURIComponent(row.periodo)}`)}
+        onClick={() => verRecibos(row.periodo)}
       />
       <Button
         icon="fa-solid fa-bolt"
@@ -233,7 +242,7 @@ export default function LiquidacionesPage() {
   const hasPaginator = liquidaciones.length > 10;
   const totalRegistros = (
     <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? liquidaciones.length) : liquidaciones.length} registros
+      Total: {contarFiltradas(liquidaciones, globalFilter, CAMPOS_BUSQUEDA)} registros
     </span>
   );
   const tableFooter =
@@ -271,8 +280,7 @@ export default function LiquidacionesPage() {
           paginatorRight={totalRegistros}
           footer={tableFooter}
           globalFilter={globalFilter}
-          globalFilterFields={['periodo', 'descripcion']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay liquidaciones registradas"
           size="small"

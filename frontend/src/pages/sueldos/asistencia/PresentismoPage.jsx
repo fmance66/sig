@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect } from '../../../components/form/Campos';
+import { useRecordado } from '../../../utils/useRecordado';
+import { contarFiltradas } from '../../../utils/contarFiltradas';
 
 const TIPO_OPTIONS = [
   { label: 'Entrada', value: 'ENTRADA' },
@@ -32,25 +34,23 @@ const esquemaForm = z.looseObject({
   hora: requerido('La hora es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'tipo'];
+
 export default function PresentismoPage() {
   const { empresa } = useEmpresa();
   const [presentismos, setPresentismos] = useState([]);
   const { data: empleados = SIN_EMPLEADOS } = useEmpleados(empresa?.id, 'activo');
   const [loading, setLoading] = useState(false);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(0);
   const toast = useNotificar();
 
   useEffect(() => {
     if (empresa) load();
   }, [empresa?.id]);
-  useEffect(() => {
-    setVisibleCount(presentismos.length);
-  }, [presentismos]);
 
   async function load() {
     setLoading(true);
@@ -159,7 +159,11 @@ export default function PresentismoPage() {
   );
 
   const hasPaginator = presentismos.length > 10;
-  const totalRegistros = <span className="total-registros">Total: {visibleCount} registros</span>;
+  const totalRegistros = (
+    <span className="total-registros">
+      Total: {contarFiltradas(presentismos, globalFilter, CAMPOS_BUSQUEDA)} registros
+    </span>
+  );
   const tableFooter =
     !hasPaginator && presentismos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -194,8 +198,7 @@ export default function PresentismoPage() {
           rowsPerPageOptions={[10, 25, 50, 100]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['legajo', 'apellido', 'nombre', 'tipo']}
-          onValueChange={data => setVisibleCount(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           footer={tableFooter}
           emptyMessage="No hay presentismos registrados"

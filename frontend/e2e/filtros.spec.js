@@ -43,3 +43,23 @@ for (const [menu, url] of [
     expect((await pedido).ok()).toBe(true);
   });
 }
+
+test('los filtros se recuerdan al ir a otro módulo y volver', async ({ page }) => {
+  await abrirConEmpresa(page);
+  await irA(page, 'I.V.A.', 'Compras', 'Comprobantes de Compra');
+  const combo = page.locator('.filtros-toolbar .p-dropdown').first();
+  await expect(combo).not.toHaveClass(/p-disabled/);
+  await combo.click();
+  const opcion = page.locator('.p-dropdown-panel .p-dropdown-item').first();
+  const periodo = (await opcion.innerText()).trim();
+  await opcion.click();
+  await page.locator('.buscador-tabla input').fill('banco');
+
+  await page.locator('.module-btn', { hasText: 'Contabilidad' }).click();
+  await expect(page.locator('.portada-titulo')).toHaveText('Contabilidad');
+  const pedido = page.waitForResponse(r => r.url().includes('/comprobantes') && /periodo=[^&]/.test(r.url()));
+  await page.locator('.module-btn', { hasText: 'I.V.A.' }).click();
+  expect((await pedido).ok()).toBe(true);
+  await expect(combo.locator('.p-dropdown-label')).toHaveText(periodo);
+  await expect(page.locator('.buscador-tabla input')).toHaveValue('banco');
+});

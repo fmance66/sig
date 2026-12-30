@@ -18,6 +18,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { useRecordado } from '../../utils/useRecordado';
 
 const money = v =>
   v === null || v === undefined
@@ -30,8 +31,8 @@ const SIN_MODELOS = [];
 
 export default function ListadoAsientosPage() {
   const { empresa } = useEmpresa();
-  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id);
-  const [filtro, setFiltro] = useState(EMPTY_FILTRO);
+  const { ejercicios, ejercicio, setEjercicio } = useEjercicioSeleccionado(empresa?.id, { recordar: true });
+  const [filtro, setFiltro] = useRecordado('filtro', EMPTY_FILTRO);
   // El de la última búsqueda: el PDF sale con lo que muestra la grilla, no con lo que se está escribiendo.
   const [filtroAplicado, setFiltroAplicado] = useState(EMPTY_FILTRO);
   const [asientos, setAsientos] = useState([]);

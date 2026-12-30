@@ -16,6 +16,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
+import { useRecordado } from '../../utils/useRecordado';
+import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
@@ -26,18 +28,19 @@ const esquemaForm = z.looseObject({
   descripcion: requerido('La descripción es requerida'),
 });
 
+const CAMPOS_BUSQUEDA = ['id', 'descripcion'];
+
 export default function CentrosDeCostoPage() {
   const { empresa } = useEmpresa();
   const { data: centros = SIN_REGISTROS, isLoading: loading } = useCentrosCosto(empresa?.id, {
     errorMessage: 'No se pudo cargar el listado de centros de costo',
   });
   const invalidar = useInvalidarCentrosCosto();
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useRecordado('globalFilter', '');
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaForm), defaultValues: EMPTY_FORM });
   const [saving, setSaving] = useState(false);
-  const [filtradas, setFiltradas] = useState(null);
   const toast = useNotificar();
 
   function openNew() {
@@ -121,9 +124,7 @@ export default function CentrosDeCostoPage() {
 
   const hasPaginator = centros.length > 10;
   const totalRegistros = (
-    <span className="total-registros">
-      Total: {globalFilter ? (filtradas ?? centros.length) : centros.length} registros
-    </span>
+    <span className="total-registros">Total: {contarFiltradas(centros, globalFilter, CAMPOS_BUSQUEDA)} registros</span>
   );
 
   const dialogFooter = (
@@ -157,8 +158,7 @@ export default function CentrosDeCostoPage() {
           rowsPerPageOptions={[10, 15, 25, 50]}
           paginatorRight={totalRegistros}
           globalFilter={globalFilter}
-          globalFilterFields={['id', 'descripcion']}
-          onValueChange={data => setFiltradas(data.length)}
+          globalFilterFields={CAMPOS_BUSQUEDA}
           header={tableHeader}
           emptyMessage="No hay centros de costo registrados"
           size="small"
