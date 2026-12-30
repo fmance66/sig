@@ -124,6 +124,39 @@
   height: 0.8rem;
 }
 
+/* Opciones de los desplegables. Los paneles se montan en un portal, fuera de la
+   página: sin esto cada pantalla que no pase su propio panelClassName queda con el
+   1rem de PrimeReact. */
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-empty-message,
+.p-multiselect-panel .p-multiselect-items .p-multiselect-item {
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+}
+
+/* Tamaño base de lo que no está dentro de .form-field ni de una barra. Selectores de
+   una sola clase a propósito: cualquier regla más específica les gana. */
+.p-inputtext {
+  font-size: 0.85rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.p-button:where(:not(.p-button-icon-only)) {
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  font-size: 0.82rem;
+  padding: 0.5rem 1rem;
+}
+
+/* Avisos y confirmaciones */
+.p-toast .p-toast-message-text,
+.p-confirm-dialog .p-confirm-dialog-message {
+  font-size: 0.88rem;
+}
+
 /* Tooltips (prop tooltip="..." de Button y demás componentes PrimeReact).
    También se renderizan en un portal fuera de cualquier contenedor, van
    globales para toda la app. */

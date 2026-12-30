@@ -405,6 +405,20 @@
   color: var(--sig-texto);
 }
 
+/* Título de sección dentro de un formulario o pestaña */
+.form-section-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sig-texto);
+  margin: 1.1rem 0 0.25rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--sig-borde);
+}
+
+.form-section-title:first-child {
+  margin-top: 0;
+}
+
 /* Mensaje de tab sin registro guardado todavía */
 .tab-empty-msg {
   display: flex;

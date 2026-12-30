@@ -19,11 +19,6 @@
 /* Toolbar, tamaño de tabla, paginador, form-grid/form-field, dialog-footer-btns,
    p-confirm-dialog: ver styles/global-tables.css */
 
-.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
-  font-size: 0.78rem;
-  padding: 0.3rem 0.75rem;
-}
-
 /* Tabs del modal empresa */
 .empresa-tabs .p-tabview-nav {
   font-size: 0.82rem;
