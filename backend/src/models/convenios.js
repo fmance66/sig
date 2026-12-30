@@ -5,6 +5,16 @@ const base = createCatalogoModel('sld_convenio',
   ['descripcion', 'liquidacion', 'dias', 'horas', 'moneda', 'obra_social', 'grupo_de_conceptos', 'orden'],
   ['dias', 'horas', 'orden']);
 
+// categorias: cuántas tiene, para mostrarlo en el listado.
+async function list() {
+  const { rows } = await pool.query(
+    `SELECT c.*, (SELECT COUNT(*)::int FROM sld_categoria k WHERE k.convenio = c.id) AS categorias
+     FROM sld_convenio c
+     ORDER BY c.orden NULLS LAST, c.id`
+  );
+  return rows;
+}
+
 // Cuántos empleados y recibos lo usan, de todas las empresas (los convenios son globales).
 async function getUso(id) {
   const { rows } = await pool.query(
@@ -28,4 +38,4 @@ async function remove(id) {
   return rowCount > 0;
 }
 
-module.exports = { ...base, getUso, remove };
+module.exports = { ...base, list, getUso, remove };

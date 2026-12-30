@@ -6,8 +6,8 @@ const CODIGO = 'E2E/PRUEBA 1';
 
 test('alta, modificación y baja de un convenio', async ({ page }) => {
   await abrirConEmpresa(page);
-  await irA(page, 'Configuración', 'Tablas Generales', 'Convenios');
-  await expect(page.locator('.catalogo-page-title', { hasText: 'Convenios' })).toBeVisible();
+  await irA(page, 'Configuración', 'Tablas Generales', 'Convenios y Categorías');
+  await expect(page.locator('.catalogo-page-title', { hasText: 'Convenios y Categorías' })).toBeVisible();
 
   const buscador = page.getByPlaceholder('Buscar...');
   const fila = page.locator('.p-datatable-tbody tr', { hasText: CODIGO });
@@ -32,7 +32,7 @@ test('alta, modificación y baja de un convenio', async ({ page }) => {
   await esperarToast(page, 'creado');
   await expect(fila).toContainText('Convenio de prueba');
 
-  await fila.getByRole('button').first().click();
+  await fila.locator('.acciones-col').getByRole('button').first().click();
   await expect(dialogo.locator('input[name="id"]')).toBeDisabled();
 
   // Categorías: se guardan por separado, sin el Aceptar del convenio.

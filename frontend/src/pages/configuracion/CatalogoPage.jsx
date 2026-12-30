@@ -79,7 +79,8 @@ export default function CatalogoPage({
   idFirst = true,
   idSpan = null,
   deleteLabelField = 'descripcion',
-  // Segunda pestaña del diálogo: { titulo, contenido(id) }; id es null si el registro todavía no se guardó.
+  // Segunda pestaña del diálogo: { titulo, contenido(id), campoCantidad }; id es null si el registro todavía no
+  // se guardó. campoCantidad: columna del listado con la cantidad, que abre directo esa pestaña.
   pestana = null,
 }) {
   const { data: registros = SIN_REGISTROS, isLoading } = useCatalogo(basePath, {
@@ -102,7 +103,7 @@ export default function CatalogoPage({
     setDialogVisible(true);
   }
 
-  function openEdit(row) {
+  function openEdit(row, tab = 0) {
     const next = { id: row.id ?? '' };
     fields.forEach(f => {
       if (f.type === 'date') next[f.name] = toDateInput(row[f.name]);
@@ -110,7 +111,7 @@ export default function CatalogoPage({
     });
     form.reset(next);
     setEditMode(true);
-    setActiveTab(0);
+    setActiveTab(tab);
     setDialogVisible(true);
   }
 
@@ -269,6 +270,24 @@ export default function CatalogoPage({
         {columns.map(col => (
           <Column key={col.field} field={col.field} header={col.header} sortable style={col.style} />
         ))}
+        {pestana?.campoCantidad && (
+          <Column
+            field={pestana.campoCantidad}
+            header={pestana.titulo}
+            sortable
+            style={{ width: '140px' }}
+            body={row => (
+              <Button
+                label={String(row[pestana.campoCantidad] ?? 0)}
+                icon="fa-solid fa-list"
+                className="p-button-text p-button-sm"
+                tooltip={`Ver ${pestana.titulo.toLowerCase()}`}
+                tooltipOptions={{ position: 'top' }}
+                onClick={() => openEdit(row, 1)}
+              />
+            )}
+          />
+        )}
         <Column
           body={accionesTemplate}
           header="Acciones"

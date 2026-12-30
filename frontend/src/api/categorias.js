@@ -12,12 +12,13 @@ export function useCategorias(convenio) {
   });
 }
 
-// La ficha y el listado de empleados muestran la descripción: también se refrescan.
+// También se refrescan la ficha y el listado de empleados (muestran la descripción) y el
+// listado de convenios (muestra cuántas categorías tiene cada uno).
 function useRefrescar() {
   const queryClient = useQueryClient();
   return () =>
-    ['categorias', 'empleados-categorias', 'empleados'].forEach(clave =>
-      queryClient.invalidateQueries({ queryKey: [clave] }),
+    [['categorias'], ['empleados-categorias'], ['empleados'], ['catalogo', '/convenios']].forEach(queryKey =>
+      queryClient.invalidateQueries({ queryKey }),
     );
 }
 

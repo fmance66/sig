@@ -1,12 +1,16 @@
 import CatalogoPage from './CatalogoPage';
 import CategoriasTab from './CategoriasTab';
 
-const PESTANA_CATEGORIAS = { titulo: 'Categorías', contenido: id => <CategoriasTab convenio={id} /> };
+const PESTANA_CATEGORIAS = {
+  titulo: 'Categorías',
+  campoCantidad: 'categorias',
+  contenido: id => <CategoriasTab convenio={id} />,
+};
 
 export default function ConveniosPage() {
   return (
     <CatalogoPage
-      title="Convenios"
+      title="Convenios y Categorías"
       icon="fa-solid fa-file-contract"
       basePath="/convenios"
       entityLabel="convenio"

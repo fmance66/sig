@@ -590,7 +590,7 @@ export const ADMIN_MODULES = [
         label: 'Tablas Generales',
         icon: 'fa-solid fa-table',
         items: [
-          { label: 'Convenios', icon: 'fa-solid fa-file-contract', path: '/configuracion/convenios' },
+          { label: 'Convenios y Categorías', icon: 'fa-solid fa-file-contract', path: '/configuracion/convenios' },
           { separator: true },
           { label: 'Obras Sociales', icon: 'fa-solid fa-heart-pulse', path: '/configuracion/obras-sociales' },
           { separator: true },

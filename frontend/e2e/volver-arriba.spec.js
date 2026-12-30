@@ -4,8 +4,8 @@ import { abrirConEmpresa, irA } from './helpers.js';
 test('en una página larga aparece el botón para volver arriba', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await abrirConEmpresa(page);
-  await irA(page, 'Configuración', 'Tablas Generales', 'Convenios');
-  await expect(page.locator('.catalogo-page-title', { hasText: 'Convenios' })).toBeVisible();
+  await irA(page, 'Configuración', 'Tablas Generales', 'Convenios y Categorías');
+  await expect(page.locator('.catalogo-page-title', { hasText: 'Convenios y Categorías' })).toBeVisible();
   const contenido = page.locator('.app-content');
   const boton = page.getByRole('button', { name: 'Volver arriba' });
   await expect(boton).toHaveCount(0);
