@@ -14,7 +14,13 @@ test('lista empleados activos e inactivos y abre una ficha', async ({ page }) =>
   const dialogo = page.getByRole('dialog');
   await expect(dialogo.locator('input[name="apellido"]')).not.toHaveValue('');
   await dialogo.getByRole('tab', { name: 'Convenio' }).click();
-  await expect(dialogo.locator('input[name="convenio"]')).toBeVisible();
+  const campo = nombre =>
+    dialogo
+      .locator('.form-field')
+      .filter({ has: page.getByText(nombre, { exact: true }) })
+      .locator('.p-dropdown');
+  await expect(campo('Convenio')).toBeVisible();
+  await expect(campo('Categoría')).toBeVisible();
   await dialogo.getByRole('button', { name: 'Cancelar' }).click();
   await expect(dialogo).toBeHidden();
 

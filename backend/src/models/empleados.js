@@ -4,7 +4,8 @@ const pool = require('../config/db');
 const LIST_COLS = `
   e.id, e.legajo, e.apellido, e.nombre, e.cuil, e.estado, e.fecha_ingreso, e.fecha_egreso,
   e.sexo, e.empresa, e.convenio, e.categoria, e.grupo, e.sueldo, e.liquidacion,
-  e.obra_social, e.sindicato, e.grupo_de_conceptos, e.orden
+  e.obra_social, e.sindicato, e.grupo_de_conceptos, e.orden,
+  COALESCE(NULLIF(cat.descripcion, ''), e.categoria) AS categoria_desc
 `;
 
 // Campos para detalle (todo excepto foto BYTEA)
@@ -36,10 +37,29 @@ async function list({ empresa, estado } = {}) {
   const { rows } = await pool.query(
     `SELECT ${LIST_COLS}
      FROM sld_empleado e
+     LEFT JOIN sld_categoria cat ON cat.convenio = e.convenio AND cat.id = e.categoria
      WHERE ($1::integer IS NULL OR e.empresa = $1)
        AND ($2::boolean IS NULL OR (lower(trim(e.estado)) = 'activo') = $2)
      ORDER BY e.orden NULLS LAST, e.apellido, e.nombre`,
     [empresaId, activo]
+  );
+  return rows;
+}
+
+// Opciones de los combos de la ficha. Van acá y no en /convenios porque esa ruta
+// exige permiso de Configuración.
+async function listConvenios() {
+  const { rows } = await pool.query(
+    'SELECT id, descripcion FROM sld_convenio ORDER BY orden NULLS LAST, id'
+  );
+  return rows;
+}
+
+async function listCategorias() {
+  const { rows } = await pool.query(
+    `SELECT convenio, id, COALESCE(NULLIF(descripcion, ''), id) AS descripcion
+     FROM sld_categoria
+     ORDER BY convenio, orden NULLS LAST, descripcion`
   );
   return rows;
 }
@@ -83,4 +103,4 @@ async function remove(id) {
   return rowCount > 0;
 }
 
-module.exports = { list, getById, create, update, remove };
+module.exports = { list, listConvenios, listCategorias, getById, create, update, remove };

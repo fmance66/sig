@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
@@ -14,7 +14,13 @@ import { CampoCheckbox, CampoFecha, CampoSelect, CampoTextarea, CampoTexto } fro
 import { useEmpresa } from '../../context/EmpresaContext';
 import BuscadorTabla from '../../components/BuscadorTabla';
 import * as api from '../../api/empleados';
-import { useEmpleados, useEliminarEmpleado, useInvalidarEmpleados } from '../../api/empleados';
+import {
+  useCategoriasEmpleado,
+  useConveniosEmpleado,
+  useEmpleados,
+  useEliminarEmpleado,
+  useInvalidarEmpleados,
+} from '../../api/empleados';
 import { toDate, toIsoDate } from '../../utils/dates';
 import FamiliaresTab from './FamiliaresTab';
 import NovedadesTab from './NovedadesTab';
@@ -27,6 +33,7 @@ import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
 
 const SIN_EMPLEADOS = [];
+const SIN_DATOS = [];
 
 const ESTADO_OPTIONS = [
   { label: 'Activo', value: 'activo' },
@@ -82,8 +89,8 @@ const EMPTY_FORM = {
   telefono: '',
   email: '',
   orden: '',
-  convenio: '',
-  categoria: '',
+  convenio: null,
+  categoria: null,
   sueldo: '',
   adicional: '',
   auxiliar: '',
@@ -139,7 +146,7 @@ const esquemaEmpleado = z.looseObject({
   apellido: requerido('El apellido es requerido'),
 });
 
-const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria'];
+const CAMPOS_BUSQUEDA = ['legajo', 'apellido', 'nombre', 'cuil', 'convenio', 'categoria_desc'];
 
 export default function EmpleadosPage() {
   const { empresa } = useEmpresa();
@@ -155,7 +162,21 @@ export default function EmpleadosPage() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const form = useForm({ resolver: zodResolver(esquemaEmpleado), defaultValues: EMPTY_FORM });
-  const [empleadoId, grupoDeConceptos] = useWatch({ control: form.control, name: ['id', 'grupo_de_conceptos'] });
+  const [empleadoId, grupoDeConceptos, convenio] = useWatch({
+    control: form.control,
+    name: ['id', 'grupo_de_conceptos', 'convenio'],
+  });
+  const { data: convenios = SIN_DATOS } = useConveniosEmpleado();
+  const { data: categorias = SIN_DATOS } = useCategoriasEmpleado();
+  const convenioOptions = useMemo(
+    () => convenios.map(c => ({ label: c.descripcion ? `${c.id} - ${c.descripcion}` : c.id, value: c.id })),
+    [convenios],
+  );
+  // El código de la categoría se repite entre convenios: solo valen las del elegido.
+  const categoriaOptions = useMemo(
+    () => categorias.filter(c => c.convenio === convenio).map(c => ({ label: c.descripcion, value: c.id })),
+    [categorias, convenio],
+  );
   const [saving, setSaving] = useState(false);
   const [loadingForm, setLoadingForm] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
@@ -203,8 +224,8 @@ export default function EmpleadosPage() {
         telefono: emp.telefono ?? '',
         email: emp.email ?? '',
         orden: emp.orden ?? '',
-        convenio: emp.convenio ?? '',
-        categoria: emp.categoria ?? '',
+        convenio: emp.convenio ?? null,
+        categoria: emp.categoria ?? null,
         sueldo: emp.sueldo ?? '',
         adicional: emp.adicional ?? '',
         auxiliar: emp.auxiliar ?? '',
@@ -398,7 +419,7 @@ export default function EmpleadosPage() {
         <Column field="cuil" header="CUIL" sortable style={{ width: '140px' }} />
         <Column body={fechaTemplate} header="Ingreso" sortField="fecha_ingreso" sortable style={{ width: '100px' }} />
         <Column field="convenio" header="Convenio" sortable style={{ width: '130px' }} />
-        <Column field="categoria" header="Categoría" sortable style={{ width: '100px' }} />
+        <Column field="categoria_desc" header="Categoría" sortable style={{ width: '160px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"
@@ -467,8 +488,25 @@ export default function EmpleadosPage() {
             <TabPanel header="Convenio">
               <div className="form-section-title">Salario</div>
               <div className="form-grid">
-                <CampoTexto name="convenio" label="Convenio" />
-                <CampoTexto name="categoria" label="Categoría" />
+                <CampoSelect
+                  name="convenio"
+                  label="Convenio"
+                  options={convenioOptions}
+                  placeholder="Seleccionar"
+                  filter
+                  showClear
+                  alCambiar={() => form.setValue('categoria', null, { shouldDirty: true })}
+                />
+                <CampoSelect
+                  name="categoria"
+                  label="Categoría"
+                  options={categoriaOptions}
+                  placeholder={convenio ? 'Seleccionar' : 'Elegí primero un convenio'}
+                  emptyMessage="El convenio no tiene categorías"
+                  disabled={!convenio}
+                  filter
+                  showClear
+                />
                 <CampoSelect
                   name="jornada"
                   label="Jornada"
