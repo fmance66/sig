@@ -16,7 +16,7 @@ const toDbValue = v => (v === '' ? null : v);
 
 async function list({ periodo, legajo, empresa, convenio, categoria, grupo, estado } = {}) {
   const { rows } = await pool.query(
-    `SELECT ${HEADER_COLS}, e.legajo, e.apellido, e.nombre, e.convenio, e.categoria, e.grupo
+    `SELECT ${HEADER_COLS}, e.legajo, e.apellido, e.nombre, e.convenio, e.categoria, e.grupo, l.fecha AS periodo_fecha
      FROM sld_recibo r
      JOIN sld_empleado e ON e.id = r.empleado
      LEFT JOIN sld_liquidacion l ON l.periodo = r.periodo AND l.empresa = r.empresa

@@ -25,10 +25,11 @@ async function list(filtro) {
   const keys = await matchingKeys(filtro);
   if (!keys.length) return [];
   const { rows } = await pool.query(
-    `SELECT r.periodo, r.empleado, r.numero, r.fecha_recibo, e.legajo, e.apellido, e.nombre,
+    `SELECT r.periodo, r.empleado, r.numero, r.fecha_recibo, l.fecha AS periodo_fecha, e.legajo, e.apellido, e.nombre,
             r.sueldo_neto, r.sueldo_bruto
      FROM sld_recibo r
      JOIN sld_empleado e ON e.id = r.empleado
+     LEFT JOIN sld_liquidacion l ON l.periodo = r.periodo AND l.empresa = r.empresa
      WHERE (r.periodo, r.empleado, r.numero) IN (${keys.map((_, i) => `($${i * 3 + 1},$${i * 3 + 2},$${i * 3 + 3})`).join(',')})
      ORDER BY e.legajo`,
     keys.flatMap(k => [k.periodo, k.empleado, k.numero])

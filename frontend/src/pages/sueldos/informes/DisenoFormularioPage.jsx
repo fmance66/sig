@@ -17,6 +17,7 @@ import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const ORIENTACION_OPTIONS = [
   { label: 'Vertical', value: 'VERTICAL' },
@@ -477,9 +478,9 @@ export default function DisenoFormularioPage({ api, titulo, icono, soportaActivo
             style={{ width: '80px', textAlign: 'center' }}
           />
         )}
-        <Column field="orientacion" header="Orientación" style={{ width: '120px' }} />
-        <Column field="pagina" header="Página" style={{ width: '100px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+        <Column sortable field="orientacion" header="Orientación" style={{ width: '120px' }} />
+        <Column sortable field="pagina" header="Página" style={{ width: '100px' }} />
+        <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '90px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

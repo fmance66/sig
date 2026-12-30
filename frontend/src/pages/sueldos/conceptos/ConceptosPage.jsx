@@ -22,6 +22,7 @@ import './conceptos.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const COLUMNA_OPTIONS = [
   { label: 'Remunerativo', value: 'REMUNERATIVO' },
@@ -406,9 +407,15 @@ export default function ConceptosPage() {
         <Column field="id" header="Código" sortable style={{ width: '90px' }} />
         <Column field="descripcion" header="Concepto" sortable />
         <Column field="columna" header="Columna" sortable style={{ width: '150px' }} />
-        <Column field="simbolo_unidad" header="Símbolo" style={{ width: '90px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
-        <Column body={activoTemplate} header="Activo" style={{ width: '80px', textAlign: 'center' }} />
+        <Column sortable field="simbolo_unidad" header="Símbolo" style={{ width: '90px' }} />
+        <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '90px' }} />
+        <Column
+          sortable
+          sortField="activo"
+          body={activoTemplate}
+          header="Activo"
+          style={{ width: '80px', textAlign: 'center' }}
+        />
         <Column
           body={accionesTemplate}
           header="Acciones"

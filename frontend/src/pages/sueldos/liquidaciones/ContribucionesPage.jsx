@@ -4,13 +4,19 @@ import { Column } from 'primereact/column';
 import { Button } from 'primereact/button';
 import * as api from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
+import FiltrosEmpleado from './FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const money = v =>
   v === null || v === undefined
@@ -163,22 +169,12 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
             <label>Legajo</label>
             <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
           </div>
-          <div className="form-field">
-            <label>Convenio</label>
-            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Categoría</label>
-            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Grupo</label>
-            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-          </div>
+          <FiltrosEmpleado filtro={filtro} onChange={handleFiltroChange} />
         </Filtros>
       </div>
 
       <DataTable
+        removableSort
         value={registros}
         loading={loading}
         size="small"
@@ -202,17 +198,27 @@ export default function ContribucionesPage({ columna = 'CONTRIBUCION' }) {
         dataKey="_id"
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" />
-        <Column field="periodo" header="Período" style={{ width: '110px' }} />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '100px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+        <Column sortable sortFunction={ordenarPeriodos} field="periodo" header="Período" style={{ width: '110px' }} />
+        <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '100px' }} />
         <Column
+          sortable
+          sortField="total"
+          sortFunction={ordenarNumeros}
           body={r => money(r.total)}
           header={esContribucion ? 'Contribución' : 'Auxiliar'}
           style={{ width: '130px' }}
         />
         {esContribucion && (
-          <Column body={r => money(r.costo_laboral)} header="Costo Laboral" style={{ width: '130px' }} />
+          <Column
+            sortable
+            sortField="costo_laboral"
+            sortFunction={ordenarNumeros}
+            body={r => money(r.costo_laboral)}
+            header="Costo Laboral"
+            style={{ width: '130px' }}
+          />
         )}
       </DataTable>
     </div>

@@ -17,6 +17,7 @@ import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoFecha, CampoNumero } from '../../components/form/Campos';
 import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 function toIsoMonth(d) {
   if (!d) return null;
@@ -213,14 +214,29 @@ export default function CoeficientesPage() {
         >
           <Column body={periodoTemplate} header="Período" sortField="id" sortable style={{ width: '140px' }} />
           <Column
+            sortFunction={ordenarNumeros}
             body={r => numeroTemplate(r.indice)}
             header="Índice"
             sortable
             sortField="indice"
             style={{ width: '140px' }}
           />
-          <Column body={r => numeroTemplate(r.indice_cierre)} header="Índice de Cierre" style={{ width: '160px' }} />
-          <Column body={r => numeroTemplate(r.coeficiente)} header="Coeficiente" style={{ width: '160px' }} />
+          <Column
+            sortable
+            sortField="indice_cierre"
+            sortFunction={ordenarNumeros}
+            body={r => numeroTemplate(r.indice_cierre)}
+            header="Índice de Cierre"
+            style={{ width: '160px' }}
+          />
+          <Column
+            sortable
+            sortField="coeficiente"
+            sortFunction={ordenarNumeros}
+            body={r => numeroTemplate(r.coeficiente)}
+            header="Coeficiente"
+            style={{ width: '160px' }}
+          />
           <Column
             body={accionesTemplate}
             header="Acciones"

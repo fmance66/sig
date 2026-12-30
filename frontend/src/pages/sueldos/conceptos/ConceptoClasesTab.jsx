@@ -3,6 +3,7 @@ import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Dropdown } from 'primereact/dropdown';
 import * as api from '../../../api/clasesConcepto';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 export default function ConceptoClasesTab({ clase, onChange, toast }) {
   const [clases, setClases] = useState([]);
@@ -55,15 +56,16 @@ export default function ConceptoClasesTab({ clase, onChange, toast }) {
 
       <div className="form-section-title">Grupos de la Clase</div>
       <DataTable
+        removableSort
         value={grupos}
         loading={loadingGrupos}
         emptyMessage={clase ? 'Esta clase no tiene grupos asignados' : 'Seleccioná una clase para ver sus grupos'}
         size="small"
         stripedRows
       >
-        <Column field="grupo" header="Grupo" style={{ width: '160px' }} />
-        <Column field="descripcion" header="Descripción" />
-        <Column field="orden" header="Orden" style={{ width: '100px' }} />
+        <Column sortable field="grupo" header="Grupo" style={{ width: '160px' }} />
+        <Column sortable field="descripcion" header="Descripción" />
+        <Column sortable sortFunction={ordenarNumeros} field="orden" header="Orden" style={{ width: '100px' }} />
       </DataTable>
     </div>
   );

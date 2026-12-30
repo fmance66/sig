@@ -6,6 +6,7 @@ import { useEmpresa } from '../../../context/EmpresaContext';
 import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
 
@@ -52,7 +53,8 @@ export default function ConceptosAcumuladosPage() {
     buscar(FILTRO_VACIO);
   }
 
-  const filaTotal = totales ? [{ ...totales, concepto: '', concepto_desc: 'Totales', _total: true }] : [];
+  // En el pie y no como una fila más: así queda siempre abajo al ordenar.
+  const total = campo => (totales && conceptos.length ? money(totales[campo]) : null);
   const totalRegistros = <span className="total-registros">Total: {conceptos.length} registros</span>;
   const tableFooter = conceptos.length > 0 ? <div className="table-footer-right">{totalRegistros}</div> : null;
 
@@ -68,24 +70,94 @@ export default function ConceptosAcumuladosPage() {
       <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={buscar} onLimpiar={limpiar} loading={loading} />
 
       <DataTable
-        value={[...conceptos, ...filaTotal]}
+        className="conceptos-acumulados-tabla"
+        removableSort
+        value={conceptos}
         loading={loading}
         size="small"
         stripedRows
         emptyMessage="Sin resultados para los filtros seleccionados"
-        rowClassName={row => (row._total ? 'informe-fila-total' : '')}
         footer={tableFooter}
       >
-        <Column field="concepto" header="Concepto" style={{ width: '90px' }} />
-        <Column field="concepto_desc" header="Descripción" />
-        <Column body={c => money(c.unidad)} header="Unidad" style={{ width: '100px' }} />
-        <Column body={c => money(c.remunerativo)} header="Remunerativo" style={{ width: '120px' }} />
-        <Column body={c => money(c.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
-        <Column body={c => money(c.sueldo_bruto)} header="Sueldo Bruto" style={{ width: '120px' }} />
-        <Column body={c => money(c.descuento)} header="Descuento" style={{ width: '110px' }} />
-        <Column body={c => money(c.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
-        <Column body={c => money(c.contribucion)} header="Contribución" style={{ width: '120px' }} />
-        <Column body={c => money(c.auxiliar)} header="Auxiliar" style={{ width: '100px' }} />
+        <Column field="concepto" sortable header="Concepto" style={{ width: '90px' }} />
+        <Column
+          field="concepto_desc"
+          sortable
+          header="Descripción"
+          footer={totales && conceptos.length ? 'Totales' : null}
+        />
+        <Column
+          sortable
+          sortField="unidad"
+          sortFunction={ordenarNumeros}
+          footer={total('unidad')}
+          body={c => money(c.unidad)}
+          header="Unidad"
+          style={{ width: '100px' }}
+        />
+        <Column
+          sortable
+          sortField="remunerativo"
+          sortFunction={ordenarNumeros}
+          footer={total('remunerativo')}
+          body={c => money(c.remunerativo)}
+          header="Remunerativo"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="no_remunerativo"
+          sortFunction={ordenarNumeros}
+          footer={total('no_remunerativo')}
+          body={c => money(c.no_remunerativo)}
+          header="No Remunerativo"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="sueldo_bruto"
+          sortFunction={ordenarNumeros}
+          footer={total('sueldo_bruto')}
+          body={c => money(c.sueldo_bruto)}
+          header="Sueldo Bruto"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="descuento"
+          sortFunction={ordenarNumeros}
+          footer={total('descuento')}
+          body={c => money(c.descuento)}
+          header="Descuento"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="sueldo_neto"
+          sortFunction={ordenarNumeros}
+          footer={total('sueldo_neto')}
+          body={c => money(c.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="contribucion"
+          sortFunction={ordenarNumeros}
+          footer={total('contribucion')}
+          body={c => money(c.contribucion)}
+          header="Contribución"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="auxiliar"
+          sortFunction={ordenarNumeros}
+          footer={total('auxiliar')}
+          body={c => money(c.auxiliar)}
+          header="Auxiliar"
+          style={{ width: '100px' }}
+        />
       </DataTable>
     </div>
   );

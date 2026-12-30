@@ -10,6 +10,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -110,6 +111,7 @@ export default function InformeLibroCentrosCostoPage() {
       </div>
 
       <DataTable
+        removableSort
         value={centros}
         loading={loading}
         size="small"
@@ -123,11 +125,32 @@ export default function InformeLibroCentrosCostoPage() {
         dataKey="centro_de_costo"
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="centro_de_costo" header="Centro de Costo" style={{ width: '150px' }} />
-        <Column field="descripcion" header="Descripción" />
-        <Column body={r => money(r.debe)} header="Debe" style={{ width: '140px' }} />
-        <Column body={r => money(r.haber)} header="Haber" style={{ width: '140px' }} />
-        <Column body={r => money(r.saldo)} header="Saldo" style={{ width: '140px' }} />
+        <Column sortable field="centro_de_costo" header="Centro de Costo" style={{ width: '150px' }} />
+        <Column sortable field="descripcion" header="Descripción" />
+        <Column
+          sortable
+          sortField="debe"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.debe)}
+          header="Debe"
+          style={{ width: '140px' }}
+        />
+        <Column
+          sortable
+          sortField="haber"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.haber)}
+          header="Haber"
+          style={{ width: '140px' }}
+        />
+        <Column
+          sortable
+          sortField="saldo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.saldo)}
+          header="Saldo"
+          style={{ width: '140px' }}
+        />
       </DataTable>
     </div>
   );

@@ -10,6 +10,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { avisarErrores } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const LIQUIDACION_OPTIONS = [
   'MENSUAL',
@@ -183,18 +184,37 @@ export default function ConceptosDeGrupoTab({ grupoId, empresa, toast }) {
         </div>
 
         <DataTable
+          removableSort
           value={conceptos}
           loading={loading}
           emptyMessage="No hay conceptos en este grupo"
           size="small"
           stripedRows
         >
-          <Column field="concepto" header="Concepto" style={{ width: '110px' }} />
-          <Column field="concepto_desc" header="Descripción" />
-          <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
-          <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
-          <Column field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
-          <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+          <Column sortable field="concepto" header="Concepto" style={{ width: '110px' }} />
+          <Column sortable field="concepto_desc" header="Descripción" />
+          <Column
+            sortable
+            sortFunction={ordenarNumeros}
+            field="unidad_manual"
+            header="Unidad"
+            style={{ width: '90px' }}
+          />
+          <Column
+            sortable
+            sortFunction={ordenarNumeros}
+            field="importe_manual"
+            header="Importe"
+            style={{ width: '110px' }}
+          />
+          <Column sortable field="liquidacion" header="Liquidación" style={{ width: '130px' }} />
+          <Column
+            sortable
+            sortField="vigencia_desde"
+            body={vigenciaTemplate}
+            header="Vigencia"
+            style={{ width: '170px' }}
+          />
           <Column
             body={accionesTemplate}
             header="Acciones"

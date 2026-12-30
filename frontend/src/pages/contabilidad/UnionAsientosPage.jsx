@@ -15,6 +15,7 @@ import Filtros from '../../components/Filtros';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -154,6 +155,7 @@ export default function UnionAsientosPage() {
       </div>
 
       <DataTable
+        removableSort
         value={asientos}
         loading={loading}
         size="small"
@@ -169,10 +171,17 @@ export default function UnionAsientosPage() {
         dataKey="numero"
       >
         <Column selectionMode="multiple" style={{ width: '3rem' }} />
-        <Column field="numero" header="Asiento" style={{ width: '100px' }} />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="leyenda" header="Leyenda" />
-        <Column body={r => money(r.saldo)} header="Saldo" style={{ width: '130px' }} />
+        <Column sortable field="numero" header="Asiento" style={{ width: '100px' }} />
+        <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+        <Column sortable field="leyenda" header="Leyenda" />
+        <Column
+          sortable
+          sortField="saldo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.saldo)}
+          header="Saldo"
+          style={{ width: '130px' }}
+        />
       </DataTable>
 
       <div className="sub-form mt-3">

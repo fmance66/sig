@@ -1,5 +1,6 @@
 import { Button } from 'primereact/button';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
+import FiltrosEmpleado from '../liquidaciones/FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import { useEmpresa } from '../../../context/EmpresaContext';
@@ -85,18 +86,7 @@ export default function InformeFiltro({
             <label>Legajo</label>
             <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleChange} />
           </div>
-          <div className="form-field">
-            <label>Convenio</label>
-            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Categoría</label>
-            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleChange} />
-          </div>
-          <div className="form-field">
-            <label>Grupo</label>
-            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleChange} />
-          </div>
+          <FiltrosEmpleado filtro={filtro} onChange={handleChange} />
           {!oculto('estado') && (
             <div className="form-field">
               <label>Estado</label>

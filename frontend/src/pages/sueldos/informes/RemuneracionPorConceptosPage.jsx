@@ -9,6 +9,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -93,12 +94,33 @@ export default function RemuneracionPorConceptosPage() {
       >
         <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Empleado" sortField="apellido" sortable />
-        <Column field="grupo" header="Grupo" style={{ width: '120px' }} />
-        <Column body={e => e.antiguedad ?? '—'} header="Antigüedad" style={{ width: '110px' }} />
-        <Column body={e => e.edad ?? '—'} header="Edad" style={{ width: '80px' }} />
-        <Column field="tarea" header="Tarea" />
-        <Column body={e => money(e.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
-        <Column field="orden" header="Orden" style={{ width: '90px' }} />
+        <Column sortable field="grupo" header="Grupo" style={{ width: '120px' }} />
+        <Column
+          sortable
+          sortField="antiguedad"
+          sortFunction={ordenarNumeros}
+          body={e => e.antiguedad ?? '—'}
+          header="Antigüedad"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="edad"
+          sortFunction={ordenarNumeros}
+          body={e => e.edad ?? '—'}
+          header="Edad"
+          style={{ width: '80px' }}
+        />
+        <Column sortable field="tarea" header="Tarea" />
+        <Column
+          sortable
+          sortField="sueldo_neto"
+          sortFunction={ordenarNumeros}
+          body={e => money(e.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
+        <Column sortable sortFunction={ordenarNumeros} field="orden" header="Orden" style={{ width: '90px' }} />
       </DataTable>
     </div>
   );

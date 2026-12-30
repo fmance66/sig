@@ -17,6 +17,7 @@ import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoSelect, CampoTexto } from '../../../components/form/Campos';
 import { useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const TABLA_OPTIONS = ['RECIBO', 'RECIBO_CONCEPTO', 'EMPLEADO', 'FAMILIAR'].map(v => ({ label: v, value: v }));
 const AGRUPACION_OPTIONS = [
@@ -303,9 +304,9 @@ export default function DisenoInformesPersonalizadosPage() {
         >
           <Column field="id" header="Informe" sortable style={{ width: '160px' }} />
           <Column field="descripcion" header="Descripción" sortable />
-          <Column field="tabla" header="Tabla" style={{ width: '150px' }} />
-          <Column field="agrupacion" header="Agrupación" style={{ width: '150px' }} />
-          <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+          <Column sortable field="tabla" header="Tabla" style={{ width: '150px' }} />
+          <Column sortable field="agrupacion" header="Agrupación" style={{ width: '150px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '90px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

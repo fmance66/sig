@@ -237,9 +237,21 @@ export default function EjerciciosPage() {
         >
           <Column field="id" header="Ejercicio" sortable style={{ width: '120px' }} />
           <Column field="descripcion" header="Descripción" sortable />
-          <Column body={row => fechaTemplate(row, 'fecha_desde')} header="Fecha Desde" style={{ width: '120px' }} />
-          <Column body={row => fechaTemplate(row, 'fecha_hasta')} header="Fecha Hasta" style={{ width: '120px' }} />
-          <Column body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
+          <Column
+            sortable
+            sortField="fecha_desde"
+            body={row => fechaTemplate(row, 'fecha_desde')}
+            header="Fecha Desde"
+            style={{ width: '120px' }}
+          />
+          <Column
+            sortable
+            sortField="fecha_hasta"
+            body={row => fechaTemplate(row, 'fecha_hasta')}
+            header="Fecha Hasta"
+            style={{ width: '120px' }}
+          />
+          <Column sortable sortField="estado" body={estadoTemplate} header="Estado" style={{ width: '130px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

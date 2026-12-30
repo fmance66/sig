@@ -17,6 +17,7 @@ import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
 import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const EMPTY_FORM = { leyenda: '', orden: '' };
 
@@ -178,7 +179,7 @@ export default function LeyendasPage() {
           removableSort
         >
           <Column field="leyenda" header="Leyenda" sortable />
-          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '100px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

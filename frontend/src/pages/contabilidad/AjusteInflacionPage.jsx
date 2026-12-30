@@ -15,6 +15,7 @@ import { toDate, toIsoDate } from '../../utils/dates';
 import BotonVolver from '../../components/BotonVolver';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -251,16 +252,38 @@ export default function AjusteInflacionPage() {
             </p>
           )}
           <DataTable
+            removableSort
             value={resultado.filas}
             size="small"
             stripedRows
             emptyMessage="Ningún saldo cambia con los filtros elegidos"
           >
-            <Column field="cuenta" header="Cuenta" style={{ width: '110px' }} />
-            <Column field="descripcion" header="Descripción" />
-            <Column body={r => money(r.saldo_historico)} header="Saldo Histórico" style={{ width: '150px' }} />
-            <Column body={r => money(r.ajuste)} header="Ajuste" style={{ width: '150px' }} />
-            <Column body={r => money(r.saldo_ajustado)} header="Saldo Ajustado" style={{ width: '150px' }} />
+            <Column sortable field="cuenta" header="Cuenta" style={{ width: '110px' }} />
+            <Column sortable field="descripcion" header="Descripción" />
+            <Column
+              sortable
+              sortField="saldo_historico"
+              sortFunction={ordenarNumeros}
+              body={r => money(r.saldo_historico)}
+              header="Saldo Histórico"
+              style={{ width: '150px' }}
+            />
+            <Column
+              sortable
+              sortField="ajuste"
+              sortFunction={ordenarNumeros}
+              body={r => money(r.ajuste)}
+              header="Ajuste"
+              style={{ width: '150px' }}
+            />
+            <Column
+              sortable
+              sortField="saldo_ajustado"
+              sortFunction={ordenarNumeros}
+              body={r => money(r.saldo_ajustado)}
+              header="Saldo Ajustado"
+              style={{ width: '150px' }}
+            />
           </DataTable>
           <div className="asiento-totales">
             <span>Total ajuste (contrapartida RECPAM): {money(resultado.totalAjuste)}</span>

@@ -18,6 +18,7 @@ import { avisarErrores, requerido } from '../../utils/esquemas';
 import { CampoTexto } from '../../components/form/Campos';
 import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 
@@ -167,7 +168,7 @@ export default function CentrosDeCostoPage() {
         >
           <Column field="id" header="Centro de Costo" sortable style={{ width: '180px' }} />
           <Column field="descripcion" header="Descripción" sortable />
-          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '100px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

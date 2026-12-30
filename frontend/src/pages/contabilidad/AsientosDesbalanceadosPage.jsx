@@ -11,6 +11,7 @@ import BotonVolver from '../../components/BotonVolver';
 import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -18,6 +19,9 @@ const money = v =>
     : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const SIN_CUENTAS = [];
+
+const diferencia = row => (Number(row.debe) || 0) - (Number(row.haber) || 0);
+const ordenarPorDiferencia = ({ data, order }) => [...data].sort((a, b) => order * (diferencia(a) - diferencia(b)));
 
 export default function AsientosDesbalanceadosPage() {
   const { empresa } = useEmpresa();
@@ -55,7 +59,7 @@ export default function AsientosDesbalanceadosPage() {
   }
 
   const fechaTemplate = row => (row.fecha ? new Date(row.fecha).toLocaleDateString('es-AR') : '—');
-  const diferenciaTemplate = row => money((Number(row.debe) || 0) - (Number(row.haber) || 0));
+  const diferenciaTemplate = row => money(diferencia(row));
 
   const accionesTemplate = row => (
     <div className="acciones-col">
@@ -98,6 +102,7 @@ export default function AsientosDesbalanceadosPage() {
       </div>
 
       <DataTable
+        removableSort
         value={asientos}
         loading={loading}
         size="small"
@@ -107,12 +112,33 @@ export default function AsientosDesbalanceadosPage() {
         paginatorRight={<span className="total-registros">Total: {asientos.length} registros</span>}
         emptyMessage={ejercicio ? 'No hay asientos desbalanceados en este ejercicio' : 'Elegí un ejercicio'}
       >
-        <Column field="numero" header="Asiento" style={{ width: '100px' }} />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="leyenda" header="Leyenda" />
-        <Column body={r => money(r.debe)} header="Debe" style={{ width: '130px' }} />
-        <Column body={r => money(r.haber)} header="Haber" style={{ width: '130px' }} />
-        <Column body={diferenciaTemplate} header="Diferencia" style={{ width: '130px' }} />
+        <Column sortable field="numero" header="Asiento" style={{ width: '100px' }} />
+        <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+        <Column sortable field="leyenda" header="Leyenda" />
+        <Column
+          sortable
+          sortField="debe"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.debe)}
+          header="Debe"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="haber"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.haber)}
+          header="Haber"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="diferencia"
+          sortFunction={ordenarPorDiferencia}
+          body={diferenciaTemplate}
+          header="Diferencia"
+          style={{ width: '130px' }}
+        />
         <Column
           body={accionesTemplate}
           header="Acciones"

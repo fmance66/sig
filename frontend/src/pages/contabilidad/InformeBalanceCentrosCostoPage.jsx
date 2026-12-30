@@ -10,6 +10,7 @@ import BotonDescargarPdf from '../../components/BotonDescargarPdf';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -92,15 +93,23 @@ export default function InformeBalanceCentrosCostoPage() {
       </div>
 
       <DataTable
+        removableSort
         value={centros}
         loading={loading}
         size="small"
         stripedRows
         emptyMessage={ejercicio ? 'No hay centros de costo registrados' : 'Elegí un ejercicio'}
       >
-        <Column field="centro_de_costo" header="Centro de Costo" style={{ width: '150px' }} />
-        <Column field="descripcion" header="Descripción" />
-        <Column body={r => money(r.saldo)} header="Saldo" style={{ width: '150px' }} />
+        <Column sortable field="centro_de_costo" header="Centro de Costo" style={{ width: '150px' }} />
+        <Column sortable field="descripcion" header="Descripción" />
+        <Column
+          sortable
+          sortField="saldo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.saldo)}
+          header="Saldo"
+          style={{ width: '150px' }}
+        />
       </DataTable>
     </div>
   );

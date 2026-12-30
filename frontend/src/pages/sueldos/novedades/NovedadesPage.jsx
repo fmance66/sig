@@ -212,9 +212,9 @@ export default function NovedadesPage() {
           <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
           <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
           <Column field="tipo_novedad" header="Novedad" sortable style={{ width: '160px' }} />
-          <Column field="tipo_novedad_desc" header="Descripción" />
+          <Column sortable field="tipo_novedad_desc" header="Descripción" />
           <Column body={fechaTemplate} header="Fecha" sortField="fecha" sortable style={{ width: '110px' }} />
-          <Column field="value" header="Valor" style={{ width: '120px' }} />
+          <Column sortable field="value" header="Valor" style={{ width: '120px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

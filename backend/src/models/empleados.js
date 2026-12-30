@@ -3,7 +3,7 @@ const pool = require('../config/db');
 // Campos para listado (sin foto BYTEA, sin campos voluminosos)
 const LIST_COLS = `
   e.id, e.legajo, e.apellido, e.nombre, e.cuil, e.estado, e.fecha_ingreso, e.fecha_egreso,
-  e.sexo, e.empresa, e.convenio, e.categoria, e.sueldo, e.liquidacion,
+  e.sexo, e.empresa, e.convenio, e.categoria, e.grupo, e.sueldo, e.liquidacion,
   e.obra_social, e.sindicato, e.grupo_de_conceptos, e.orden
 `;
 

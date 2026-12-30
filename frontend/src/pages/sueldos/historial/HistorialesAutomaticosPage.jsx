@@ -8,6 +8,7 @@ import { InputText } from 'primereact/inputtext';
 import { useCatalogo } from '../../../api/catalogo';
 import * as api from '../../../api/historialAutomatico';
 import FiltroTexto from '../liquidaciones/FiltroTexto';
+import FiltrosEmpleado from '../liquidaciones/FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import { toIsoDate } from '../../../utils/dates';
 import BotonVolver from '../../../components/BotonVolver';
@@ -166,18 +167,7 @@ export default function HistorialesAutomaticosPage() {
             <label>Legajo</label>
             <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
           </div>
-          <div className="form-field">
-            <label>Convenio</label>
-            <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Categoría</label>
-            <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-          </div>
-          <div className="form-field">
-            <label>Grupo</label>
-            <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-          </div>
+          <FiltrosEmpleado filtro={filtro} onChange={handleFiltroChange} />
           <div className="form-field">
             <label>Provincia</label>
             <FiltroTexto name="provincia" value={filtro.provincia} onChange={handleFiltroChange} />
@@ -198,6 +188,7 @@ export default function HistorialesAutomaticosPage() {
       </div>
 
       <DataTable
+        removableSort
         value={empleados}
         loading={loading}
         selection={seleccionados}
@@ -213,10 +204,10 @@ export default function HistorialesAutomaticosPage() {
         <Column selectionMode="multiple" style={{ width: '3rem' }} />
         <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" sortable sortField="apellido" />
-        <Column field="grupo" header="Grupo" style={{ width: '110px' }} />
-        <Column field="tarea" header="Tarea" />
-        <Column field="convenio" header="Convenio" style={{ width: '130px' }} />
-        <Column field="categoria" header="Categoría" style={{ width: '130px' }} />
+        <Column sortable field="grupo" header="Grupo" style={{ width: '110px' }} />
+        <Column sortable field="tarea" header="Tarea" />
+        <Column sortable field="convenio" header="Convenio" style={{ width: '130px' }} />
+        <Column sortable field="categoria" header="Categoría" style={{ width: '130px' }} />
       </DataTable>
     </div>
   );

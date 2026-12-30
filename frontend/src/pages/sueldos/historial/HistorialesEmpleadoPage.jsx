@@ -218,7 +218,7 @@ export default function HistorialesEmpleadoPage() {
           <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
           <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
           <Column field="campo" header="Campo" sortable style={{ width: '140px' }} />
-          <Column field="campo_desc" header="Descripción" />
+          <Column sortable field="campo_desc" header="Descripción" />
           <Column
             body={fechaTemplate('fecha_desde')}
             header="Fecha Desde"
@@ -226,8 +226,14 @@ export default function HistorialesEmpleadoPage() {
             sortable
             style={{ width: '110px' }}
           />
-          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-          <Column field="valor" header="Valor" style={{ width: '120px' }} />
+          <Column
+            sortable
+            sortField="fecha_hasta"
+            body={fechaTemplate('fecha_hasta')}
+            header="Fecha Hasta"
+            style={{ width: '110px' }}
+          />
+          <Column sortable field="valor" header="Valor" style={{ width: '120px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

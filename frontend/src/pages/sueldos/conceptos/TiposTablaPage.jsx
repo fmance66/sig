@@ -18,6 +18,7 @@ import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoTexto } from '../../../components/form/Campos';
 import { useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const TIPO_OPTIONS = [
   { label: 'Texto', value: 'TEXT' },
@@ -228,7 +229,7 @@ export default function TiposTablaPage() {
         >
           <Column field="id" header="Tabla" sortable style={{ width: '160px' }} />
           <Column field="descripcion" header="Descripción" sortable />
-          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '100px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

@@ -17,6 +17,7 @@ import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoTexto } from '../../../components/form/Campos';
 import { useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const EMPTY_FORM = { id: '', descripcion: '', orden: '' };
 const EMPTY_GRUPO = { grupo: '', orden: '' };
@@ -267,7 +268,7 @@ export default function ClasesConceptoPage() {
         >
           <Column field="id" header="Clase" sortable style={{ width: '180px' }} />
           <Column field="descripcion" header="Descripción" sortable />
-          <Column field="orden" header="Orden" sortable style={{ width: '100px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '100px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"
@@ -341,15 +342,22 @@ export default function ClasesConceptoPage() {
                 )}
               </div>
               <DataTable
+                removableSort
                 value={grupos}
                 loading={loadingGrupos}
                 emptyMessage="Esta clase no tiene grupos asignados"
                 size="small"
                 stripedRows
               >
-                <Column field="grupo" header="Grupo" style={{ width: '160px' }} />
-                <Column field="descripcion" header="Descripción" />
-                <Column field="orden" header="Orden" style={{ width: '100px' }} />
+                <Column sortable field="grupo" header="Grupo" style={{ width: '160px' }} />
+                <Column sortable field="descripcion" header="Descripción" />
+                <Column
+                  sortable
+                  sortFunction={ordenarNumeros}
+                  field="orden"
+                  header="Orden"
+                  style={{ width: '100px' }}
+                />
                 <Column
                   body={accionesGrupoTemplate}
                   header="Acciones"

@@ -8,6 +8,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -106,6 +107,7 @@ export default function RemuneracionPorEmpleadosPage() {
       <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={buscar} onLimpiar={limpiar} loading={loading} />
 
       <DataTable
+        removableSort
         value={empleados}
         loading={loading}
         expandedRows={expandedRows}
@@ -118,14 +120,49 @@ export default function RemuneracionPorEmpleadosPage() {
         footer={tableFooter}
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column field="apellido" header="Apellido" />
-        <Column field="nombre" header="Nombre" />
-        <Column body={e => e.items.length} header="N° Recibos" style={{ width: '110px' }} />
-        <Column body={e => money(e.totales.remunerativo)} header="Remunerativo" style={{ width: '120px' }} />
-        <Column body={e => money(e.totales.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
-        <Column body={e => money(e.totales.descuento)} header="Descuento" style={{ width: '110px' }} />
-        <Column body={e => money(e.totales.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable field="apellido" header="Apellido" />
+        <Column sortable field="nombre" header="Nombre" />
+        <Column
+          sortable
+          sortField="items.length"
+          sortFunction={ordenarNumeros}
+          body={e => e.items.length}
+          header="N° Recibos"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.remunerativo"
+          sortFunction={ordenarNumeros}
+          body={e => money(e.totales.remunerativo)}
+          header="Remunerativo"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.no_remunerativo"
+          sortFunction={ordenarNumeros}
+          body={e => money(e.totales.no_remunerativo)}
+          header="No Remunerativo"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.descuento"
+          sortFunction={ordenarNumeros}
+          body={e => money(e.totales.descuento)}
+          header="Descuento"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.sueldo_neto"
+          sortFunction={ordenarNumeros}
+          body={e => money(e.totales.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
       </DataTable>
     </div>
   );

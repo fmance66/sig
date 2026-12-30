@@ -51,7 +51,9 @@
 }
 
 /* Fila de total general, al pie de la tabla. */
-.informe-fila-total > td {
+.conceptos-acumulados-tabla .p-datatable-tfoot > tr > td {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.75rem;
   background: var(--sig-resaltado) !important;
   font-weight: 700;
   color: var(--sig-primario);

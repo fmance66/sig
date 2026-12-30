@@ -2,6 +2,11 @@ import { useState, useMemo } from 'react';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import * as api from '../../../api/liquidaciones';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const money = v =>
   v === null || v === undefined
@@ -67,6 +72,7 @@ export default function RecibosConceptosTable({ recibos, selection, onSelectionC
 
   return (
     <DataTable
+      removableSort
       value={rows}
       size="small"
       stripedRows
@@ -81,15 +87,56 @@ export default function RecibosConceptosTable({ recibos, selection, onSelectionC
     >
       {onSelectionChange && <Column selectionMode="multiple" style={{ width: '3rem' }} />}
       <Column expander style={{ width: '3rem' }} />
-      <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-      <Column body={nombreTemplate} header="Apellido y Nombre" />
-      <Column field="periodo" header="Período" style={{ width: '100px' }} />
-      <Column body={r => fecha(r.fecha_recibo)} header="Fecha" style={{ width: '100px' }} />
-      <Column body={r => money(r.remunerativo)} header="Remunerativo" style={{ width: '120px' }} />
-      <Column body={r => money(r.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
-      <Column body={r => money(r.descuento)} header="Descuento" style={{ width: '110px' }} />
-      <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
-      <Column body={r => money(r.sueldo_bruto)} header="Sueldo Bruto" style={{ width: '120px' }} />
+      <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+      <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+      <Column sortable sortFunction={ordenarPeriodos} field="periodo" header="Período" style={{ width: '100px' }} />
+      <Column
+        sortable
+        sortField="fecha_recibo"
+        body={r => fecha(r.fecha_recibo)}
+        header="Fecha"
+        style={{ width: '100px' }}
+      />
+      <Column
+        sortable
+        sortField="remunerativo"
+        sortFunction={ordenarNumeros}
+        body={r => money(r.remunerativo)}
+        header="Remunerativo"
+        style={{ width: '120px' }}
+      />
+      <Column
+        sortable
+        sortField="no_remunerativo"
+        sortFunction={ordenarNumeros}
+        body={r => money(r.no_remunerativo)}
+        header="No Remunerativo"
+        style={{ width: '130px' }}
+      />
+      <Column
+        sortable
+        sortField="descuento"
+        sortFunction={ordenarNumeros}
+        body={r => money(r.descuento)}
+        header="Descuento"
+        style={{ width: '110px' }}
+      />
+      <Column
+        sortable
+        sortField="sueldo_neto"
+        sortFunction={ordenarNumeros}
+        body={r => money(r.sueldo_neto)}
+        header="Sueldo Neto"
+        style={{ width: '120px' }}
+      />
+      <Column
+        sortable
+        sortField="sueldo_bruto"
+        sortFunction={ordenarNumeros}
+        body={r => money(r.sueldo_bruto)}
+        header="Sueldo Bruto"
+        style={{ width: '120px' }}
+      />
     </DataTable>
   );
 }

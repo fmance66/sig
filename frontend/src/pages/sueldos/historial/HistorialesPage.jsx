@@ -205,8 +205,14 @@ export default function HistorialesPage() {
             sortable
             style={{ width: '110px' }}
           />
-          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-          <Column field="valor" header="Valor" style={{ width: '140px' }} />
+          <Column
+            sortable
+            sortField="fecha_hasta"
+            body={fechaTemplate('fecha_hasta')}
+            header="Fecha Hasta"
+            style={{ width: '110px' }}
+          />
+          <Column sortable field="valor" header="Valor" style={{ width: '140px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

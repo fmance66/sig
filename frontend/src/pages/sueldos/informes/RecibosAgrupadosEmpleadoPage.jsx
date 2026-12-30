@@ -9,6 +9,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -87,6 +88,7 @@ export default function RecibosAgrupadosEmpleadoPage() {
       <InformeFiltro filtro={filtro} onChange={setFiltro} onBuscar={buscar} onLimpiar={limpiar} loading={loading} />
 
       <DataTable
+        removableSort
         value={empleados}
         loading={loading}
         expandedRows={expandedRows}
@@ -103,12 +105,33 @@ export default function RecibosAgrupadosEmpleadoPage() {
         footer={tableFooter}
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column field="apellido" header="Apellido" />
-        <Column field="nombre" header="Nombre" />
-        <Column body={g => g.items.length} header="N° Recibos" style={{ width: '110px' }} />
-        <Column body={g => money(g.totales.sueldo_bruto)} header="Sueldo Bruto" style={{ width: '120px' }} />
-        <Column body={g => money(g.totales.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable field="apellido" header="Apellido" />
+        <Column sortable field="nombre" header="Nombre" />
+        <Column
+          sortable
+          sortField="items.length"
+          sortFunction={ordenarNumeros}
+          body={g => g.items.length}
+          header="N° Recibos"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.sueldo_bruto"
+          sortFunction={ordenarNumeros}
+          body={g => money(g.totales.sueldo_bruto)}
+          header="Sueldo Bruto"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.sueldo_neto"
+          sortFunction={ordenarNumeros}
+          body={g => money(g.totales.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
       </DataTable>
     </div>
   );

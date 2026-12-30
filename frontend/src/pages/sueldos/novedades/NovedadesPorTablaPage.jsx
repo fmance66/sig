@@ -142,6 +142,7 @@ export default function NovedadesPorTablaPage() {
       </div>
 
       <DataTable
+        removableSort
         value={filas}
         loading={loading}
         editMode="cell"
@@ -151,10 +152,10 @@ export default function NovedadesPorTablaPage() {
         rows={15}
         emptyMessage="Elegí una fecha y buscá para cargar la matriz"
       >
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" />
-        <Column field="tipo_novedad" header="Novedad" style={{ width: '160px' }} />
-        <Column field="tipo_novedad_desc" header="Descripción" />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+        <Column sortable field="tipo_novedad" header="Novedad" style={{ width: '160px' }} />
+        <Column sortable field="tipo_novedad_desc" header="Descripción" />
         <Column
           field="value"
           header="Valor"

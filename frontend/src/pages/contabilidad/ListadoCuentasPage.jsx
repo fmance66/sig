@@ -12,6 +12,7 @@ import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
 import { contarFiltradas } from '../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const SIN_CUENTAS = [];
 const SI_NO = v => (v ? 'Sí' : 'No');
@@ -136,7 +137,7 @@ export default function ListadoCuentasPage() {
           body={row => SI_NO(row.monetaria)}
         />
         <Column field="id_padre" header="Cuenta Padre" sortable style={{ width: '130px' }} />
-        <Column field="orden" header="Orden" sortable style={{ width: '90px' }} />
+        <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '90px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

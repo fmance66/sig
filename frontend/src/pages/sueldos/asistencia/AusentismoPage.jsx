@@ -218,7 +218,7 @@ export default function AusentismoPage() {
           <Column field="legajo" header="Legajo" sortable style={{ width: '90px' }} />
           <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
           <Column field="motivo" header="Motivo" sortable style={{ width: '140px' }} />
-          <Column field="motivo_desc" header="Descripción" />
+          <Column sortable field="motivo_desc" header="Descripción" />
           <Column
             body={fechaTemplate('fecha_desde')}
             header="Fecha Desde"
@@ -226,7 +226,13 @@ export default function AusentismoPage() {
             sortable
             style={{ width: '110px' }}
           />
-          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
+          <Column
+            sortable
+            sortField="fecha_hasta"
+            body={fechaTemplate('fecha_hasta')}
+            header="Fecha Hasta"
+            style={{ width: '110px' }}
+          />
           <Column
             body={accionesTemplate}
             header="Acciones"

@@ -6,13 +6,19 @@ import { Button } from 'primereact/button';
 import { confirmDialog } from 'primereact/confirmdialog';
 import * as api from '../../../api/liquidaciones';
 import FiltroTexto from './FiltroTexto';
+import FiltrosEmpleado from './FiltrosEmpleado';
 import Filtros from '../../../components/Filtros';
 import PeriodoSelect from '../../../components/PeriodoSelect';
 import BotonVolver from '../../../components/BotonVolver';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const EMPTY_FILTRO = { periodo: '', legajo: '', convenio: '', categoria: '', grupo: '', estado: '' };
 
@@ -192,18 +198,7 @@ export default function RecibosPage() {
           <label>Legajo</label>
           <FiltroTexto name="legajo" value={filtro.legajo} onChange={handleFiltroChange} />
         </div>
-        <div className="form-field">
-          <label>Convenio</label>
-          <FiltroTexto name="convenio" value={filtro.convenio} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Categoría</label>
-          <FiltroTexto name="categoria" value={filtro.categoria} onChange={handleFiltroChange} />
-        </div>
-        <div className="form-field">
-          <label>Grupo</label>
-          <FiltroTexto name="grupo" value={filtro.grupo} onChange={handleFiltroChange} />
-        </div>
+        <FiltrosEmpleado filtro={filtro} onChange={handleFiltroChange} />
       </Filtros>
     </div>
   );
@@ -246,12 +241,40 @@ export default function RecibosPage() {
         <Column expander style={{ width: '3rem' }} />
         <Column field="legajo" header="Legajo" sortable style={{ width: '80px' }} />
         <Column body={nombreTemplate} header="Apellido y Nombre" sortField="apellido" sortable />
-        <Column field="periodo" header="Período" sortable style={{ width: '110px' }} />
+        <Column field="periodo" header="Período" sortable sortFunction={ordenarPeriodos} style={{ width: '110px' }} />
         <Column body={fechaTemplate} header="Fecha" sortField="fecha_recibo" sortable style={{ width: '100px' }} />
-        <Column body={r => money(r.remunerativo)} header="Remunerativo" style={{ width: '120px' }} />
-        <Column body={r => money(r.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
-        <Column body={r => money(r.descuento)} header="Descuento" style={{ width: '110px' }} />
-        <Column body={r => money(r.sueldo_neto)} header="Sueldo Neto" style={{ width: '120px' }} />
+        <Column
+          sortable
+          sortField="remunerativo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.remunerativo)}
+          header="Remunerativo"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="no_remunerativo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.no_remunerativo)}
+          header="No Remunerativo"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="descuento"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.descuento)}
+          header="Descuento"
+          style={{ width: '110px' }}
+        />
+        <Column
+          sortable
+          sortField="sueldo_neto"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.sueldo_neto)}
+          header="Sueldo Neto"
+          style={{ width: '120px' }}
+        />
         <Column
           body={accionesTemplate}
           header="Acciones"

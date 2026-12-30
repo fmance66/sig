@@ -19,6 +19,7 @@ import AsientoDialog from './AsientoDialog';
 import './contabilidad.css';
 import { useNotificar } from '../../context/NotificacionesContext';
 import { useRecordado } from '../../utils/useRecordado';
+import { ordenarNumeros } from '../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -312,6 +313,7 @@ export default function ListadoAsientosPage() {
       </div>
 
       <DataTable
+        removableSort
         value={asientos}
         loading={loading}
         size="small"
@@ -331,11 +333,18 @@ export default function ListadoAsientosPage() {
       >
         <Column selectionMode="multiple" style={{ width: '3rem' }} />
         <Column expander style={{ width: '3rem' }} />
-        <Column body={numeroTemplate} header="Asiento" style={{ width: '100px' }} />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="leyenda" header="Leyenda" />
-        <Column field="tipo" header="Tipo" style={{ width: '130px' }} />
-        <Column body={r => money(r.saldo)} header="Saldo" style={{ width: '130px' }} />
+        <Column sortable sortField="numero" body={numeroTemplate} header="Asiento" style={{ width: '100px' }} />
+        <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+        <Column sortable field="leyenda" header="Leyenda" />
+        <Column sortable field="tipo" header="Tipo" style={{ width: '130px' }} />
+        <Column
+          sortable
+          sortField="saldo"
+          sortFunction={ordenarNumeros}
+          body={r => money(r.saldo)}
+          header="Saldo"
+          style={{ width: '130px' }}
+        />
         <Column
           body={accionesTemplate}
           header="Acciones"

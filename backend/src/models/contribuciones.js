@@ -3,7 +3,7 @@ const pool = require('../config/db');
 async function list({ periodo, legajo, empresa, convenio, categoria, grupo, estado, columna } = {}) {
   const col = columna === 'AUXILIAR' ? 'AUXILIAR' : 'CONTRIBUCION';
   const { rows } = await pool.query(
-    `SELECT r.periodo, r.empleado, r.numero, r.fecha_recibo, e.legajo, e.apellido, e.nombre,
+    `SELECT r.periodo, r.empleado, r.numero, r.fecha_recibo, l.fecha AS periodo_fecha, e.legajo, e.apellido, e.nombre,
             r.contribucion, r.costo_laboral,
             COALESCE((SELECT SUM(rc.importe) FROM sld_recibo_concepto rc JOIN sld_concepto c ON c.id = rc.concepto AND c.empresa = rc.empresa
                       WHERE rc.periodo = r.periodo AND rc.empleado = r.empleado AND rc.numero = r.numero AND c.columna = $8), 0) AS total

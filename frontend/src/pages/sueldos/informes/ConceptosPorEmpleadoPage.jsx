@@ -9,6 +9,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const fecha = v => (v ? new Date(v).toLocaleDateString('es-AR') : '—');
 
@@ -96,6 +97,7 @@ export default function ConceptosPorEmpleadoPage() {
       />
 
       <DataTable
+        removableSort
         value={empleados}
         loading={loading}
         expandedRows={expandedRows}
@@ -108,10 +110,17 @@ export default function ConceptosPorEmpleadoPage() {
         footer={tableFooter}
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column field="apellido" header="Apellido" />
-        <Column field="nombre" header="Nombre" />
-        <Column body={e => e.conceptos.length} header="N° Conceptos" style={{ width: '120px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable field="apellido" header="Apellido" />
+        <Column sortable field="nombre" header="Nombre" />
+        <Column
+          sortable
+          sortField="conceptos.length"
+          sortFunction={ordenarNumeros}
+          body={e => e.conceptos.length}
+          header="N° Conceptos"
+          style={{ width: '120px' }}
+        />
       </DataTable>
     </div>
   );

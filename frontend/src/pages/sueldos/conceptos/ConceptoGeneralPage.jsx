@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const LIQUIDACION_OPTIONS = [
   'MENSUAL',
@@ -198,11 +199,29 @@ export default function ConceptoGeneralPage() {
           removableSort
         >
           <Column field="concepto" header="Concepto" sortable style={{ width: '110px' }} />
-          <Column field="concepto_desc" header="Descripción" />
-          <Column field="unidad_manual" header="Unidad" style={{ width: '90px' }} />
-          <Column field="importe_manual" header="Importe" style={{ width: '110px' }} />
+          <Column sortable field="concepto_desc" header="Descripción" />
+          <Column
+            sortable
+            sortFunction={ordenarNumeros}
+            field="unidad_manual"
+            header="Unidad"
+            style={{ width: '90px' }}
+          />
+          <Column
+            sortable
+            sortFunction={ordenarNumeros}
+            field="importe_manual"
+            header="Importe"
+            style={{ width: '110px' }}
+          />
           <Column field="liquidacion" header="Liquidación" sortable style={{ width: '130px' }} />
-          <Column body={vigenciaTemplate} header="Vigencia" style={{ width: '170px' }} />
+          <Column
+            sortable
+            sortField="vigencia_desde"
+            body={vigenciaTemplate}
+            header="Vigencia"
+            style={{ width: '170px' }}
+          />
           <Column
             body={accionesTemplate}
             header="Acciones"

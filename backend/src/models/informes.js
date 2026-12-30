@@ -156,9 +156,10 @@ async function conceptosPorEmpleado(filtro = {}) {
 }
 
 async function conceptosPorRecibo(filtro = {}) {
-  const orden = { empleado: 'e.apellido NULLS LAST, e.nombre NULLS LAST, r.periodo', concepto: 'rc.concepto, r.periodo', periodo: 'r.periodo, e.apellido NULLS LAST' }[filtro.orden] || 'e.apellido NULLS LAST, e.nombre NULLS LAST, r.periodo';
+  // El período es un nombre ("Agosto 2026"): se ordena por la fecha de su liquidación.
+  const orden = { empleado: 'e.apellido NULLS LAST, e.nombre NULLS LAST, l.fecha NULLS LAST, r.periodo', concepto: 'rc.concepto, l.fecha NULLS LAST, r.periodo', periodo: 'l.fecha NULLS LAST, r.periodo, e.apellido NULLS LAST' }[filtro.orden] || 'e.apellido NULLS LAST, e.nombre NULLS LAST, l.fecha NULLS LAST, r.periodo';
   const { rows } = await pool.query(
-    `SELECT e.legajo, e.apellido, e.nombre, r.periodo, rc.concepto, c.descripcion AS concepto_desc, rc.unidad, c.columna,
+    `SELECT e.legajo, e.apellido, e.nombre, r.periodo, l.fecha AS periodo_fecha, rc.concepto, c.descripcion AS concepto_desc, rc.unidad, c.columna,
             CASE WHEN c.columna = 'REMUNERATIVO' THEN rc.importe ELSE 0 END AS remunerativo,
             CASE WHEN c.columna = 'NO_REMUNERATIVO' THEN rc.importe ELSE 0 END AS no_remunerativo,
             CASE WHEN c.columna = 'DESCUENTO' THEN rc.importe ELSE 0 END AS descuento

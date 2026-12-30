@@ -143,16 +143,17 @@ export default function NovedadesTab({ empleadoId, toast }) {
         </div>
 
         <DataTable
+          removableSort
           value={novedades}
           loading={loading}
           emptyMessage="No hay novedades registradas"
           size="small"
           stripedRows
         >
-          <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
-          <Column field="tipo_novedad_desc" header="Descripción" />
-          <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-          <Column field="value" header="Valor" />
+          <Column sortable field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
+          <Column sortable field="tipo_novedad_desc" header="Descripción" />
+          <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+          <Column sortable field="value" header="Valor" />
           <Column
             body={accionesTemplate}
             header="Acciones"

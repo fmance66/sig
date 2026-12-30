@@ -14,6 +14,7 @@ import { toDate, toIsoDate } from '../../../utils/dates';
 import { useEmpresa } from '../../../context/EmpresaContext';
 import './liquidaciones.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -21,6 +22,10 @@ import { avisarErrores, requerido } from '../../../utils/esquemas';
 import { CampoFecha, CampoSelect, CampoTexto } from '../../../components/form/Campos';
 import { olvidarPantalla, useRecordado } from '../../../utils/useRecordado';
 import { contarFiltradas } from '../../../utils/contarFiltradas';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('fecha');
 
 const TIPO_OPTIONS = [
   'MENSUAL',
@@ -289,7 +294,7 @@ export default function LiquidacionesPage() {
           sortField="fecha"
           sortOrder={-1}
         >
-          <Column field="periodo" header="Período" sortable style={{ width: '150px' }} />
+          <Column field="periodo" header="Período" sortable sortFunction={ordenarPeriodos} style={{ width: '150px' }} />
           <Column field="descripcion" header="Descripción" sortable />
           <Column body={fechaTemplate('fecha')} header="Fecha" sortField="fecha" sortable style={{ width: '100px' }} />
           <Column
@@ -307,7 +312,7 @@ export default function LiquidacionesPage() {
             style={{ width: '110px' }}
           />
           <Column body={estadoTemplate} header="Estado" sortField="estado" sortable style={{ width: '110px' }} />
-          <Column field="orden" header="Orden" sortable style={{ width: '80px' }} />
+          <Column sortFunction={ordenarNumeros} field="orden" header="Orden" sortable style={{ width: '80px' }} />
           <Column
             body={accionesTemplate}
             header="Acciones"

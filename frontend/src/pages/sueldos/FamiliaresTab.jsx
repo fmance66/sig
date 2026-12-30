@@ -294,13 +294,14 @@ export default function FamiliaresTab({ empleadoId, toast }) {
         </div>
 
         <DataTable
+          removableSort
           value={familiares}
           loading={loading}
           emptyMessage="No hay familiares registrados"
           size="small"
           stripedRows
         >
-          <Column field="id" header="Familiar" style={{ width: '90px' }} />
+          <Column sortable field="id" header="Familiar" style={{ width: '90px' }} />
           <Column field="parentesco" header="Parentesco" sortable style={{ width: '130px' }} />
           <Column field="apellido" header="Apellido" sortable />
           <Column field="nombre" header="Nombre" sortable />

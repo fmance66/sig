@@ -152,17 +152,30 @@ export default function HistorialTab({ empleadoId, toast }) {
         </div>
 
         <DataTable
+          removableSort
           value={historial}
           loading={loading}
           emptyMessage="No hay historial registrado"
           size="small"
           stripedRows
         >
-          <Column field="campo" header="Campo" style={{ width: '130px' }} />
-          <Column field="campo_desc" header="Descripción" />
-          <Column body={fechaTemplate('fecha_desde')} header="Fecha Desde" style={{ width: '110px' }} />
-          <Column body={fechaTemplate('fecha_hasta')} header="Fecha Hasta" style={{ width: '110px' }} />
-          <Column field="valor" header="Valor" />
+          <Column sortable field="campo" header="Campo" style={{ width: '130px' }} />
+          <Column sortable field="campo_desc" header="Descripción" />
+          <Column
+            sortable
+            sortField="fecha_desde"
+            body={fechaTemplate('fecha_desde')}
+            header="Fecha Desde"
+            style={{ width: '110px' }}
+          />
+          <Column
+            sortable
+            sortField="fecha_hasta"
+            body={fechaTemplate('fecha_hasta')}
+            header="Fecha Hasta"
+            style={{ width: '110px' }}
+          />
+          <Column sortable field="valor" header="Valor" />
           <Column
             body={accionesTemplate}
             header="Acciones"

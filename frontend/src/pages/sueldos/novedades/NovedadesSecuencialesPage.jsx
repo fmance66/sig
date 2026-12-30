@@ -169,18 +169,19 @@ export default function NovedadesSecuencialesPage() {
   function renderGrid() {
     return (
       <DataTable
+        removableSort
         value={filas}
         loading={loading}
         size="small"
         stripedRows
         emptyMessage="Completá los datos y agregá la primera novedad"
       >
-        <Column field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
-        <Column field="tipo_novedad_desc" header="Descripción" />
-        <Column body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" />
-        <Column field="value" header="Valor" style={{ width: '120px' }} />
+        <Column sortable field="tipo_novedad" header="Novedad" style={{ width: '140px' }} />
+        <Column sortable field="tipo_novedad_desc" header="Descripción" />
+        <Column sortable sortField="fecha" body={fechaTemplate} header="Fecha" style={{ width: '110px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+        <Column sortable field="value" header="Valor" style={{ width: '120px' }} />
         <Column
           body={accionesTemplate}
           header="Acciones"

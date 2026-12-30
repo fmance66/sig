@@ -10,6 +10,7 @@ import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
 
 const money = v =>
   v === null || v === undefined
@@ -106,6 +107,7 @@ export default function ConceptosPorGrupoPage() {
       />
 
       <DataTable
+        removableSort
         value={grupos}
         loading={loading}
         expandedRows={expandedRows}
@@ -129,12 +131,40 @@ export default function ConceptosPorGrupoPage() {
         }
       >
         <Column expander style={{ width: '3rem' }} />
-        <Column field="id" header="Grupo" style={{ width: '120px' }} />
-        <Column field="descripcion" header="Descripción" />
-        <Column body={g => g.items.length} header="N° Conceptos" style={{ width: '120px' }} />
-        <Column body={g => money(g.totales.remunerativo)} header="Remunerativo" style={{ width: '130px' }} />
-        <Column body={g => money(g.totales.no_remunerativo)} header="No Remunerativo" style={{ width: '140px' }} />
-        <Column body={g => money(g.totales.descuento)} header="Descuento" style={{ width: '120px' }} />
+        <Column sortable field="id" header="Grupo" style={{ width: '120px' }} />
+        <Column sortable field="descripcion" header="Descripción" />
+        <Column
+          sortable
+          sortField="items.length"
+          sortFunction={ordenarNumeros}
+          body={g => g.items.length}
+          header="N° Conceptos"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.remunerativo"
+          sortFunction={ordenarNumeros}
+          body={g => money(g.totales.remunerativo)}
+          header="Remunerativo"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.no_remunerativo"
+          sortFunction={ordenarNumeros}
+          body={g => money(g.totales.no_remunerativo)}
+          header="No Remunerativo"
+          style={{ width: '140px' }}
+        />
+        <Column
+          sortable
+          sortField="totales.descuento"
+          sortFunction={ordenarNumeros}
+          body={g => money(g.totales.descuento)}
+          header="Descuento"
+          style={{ width: '120px' }}
+        />
       </DataTable>
     </div>
   );

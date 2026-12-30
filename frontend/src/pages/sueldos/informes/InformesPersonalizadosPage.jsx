@@ -125,6 +125,7 @@ export default function InformesPersonalizadosPage() {
       </div>
 
       <DataTable
+        removableSort
         value={resultado.filas}
         loading={loading}
         paginator={resultado.filas.length > 20}
@@ -135,7 +136,7 @@ export default function InformesPersonalizadosPage() {
         emptyMessage={informeId ? 'Sin resultados' : 'Elegí un informe'}
       >
         {resultado.columnas.map(c => (
-          <Column key={c.campo} field={c.campo} header={c.descripcion} />
+          <Column key={c.campo} sortable field={c.campo} header={c.descripcion} />
         ))}
       </DataTable>
     </div>

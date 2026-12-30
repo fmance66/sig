@@ -9,7 +9,12 @@ import * as api from '../../../api/informes';
 import BotonVolver from '../../../components/BotonVolver';
 import './informes.css';
 import { useNotificar } from '../../../context/NotificacionesContext';
+import { ordenarPorFecha } from '../../../utils/ordenarPorFecha';
 import { useRecordado } from '../../../utils/useRecordado';
+import { ordenarNumeros } from '../../../utils/ordenarNumeros';
+
+// El período es un nombre ("Agosto 2026", "2do SAC 2019"): por texto queda alfabético.
+const ordenarPeriodos = ordenarPorFecha('periodo_fecha');
 
 const money = v =>
   v === null || v === undefined
@@ -94,6 +99,7 @@ export default function ConceptosPorReciboPage() {
       </InformeFiltro>
 
       <DataTable
+        removableSort
         value={lineas}
         loading={loading}
         paginator={hasPaginator}
@@ -105,15 +111,43 @@ export default function ConceptosPorReciboPage() {
         stripedRows
         emptyMessage="Sin resultados para los filtros seleccionados"
       >
-        <Column field="legajo" header="Legajo" style={{ width: '90px' }} />
-        <Column body={nombreTemplate} header="Apellido y Nombre" />
-        <Column field="periodo" header="Período" style={{ width: '100px' }} />
-        <Column field="concepto" header="Concepto" style={{ width: '90px' }} />
-        <Column field="concepto_desc" header="Descripción" />
-        <Column body={l => money(l.unidad)} header="Unidad" style={{ width: '100px' }} />
-        <Column body={l => money(l.remunerativo)} header="Remunerativo" style={{ width: '120px' }} />
-        <Column body={l => money(l.no_remunerativo)} header="No Remunerativo" style={{ width: '130px' }} />
-        <Column body={l => money(l.descuento)} header="Descuento" style={{ width: '110px' }} />
+        <Column sortable field="legajo" header="Legajo" style={{ width: '90px' }} />
+        <Column sortable sortField="apellido" body={nombreTemplate} header="Apellido y Nombre" />
+        <Column sortable sortFunction={ordenarPeriodos} field="periodo" header="Período" style={{ width: '100px' }} />
+        <Column sortable field="concepto" header="Concepto" style={{ width: '90px' }} />
+        <Column sortable field="concepto_desc" header="Descripción" />
+        <Column
+          sortable
+          sortField="unidad"
+          sortFunction={ordenarNumeros}
+          body={l => money(l.unidad)}
+          header="Unidad"
+          style={{ width: '100px' }}
+        />
+        <Column
+          sortable
+          sortField="remunerativo"
+          sortFunction={ordenarNumeros}
+          body={l => money(l.remunerativo)}
+          header="Remunerativo"
+          style={{ width: '120px' }}
+        />
+        <Column
+          sortable
+          sortField="no_remunerativo"
+          sortFunction={ordenarNumeros}
+          body={l => money(l.no_remunerativo)}
+          header="No Remunerativo"
+          style={{ width: '130px' }}
+        />
+        <Column
+          sortable
+          sortField="descuento"
+          sortFunction={ordenarNumeros}
+          body={l => money(l.descuento)}
+          header="Descuento"
+          style={{ width: '110px' }}
+        />
       </DataTable>
     </div>
   );
