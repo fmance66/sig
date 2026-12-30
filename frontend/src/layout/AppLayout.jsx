@@ -9,13 +9,14 @@ import { EsqueletoPagina } from '../components/esqueletos/Esqueletos';
 import { PANTALLAS_ADMIN, PANTALLAS_MODULOS, pantallaDeRuta } from './pantallas';
 import { useEmpresa } from '../context/EmpresaContext';
 import { useAuth } from '../context/AuthContext';
+import { MODULOS_CON_PERMISO } from '../routes/permisoDeRuta';
 import './AppLayout.css';
 
 const ALL_MODULES = [...MODULES, ...ADMIN_MODULES];
 
 // Módulos de nivel superior que tienen un permiso asociado (ver constants/modulos.js
-// en el backend). 'ayuda'/'iva' no gatean nada — sin datos sensibles.
-const PERMISO_MODULOS = ['sueldos', 'configuracion', 'contabilidad'];
+// en el backend). 'ayuda' no exige permiso. Misma lista que el control de rutas.
+const PERMISO_MODULOS = MODULOS_CON_PERMISO;
 
 export default function AppLayout() {
   const [activeModuleId, setActiveModuleId] = useState(null);
