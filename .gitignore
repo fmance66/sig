@@ -22,6 +22,9 @@ Thumbs.db
 .claude/
 CLAUDE.md
 
+# Prototipos HTML de pantallas (solo locales)
+prototipos/
+
 # Dumps reales de sueldos / datos de empresas (sensibles, no van al repo)
 db/mysql/data/
 db/postgresql/data/
