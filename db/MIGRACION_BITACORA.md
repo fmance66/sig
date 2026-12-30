@@ -953,3 +953,15 @@ app. Hay tablas sin PK (`sld_concepto_de_grupo`): para esas se compara por su `U
 - Minucci Luis, Minucci Pablo y Zurawski: sin novedades (solo la fecha de backup).
 
 Respaldo previo: `db/postgresql/data/backup/sueldos_pre_merge_20261230.dump` (`pg_restore`).
+
+---
+
+## 23. Cuentas contables sin cuenta padre (2026-12-30)
+
+- En las empresas 1 y 5, 15 cuentas no tenían `id_padre` y la `12` (ACTIVO NO CORRIENTE) de cada una se apuntaba
+  a sí misma: faltaban o quedaban sueltas en el árbol del plan de cuentas y en el Balance General.
+- Migración `019_cuentas_padre_faltante.sql`: les asigna el rubro más cercano por `jerarquia`
+  (17 filas). El error viene del backup original: después de un reset completo hay que volver a
+  correrla (es repetible).
+
+Respaldo previo de la tabla: `db/postgresql/data/backup/cnt_cuenta_pre_019_20261230.sql`.
