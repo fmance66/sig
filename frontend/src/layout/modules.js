@@ -61,18 +61,6 @@ export const MODULES = [
         ],
       },
       {
-        label: 'Estadísticas',
-        icon: 'fa-solid fa-chart-pie',
-        items: [
-          {
-            label: 'Estadísticas de Contabilidad',
-            icon: 'fa-solid fa-chart-column',
-            path: '/contabilidad/estadisticas',
-          },
-          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
-        ],
-      },
-      {
         label: 'Informes',
         icon: 'fa-solid fa-chart-column',
         items: [
@@ -100,6 +88,18 @@ export const MODULES = [
             icon: 'fa-solid fa-scale-balanced',
             path: '/contabilidad/informes/balance-centros-costo',
           },
+        ],
+      },
+      {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          {
+            label: 'Estadísticas de Contabilidad',
+            icon: 'fa-solid fa-chart-column',
+            path: '/contabilidad/estadisticas',
+          },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
         ],
       },
     ],
@@ -163,71 +163,6 @@ export const MODULES = [
           { label: 'Listado de auxiliares', icon: 'fa-solid fa-list-check', path: '/sueldos/liquidaciones/auxiliares' },
           { separator: true },
           { label: 'Eliminación masiva', icon: 'fa-solid fa-trash', path: '/sueldos/liquidaciones/eliminacion-masiva' },
-        ],
-      },
-      {
-        label: 'Novedades',
-        icon: 'fa-solid fa-bell',
-        items: [
-          { label: 'Novedades', icon: 'fa-solid fa-bell', path: '/sueldos/novedades' },
-          { separator: true },
-          { label: 'Novedades por Tabla', icon: 'fa-solid fa-table', path: '/sueldos/novedades/por-tabla' },
-          { label: 'Novedades Secuenciales', icon: 'fa-solid fa-list-check', path: '/sueldos/novedades/secuenciales' },
-          { label: 'Novedades Automáticas', icon: 'fa-solid fa-bolt', path: '/sueldos/novedades/automaticas' },
-          { separator: true },
-          { label: 'Tipo de Novedad', icon: 'fa-solid fa-tags', path: '/sueldos/novedades/tipos' },
-          { label: 'Eliminar novedades', icon: 'fa-solid fa-trash', path: '/sueldos/novedades/eliminar' },
-        ],
-      },
-      {
-        label: 'Historial',
-        icon: 'fa-solid fa-clock-rotate-left',
-        items: [
-          { label: 'Historiales', icon: 'fa-solid fa-clock-rotate-left', path: '/sueldos/historial' },
-          { separator: true },
-          { label: 'Historiales de Empleado', icon: 'fa-solid fa-user-clock', path: '/sueldos/historial/empleado' },
-          {
-            label: 'Historiales Automáticos de empleados',
-            icon: 'fa-solid fa-bolt',
-            path: '/sueldos/historial/automaticos',
-          },
-          { separator: true },
-          { label: 'Campo de Historial', icon: 'fa-solid fa-tags', path: '/sueldos/historial/campos' },
-          { separator: true },
-          { label: 'Eliminar historiales', icon: 'fa-solid fa-trash', path: '/sueldos/historial/eliminar' },
-          {
-            label: 'Eliminar historiales de empleados',
-            icon: 'fa-solid fa-trash',
-            path: '/sueldos/historial/empleado/eliminar',
-          },
-        ],
-      },
-      {
-        label: 'Asistencia',
-        icon: 'fa-solid fa-calendar-check',
-        items: [
-          {
-            label: 'Motivos de Ausentismo',
-            icon: 'fa-solid fa-file-circle-exclamation',
-            path: '/sueldos/asistencia/motivos-ausentismo',
-          },
-          { separator: true },
-          { label: 'Ausentismo', icon: 'fa-solid fa-user-slash', path: '/sueldos/asistencia/ausentismo' },
-          { separator: true },
-          { label: 'Presentismo', icon: 'fa-solid fa-clock', path: '/sueldos/asistencia/presentismo' },
-          { label: 'Presentismo Reloj', icon: 'fa-solid fa-stopwatch' },
-          { separator: true },
-          { label: 'Jornada Laboral', icon: 'fa-solid fa-calendar-week', path: '/sueldos/asistencia/jornada-laboral' },
-          { separator: true },
-          { label: 'Feriado', icon: 'fa-solid fa-umbrella-beach', path: '/sueldos/asistencia/feriados' },
-        ],
-      },
-      {
-        label: 'Estadísticas',
-        icon: 'fa-solid fa-chart-pie',
-        items: [
-          { label: 'Estadísticas de Sueldos', icon: 'fa-solid fa-chart-column', path: '/sueldos/estadisticas' },
-          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
         ],
       },
       {
@@ -358,6 +293,71 @@ export const MODULES = [
         ],
       },
       {
+        label: 'Novedades',
+        icon: 'fa-solid fa-bell',
+        items: [
+          { label: 'Novedades', icon: 'fa-solid fa-bell', path: '/sueldos/novedades' },
+          { separator: true },
+          { label: 'Novedades por Tabla', icon: 'fa-solid fa-table', path: '/sueldos/novedades/por-tabla' },
+          { label: 'Novedades Secuenciales', icon: 'fa-solid fa-list-check', path: '/sueldos/novedades/secuenciales' },
+          { label: 'Novedades Automáticas', icon: 'fa-solid fa-bolt', path: '/sueldos/novedades/automaticas' },
+          { separator: true },
+          { label: 'Tipo de Novedad', icon: 'fa-solid fa-tags', path: '/sueldos/novedades/tipos' },
+          { label: 'Eliminar novedades', icon: 'fa-solid fa-trash', path: '/sueldos/novedades/eliminar' },
+        ],
+      },
+      {
+        label: 'Historial',
+        icon: 'fa-solid fa-clock-rotate-left',
+        items: [
+          { label: 'Historiales', icon: 'fa-solid fa-clock-rotate-left', path: '/sueldos/historial' },
+          { separator: true },
+          { label: 'Historiales de Empleado', icon: 'fa-solid fa-user-clock', path: '/sueldos/historial/empleado' },
+          {
+            label: 'Historiales Automáticos de empleados',
+            icon: 'fa-solid fa-bolt',
+            path: '/sueldos/historial/automaticos',
+          },
+          { separator: true },
+          { label: 'Campo de Historial', icon: 'fa-solid fa-tags', path: '/sueldos/historial/campos' },
+          { separator: true },
+          { label: 'Eliminar historiales', icon: 'fa-solid fa-trash', path: '/sueldos/historial/eliminar' },
+          {
+            label: 'Eliminar historiales de empleados',
+            icon: 'fa-solid fa-trash',
+            path: '/sueldos/historial/empleado/eliminar',
+          },
+        ],
+      },
+      {
+        label: 'Asistencia',
+        icon: 'fa-solid fa-calendar-check',
+        items: [
+          {
+            label: 'Motivos de Ausentismo',
+            icon: 'fa-solid fa-file-circle-exclamation',
+            path: '/sueldos/asistencia/motivos-ausentismo',
+          },
+          { separator: true },
+          { label: 'Ausentismo', icon: 'fa-solid fa-user-slash', path: '/sueldos/asistencia/ausentismo' },
+          { separator: true },
+          { label: 'Presentismo', icon: 'fa-solid fa-clock', path: '/sueldos/asistencia/presentismo' },
+          { label: 'Presentismo Reloj', icon: 'fa-solid fa-stopwatch' },
+          { separator: true },
+          { label: 'Jornada Laboral', icon: 'fa-solid fa-calendar-week', path: '/sueldos/asistencia/jornada-laboral' },
+          { separator: true },
+          { label: 'Feriado', icon: 'fa-solid fa-umbrella-beach', path: '/sueldos/asistencia/feriados' },
+        ],
+      },
+      {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          { label: 'Estadísticas de Sueldos', icon: 'fa-solid fa-chart-column', path: '/sueldos/estadisticas' },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
+        ],
+      },
+      {
         label: 'Exportación',
         icon: 'fa-solid fa-file-export',
         items: [
@@ -460,14 +460,6 @@ export const MODULES = [
         items: [{ label: 'Períodos', icon: 'fa-solid fa-calendar-days', path: '/iva/periodos' }],
       },
       {
-        label: 'Estadísticas',
-        icon: 'fa-solid fa-chart-pie',
-        items: [
-          { label: 'Estadísticas de I.V.A.', icon: 'fa-solid fa-chart-column', path: '/iva/estadisticas' },
-          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
-        ],
-      },
-      {
         label: 'Informes',
         icon: 'fa-solid fa-chart-column',
         items: [
@@ -484,6 +476,14 @@ export const MODULES = [
             icon: 'fa-solid fa-list-check',
             path: '/iva/informes/items-por-comprobante',
           },
+        ],
+      },
+      {
+        label: 'Estadísticas',
+        icon: 'fa-solid fa-chart-pie',
+        items: [
+          { label: 'Estadísticas de I.V.A.', icon: 'fa-solid fa-chart-column', path: '/iva/estadisticas' },
+          { label: 'Estadísticas generales', icon: 'fa-solid fa-chart-pie', path: '/estadisticas' },
         ],
       },
       {
