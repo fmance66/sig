@@ -30,6 +30,7 @@ db/mysql/data/
 db/postgresql/data/
 db/logos/
 db/data/
+frontend/docs/plantillas/
 
 # Build output
 frontend/dist/
